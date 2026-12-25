@@ -1,7 +1,7 @@
 // The Design page: change the prototype by hand, like in a drawing program. The list of changes goes to Claude with the prompt bar.
 import { esc } from '/ui/text.mjs';
 import { S, empty, files, frameHref, list as arr, page, ref } from '/ui/store.mjs';
-import { SIZES, chrome, kindOf, looksSection } from '/ui/screens.mjs';
+import { SIZES, chrome, kindOf } from '/ui/screens.mjs';
 
 export const designs = () => [...files().keys()].filter((f) => /\.html$/i.test(f));
 const SIZE_ICON = { computer: 'desktop', tablet: 'tablet', phone: 'phone' }; // web only: elsewhere two sizes would get the same icon, so they are words
@@ -24,11 +24,9 @@ const iconOf = (tag) => KIND_ICON[tag] ?? (/^h[1-6]$/.test(tag) ? 'heading' : 'b
 
 export function designPage(path, screen) {
   const all = designs();
-  const looksOnly = (lead, body) => `<div class="sn-design">${page('Design', lead, body + looksSection())}</div>`;
-  if (path === 'looks') return looksOnly('Choose how the app looks.', '<p class="sn-acts"><a class="button small" href="#/screens">Back to Screens</a></p>');
   if (!all.length) {
     if (arr(S.view.model.screens).length === 0 && arr(S.view.kinds).join() === 'api') return page('Design', '', empty('This app is only an API or a service. It has no screens to design.'));
-    return looksOnly('Change the look of the app by hand, then send it to Claude.', empty('There is no prototype yet. The step <a href="#/step/ui">UI design</a> makes it. After that you can click on every part here and change it.'));
+    return `<div class="sn-design">${page('Design', 'Change the look of the app by hand, then send it to Claude.', empty('There is no prototype yet. The step <a href="#/step/ui">UI design</a> makes it. After that you can click on every part here and change it.'))}</div>`;
   }
   const open = all.includes(path) ? path : all[0];
   return `<div id="design" data-path="${esc(open)}" data-screen-start="${esc(screen ?? '')}"></div>`;
@@ -58,7 +56,7 @@ export function mount(slot) {
   const all = designs();
   node.innerHTML = `<header class="ed-bar"><div class="ed-tools"><a class="sn-back" href="#/screens">${icon('back')}Back to Screens</a>${all.length > 1 ? `<select data-file-pick aria-label="File">${all.map((f) => `<option value="${esc(f)}" ${f === path ? 'selected' : ''}>${esc(f.split('/').at(-1))}</option>`).join('')}</select>` : `<b title="${esc(path)}">${esc(path.split('/').at(-1))}</b>`}<span class="sn-now"></span></div>
 <div class="ed-tools"><span class="ed-set" role="group" aria-label="Mode">${tool('select', 'Select and change (V)', 'data-mode="select" aria-pressed="true"')}${tool('play', 'Try the prototype', 'data-mode="try" aria-pressed="false"')}</span><span class="ed-set" role="group" aria-label="Add">${[['heading', 'heading'], ['text', 'text (T)'], ['button', 'button'], ['field', 'field'], ['box', 'box']].map(([k, t]) => tool(k, `Add a ${t}`, `data-add="${k}"`)).join('')}</span></div>
-<div class="ed-tools"><a href="#/design/looks">Looks</a><span class="ed-set sn-sizes" role="group" aria-label="Screen size"></span><span class="ed-set">${tool('undo', 'Undo', 'data-undo')}${tool('redo', 'Redo', 'data-redo')}</span><span class="ed-set">${tool('minus', 'Zoom out', 'data-zoom-by="-1"')}<button type="button" class="t zoom" data-fit title="Fit the picture in the window">100%</button>${tool('plus', 'Zoom in', 'data-zoom-by="1"')}</span></div></header>
+<div class="ed-tools"><span class="ed-set sn-sizes" role="group" aria-label="Screen size"></span><span class="ed-set">${tool('undo', 'Undo', 'data-undo')}${tool('redo', 'Redo', 'data-redo')}</span><span class="ed-set">${tool('minus', 'Zoom out', 'data-zoom-by="-1"')}<button type="button" class="t zoom" data-fit title="Fit the picture in the window">100%</button>${tool('plus', 'Zoom in', 'data-zoom-by="1"')}</span></div></header>
 <nav class="ed-left" aria-label="Screens and layers"><section class="ed-screens"></section><section class="ed-layers"></section></nav>
 <div class="ed-canvas" tabindex="-1"><div class="d-note" role="status"></div><div class="ed-board"><p class="ed-name"></p><div class="sn-frame sn-ed-frame">${chrome('web')}<div class="ed-page"><iframe sandbox="allow-scripts" title="Prototype"></iframe></div></div></div></div>
 <aside class="ed-right"><div class="ed-tabs" role="tablist"><button type="button" role="tab" data-tab="design" aria-selected="true">Design</button><button type="button" role="tab" data-tab="changes" aria-selected="false">Changes <span class="n"></span></button></div><section class="d-props" role="tabpanel" aria-label="Design"></section><section class="d-list" role="tabpanel" aria-label="Changes" hidden></section></aside>`;

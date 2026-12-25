@@ -1,4 +1,4 @@
-// The Screens page: a map of small live pictures, a larger preview, and the looks to choose from.
+// The Screens page: a map of small live pictures, a larger preview, and the small picture of a look in a question.
 import { esc } from '/ui/text.mjs';
 import { designs } from '/ui/design.mjs';
 import { openDock, prompt } from '/ui/ask.mjs';
@@ -82,7 +82,7 @@ export function screensPage(id) {
   const screens = model();
   drawn = mapSig();
   if (apiOnly(screens, S.view.kinds)) return page('Screens', '', '<p class="empty">This app is only an API or a service. It has no screens. See <a href="#/system">System and API</a>.</p>');
-  return page('Screens', 'Each screen as it looks now, and how the user moves between them. Click a screen to see it larger.', `<p class="page-acts">${prompt('add', 'Add a screen')}<a class="button small" href="#/design/looks">Choose a look</a></p>${screens.length ? `${map(screens, screens.some((s) => s.id === id) ? id : '')}<div class="sn-rest">${rest()}</div>` : notYet('screens')}`);
+  return page('Screens', 'Each screen as it looks now, and how the user moves between them. Click a screen to see it larger.', `<p class="page-acts">${prompt('add', 'Add a screen')}</p>${screens.length ? `${map(screens, screens.some((s) => s.id === id) ? id : '')}<div class="sn-rest">${rest()}</div>` : notYet('screens')}`);
 }
 // Called when the project changed. Keeps the pictures alive (a new iframe would load again and flicker). False: draw the page again.
 export function refreshScreens() {
@@ -145,17 +145,12 @@ function ask(kind, id) {
   if (kind === 'draw') document.querySelector('#dk-text').value = `Draw the screen "${title}" (${id}) in the prototype, with ${id} as its screen id.`;
 }
 
-// ---------- looks: ready designs to choose from ----------
+// ---------- looks: the small picture beside an option in the question UI design ----------
 let fetched; // the looks, when the app has not loaded its data yet
-let accent = '';
 const looks = () => list(S.process?.looks ?? fetched);
-const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-export const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-// Black or white: one of them always has a contrast of at least 4.5.
-export const inkOn = (hex) => (contrast(hex, '#ffffff') >= contrast(hex, '#000000') ? '#ffffff' : '#000000');
 const VARS = ['ground', 'panel', 'ink', 'soft', 'line', 'accent', 'accentInk', 'radius', 'font', 'display', 'weight', 'shadow'];
-export function sample(look, color = '') {
-  const v = { ...look.vars, ...(/^#[0-9a-f]{6}$/i.test(color) && { accent: color, accentInk: inkOn(color) }) };
+export function sample(look) {
+  const v = look.vars;
   const style = VARS.map((k) => `--lk-${k}:${v[k]}`).join(';');
   const cli = list(look.kinds).join() === 'cli';
   // Words of this project, so the picture is about your app.
@@ -167,23 +162,12 @@ export function sample(look, color = '') {
     : `<span class="sn-s-head">${esc(app)}</span><span class="sn-s-text">This is how your text looks.</span><span class="sn-s-line"><span class="sn-s-field">Search</span><span class="sn-s-button">Find</span></span><span class="sn-s-card"><span class="sn-s-row"><span>${one}</span></span><span class="sn-s-row sn-s-soft"><span>${two}</span></span></span>`;
   return `<span class="sn-look sn-s-${v.density === 'compact' ? 'compact' : 'roomy'}" data-look="${esc(look.id)}" style="${esc(style)}" aria-hidden="true">${body}</span>`;
 }
-export function lookPicture(id, color = '') {
+export function lookPicture(id) {
   const look = looks().find((l) => l.id === id);
   // Spans only: this sits inside a <label>. An empty one is filled when the looks arrive.
-  return look ? sample(look, color) : `<span class="sn-look sn-s-wait" data-look="${esc(id)}"></span>`;
+  return look ? sample(look) : `<span class="sn-look sn-s-wait" data-look="${esc(id)}"></span>`;
 }
-export function looksSection() {
-  const kinds = list(S.view.kinds);
-  const fits = (l) => (l.kinds.some((k) => kinds.includes(k)) ? 0 : 1);
-  return `<section class="sn-looks"><h2>Looks</h2><p>Start from a look. Claude draws the screens in it. You can change every detail later.</p>
-<p class="sn-acts"><label>Main color <input type="color" data-sn-accent value="${accent || '#1d4ed8'}"></label><button type="button" class="button small" data-sn-own>Use each look's own color</button></p>
-<ul>${looks().length ? [...looks()].sort((a, b) => fits(a) - fits(b)).map((l) => `<li><h3>${esc(l.name)}</h3>${sample(l, accent)}<p>${esc(l.note)} <span class="quiet">For: ${l.kinds.map((k) => esc(KIND_NAME[k]?.toLowerCase() ?? k)).join(', ')}.</span></p><button type="button" class="button small" data-sn-use="${esc(l.id)}">Use this look</button></li>`).join('') : '<li data-sn-wait>Loading.</li>'}</ul></section>`;
-}
-function lookRequest(look, color = '') {
-  const v = { ...look.vars, ...(color && { accent: color, accentInk: inkOn(color) }) };
-  return `Use the look "${look.name}" for the prototype. ${look.note} Colors: ground ${v.ground}, panel ${v.panel}, text ${v.ink}, soft text ${v.soft}, lines ${v.line}, main color ${v.accent} with ${v.accentInk} text. Corners ${v.radius}. Font ${v.font}. ${v.density === 'compact' ? 'Dense layout.' : 'Roomy layout.'}`;
-}
-const paint = () => { for (const el of document.querySelectorAll('.sn-look')) el.outerHTML = lookPicture(el.dataset.look, el.closest('.sn-looks') ? accent : ''); };
+const paint = () => { for (const el of document.querySelectorAll('.sn-look')) el.outerHTML = lookPicture(el.dataset.look); };
 
 export function startScreens(root) {
   dialog = document.createElement('dialog');
@@ -204,15 +188,8 @@ export function startScreens(root) {
     if (d.snOpen) openPreview(d.snOpen);
     if ('snClose' in d) dialog.close();
     if (d.snAsk) ask(d.snAsk, d.id);
-    if ('snOwn' in d) { accent = ''; paint(); }
-    if (d.snUse) {
-      openDock('any');
-      const text = document.querySelector('#dk-text');
-      if (text) text.value = lookRequest(looks().find((l) => l.id === d.snUse), accent);
-    }
     return undefined;
   });
-  root.addEventListener('input', (e) => { if (e.target.matches('[data-sn-accent]')) { accent = e.target.value; paint(); } });
   // The prototype is not trusted: the screen id comes from our own frame, the message only says yes or no.
   addEventListener('message', (e) => {
     if (e.data?.from !== 'only') return;
@@ -222,7 +199,6 @@ export function startScreens(root) {
   new MutationObserver(() => { for (const el of document.querySelectorAll('.sn-map:not([data-ready])')) watch(el); }).observe(root.body ?? root, { childList: true, subtree: true });
   fetch('/process', { headers: { 'x-factory-token': token } }).then((r) => (r.ok ? r.json() : null)).then((p) => {
     fetched = p?.looks;
-    if (document.querySelector('[data-sn-wait]')) document.querySelector('.sn-looks').outerHTML = looksSection();
     paint();
   }).catch(() => {});
 }

@@ -64,7 +64,7 @@ function place([name = '', arg = '']) {
   if (name === 'design') {
     const d = pending();
     if (d) return { ref: d.screen || d.path, title: d.part || 'Design', file: d.path, verbs: ['any'], types: [], design: d };
-    return document.querySelector('#design, .ed') ? null : { ref: 'design', title: 'Design looks', file: '', verbs: ['any', 'ask'], types: [] };
+    return document.querySelector('#design, .ed') ? null : { ref: 'design', title: 'Design', file: '', verbs: ['any', 'ask'], types: [] };
   }
   const aCase = name === 'usecases' && S.items.has(arg); // one use case is open: the text is about it
   if (PLACE[name] && !aCase) return { ref: PLACE[name][1][0], title: PLACE[name][0], file: fileOf(PLACE[name][1]), verbs: ['any', 'add', 'ask'], types: PLACE[name][1] };

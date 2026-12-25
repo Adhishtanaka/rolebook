@@ -23,19 +23,19 @@ test('each screen gets the frame of its kind', () => {
   assert.doesNotMatch(ui.frame('web', { title: '<img>', w: 1, h: 1, k: 1 }), /<img>/);
 });
 
-test('every look is readable, also with any main color', () => {
+const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+test('every look is readable', () => {
   assert.equal(new Set(looks.map((l) => l.id)).size, looks.length);
   for (const kind of ['web', 'desktop', 'mobile', 'cli']) assert.ok(looks.some((l) => l.kinds.includes(kind)), kind);
   for (const { id, vars: v } of looks) {
-    for (const [a, b] of [['ink', 'ground'], ['ink', 'panel'], ['soft', 'ground'], ['soft', 'panel'], ['accentInk', 'accent']]) assert.ok(ui.contrast(v[a], v[b]) >= 4.5, `${id}: ${a} on ${b}`);
+    for (const [a, b] of [['ink', 'ground'], ['ink', 'panel'], ['soft', 'ground'], ['soft', 'panel'], ['accentInk', 'accent']]) assert.ok(contrast(v[a], v[b]) >= 4.5, `${id}: ${a} on ${b}`);
   }
-  for (let n = 0; n < 0xffffff; n += 0x050507) { const c = `#${n.toString(16).padStart(6, '0')}`; assert.ok(ui.contrast(c, ui.inkOn(c)) >= 4.5, c); }
 });
 
-test('a sample sits inside a label, and takes only a real color', () => {
+test('a sample sits inside a label', () => {
   for (const look of looks) assert.doesNotMatch(ui.sample(look), /<(div|p|button|input|h\d|ul|li)\b/);
-  assert.match(ui.sample(looks[0], '#ffee00'), /--lk-accent:#ffee00;--lk-accentInk:#000000/);
-  assert.doesNotMatch(ui.sample(looks[0], 'red;} body{display:none'), /display:none/);
 });
 
 // only.mjs runs in the prototype. A small fake page is enough to see what it opens, hides and reports.

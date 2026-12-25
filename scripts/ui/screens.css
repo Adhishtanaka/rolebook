@@ -51,11 +51,6 @@
 .sn-about dt { font-weight: 600; margin-top: 8px; }
 @media (max-width: 900px) { .sn-view { flex-direction: column; align-items: center; } .sn-about { width: 100%; } }
 
-.sn-looks { margin-top: 24px; }
-.sn-looks ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 16px; }
-.sn-looks li { display: flex; flex-direction: column; gap: 8px; align-items: start; }
-.sn-looks .sn-look { align-self: stretch; }
-.sn-looks input { width: 44px; height: 28px; vertical-align: middle; }
 .sn-design { padding: 26px 32px 130px; max-width: 1200px; margin: 0 auto; }
 @media (max-width: 1000px) { .sn-design { padding: 20px 16px 130px; } }
 .sn-look { display: flex; flex-direction: column; gap: 10px; padding: 16px; min-width: 0; border: 1px solid var(--lk-line); border-radius: var(--lk-radius); background: var(--lk-ground); color: var(--lk-ink); font: 13px/1.4 var(--lk-font); text-align: left; }
