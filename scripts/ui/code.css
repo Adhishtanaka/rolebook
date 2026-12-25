@@ -1,0 +1,72 @@
+/* files (cd-): the tree on the right, and the page for one file */
+#top #open-tree { display: inline-grid; place-items: center; width: 34px; padding: 0; flex: none; }
+#top #open-tree[aria-expanded="true"] { border-color: var(--work); color: var(--ink); background: var(--panel); }
+#tree { position: sticky; top: 52px; height: calc(100vh - 52px); display: flex; flex-direction: column; border: solid var(--line); border-width: 1px 0 0 1px; background: var(--ground); }
+#tree[hidden] { display: none; }
+.with-tree .shell { grid-template-columns: 224px minmax(0, 1fr) 280px; }
+.with-tree #main { border-radius: 16px 16px 0 0; }
+.with-tree #dock { left: calc(224px + (100vw - 504px) / 2); width: min(760px, calc(100vw - 552px)); }
+#tree header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 8px 4px 16px; }
+.cd-root { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; text-decoration: none; }
+#close-tree, .cd-files button { width: 26px; height: 26px; border: 0; border-radius: 6px; background: none; color: var(--soft); font-size: 17px; line-height: 1; cursor: pointer; }
+#close-tree:hover, .cd-files button:hover { background: var(--sunk); color: var(--ink); }
+#tree input { flex: none; margin: 4px 10px 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font: inherit; font-size: 13.5px; }
+#tree nav { position: relative; flex: 1; overflow: auto; padding: 0 6px 16px; scrollbar-width: thin; }
+#tree nav > p { padding: 6px 10px; }
+#tree ul { list-style: none; }
+#tree details, #tree details[open] { padding: 0; }
+#tree summary, #tree li a { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 2px 8px 2px calc(22px + var(--d) * 14px); border-radius: 6px; font-size: 13.5px; font-weight: 400; text-decoration: none; }
+#tree summary { position: relative; list-style: none; font-weight: 600; }
+#tree summary::-webkit-details-marker { display: none; }
+#tree summary::before { content: ""; position: absolute; left: calc(9px + var(--d) * 14px); top: 10px; width: 5px; height: 5px; border: solid var(--soft); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+#tree details[open] > summary::before { transform: rotate(45deg); }
+#tree summary:hover, #tree li a:hover { background: var(--sunk); }
+#tree [aria-current] { background: var(--sunk); font-weight: 600; }
+#tree summary span, #tree li a span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tree small { margin-left: auto; color: var(--soft); font-size: 12px; font-weight: 400; }
+.cd-locked { color: var(--soft); }
+.cd-new, .cd-ok { color: var(--ok); }
+.cd-changed { color: var(--you); }
+.cd-gone { color: var(--bad); }
+.cd-files { display: flex; overflow-x: auto; border-bottom: 1px solid var(--line); scrollbar-width: thin; }
+.cd-files > span { flex: none; display: flex; align-items: center; gap: 4px; padding: 5px 6px 5px 14px; border-right: 1px solid var(--line); color: var(--soft); font-size: 13.5px; }
+.cd-files > [data-on] { background: var(--sunk); color: var(--ink); }
+.cd-files a { color: inherit; text-decoration: none; }
+.cd-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; min-height: 40px; font-size: 13px; }
+.cd-line p { overflow-wrap: anywhere; min-width: 0; }
+.cd-foot { justify-content: flex-start; min-height: 32px; color: var(--soft); font-size: 12.5px; }
+.cd-start { margin-top: 18px; }
+.cd-about { margin-top: 8px; font-size: 13px; }
+.cd-tabs { display: flex; gap: 4px; }
+.cd-tabs button { padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer; }
+.cd-tabs [aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.cd-lines { max-height: calc(100vh - 300px); margin: 0; padding: 10px 0; counter-reset: cd; font-size: 13px; background: var(--panel); border: 1px solid var(--line); }
+.cd-lines code { display: block; width: max-content; min-width: 100%; }
+.cd-lines span { display: block; padding-right: 16px; counter-increment: cd; }
+.cd-lines span::before { content: counter(cd); position: sticky; left: 0; display: inline-block; width: 52px; margin-right: 14px; padding-right: 10px; border-right: 1px solid var(--line); background: var(--panel); color: var(--soft); text-align: right; user-select: none; }
+.cd-diff span { padding: 0; }
+.cd-diff span::before { display: none; }
+.cd-diff b { display: block; padding: 0 14px; font-weight: 400; }
+.cd-diff .d-file { font-weight: 700; }
+.cd-lines i { font-style: normal; }
+.cd-c { color: var(--soft); }
+.cd-s { color: var(--ok); }
+.cd-n { color: var(--you); }
+.cd-k { color: var(--work); }
+.cd-kinds { list-style: none; max-width: 520px; }
+.cd-kinds li { display: grid; grid-template-columns: 70px minmax(0, 1fr) 40px; gap: 12px; align-items: center; padding: 4px 0; }
+.cd-kinds i { height: 8px; min-width: 3px; border-radius: 4px; background: var(--work); }
+.cd-kinds b { text-align: right; }
+/* on the design page and in a small window the tree lies over the page */
+.wide.with-tree .shell { grid-template-columns: minmax(0, 1fr); }
+.wide #tree { position: fixed; z-index: 6; right: 0; width: 280px; }
+@media (max-width: 1180px) {
+  .with-tree .shell { grid-template-columns: 224px minmax(0, 1fr); }
+  .with-tree #dock { left: calc(224px + (100vw - 224px) / 2); width: min(760px, calc(100vw - 272px)); }
+  #tree { position: fixed; z-index: 6; right: 0; width: min(300px, 86vw); box-shadow: -10px 0 30px #0b121b38; }
+}
+@media (max-width: 760px) {
+  .with-tree .shell { grid-template-columns: minmax(0, 1fr); }
+  .with-tree #main { border-radius: 0; }
+  .with-tree #dock { left: 50%; width: calc(100vw - 16px); }
+}

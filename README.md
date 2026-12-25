@@ -39,7 +39,7 @@ You can also use it on an app that was not made with the factory. Claude reads t
 
 ## Workspace
 
-A small local server runs in the background. The workspace page stays open between gates. It opens with your **inbox**: everything that waits for you, the most urgent first, and why. You answer one question at a time.
+A small local server runs in the background. The workspace page stays open between gates. It opens with your **inbox**. On top it says in a few sentences what you are building. Below is everything that waits for you, the most urgent first, and why. You answer one question at a time.
 
 | Key | What it does |
 |---|---|
@@ -49,7 +49,7 @@ A small local server runs in the background. The workspace page stays open betwe
 | / | Write to Claude |
 | Ctrl K or Cmd K | Find anything |
 
-**Flow** draws your project from top to bottom: each step, who does it, with which model, and the slices of the build. The workspace also has kanban boards, a Gantt chart (the example plan and what really happened), the process, a page for each of the 7 roles, and the project model: requirements, use cases, ER, state, system and trace diagrams, screens, threats, tests and slices. Every ID is a link. Press Ctrl K (or Cmd K) to find anything. At the bottom of every page is a prompt bar (press `/`). It knows the page you are on and the file behind it. With `+` you add items, project files, or files and pictures from your computer (up to 10 MB each, also with paste or drag). You can leave details empty: Claude asks for them. Files that you add are saved in `.factory/attachments/`, which is not in Git. "Send now" pauses an open question, so Claude does your request first. All requests and answers are on the page Requests.
+The workspace has kanban boards, a Gantt chart (the example plan and what really happened), the process, a page for each of the 7 roles, and the project model: requirements, use cases, ER, state, system and trace diagrams, screens, threats, tests and slices. Every ID is a link. Press Ctrl K (or Cmd K) to find anything. At the bottom of every page is a prompt bar (press `/`). It knows the page you are on and the file behind it. With `+` you add items, project files, or files and pictures from your computer (up to 10 MB each, also with paste or drag). You can leave details empty: Claude asks for them. Files that you add are saved in `.factory/attachments/`, which is not in Git. "Send now" pauses an open question, so Claude does your request first. All requests and answers are on the page Requests.
 
 | You want to | Where |
 |---|---|
@@ -62,6 +62,7 @@ A small local server runs in the background. The workspace page stays open betwe
 | See how the app can be attacked | Threats: a risk map, and for each attack each step of it, what is sent, where it is stopped, and the test that proves it |
 | See what is inside a part | System and API: click the app to open its page with its screens and what each button calls, the server to see the way of a request, a store to see what it holds, and where each one runs |
 | Choose the model for a role | Tools, Team |
+| Look at the folders and the code | The file icon at the top: it opens the folder tree on the right. A click opens the file, like in a code editor. You also see what is not committed yet. It is read-only, follows `.gitignore`, and hides keys |
 | See the secrets | Secrets, settings. Only names, never values |
 | See what a change did | The review, or Changes for every older version |
 

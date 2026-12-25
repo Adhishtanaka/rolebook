@@ -4,7 +4,6 @@ import { esc } from '/ui/text.mjs';
 import { requests, requestsPage, showDock, startDock } from '/ui/ask.mjs';
 import { designPage, isOpen, mount, refreshDesign } from '/ui/design.mjs';
 import { icon } from '/ui/faces.mjs';
-import { flowPage } from '/ui/flow.mjs';
 import { inboxKeys, inboxPage, oneByOne, waitingCount } from '/ui/inbox.mjs';
 import { askAnswers, openAsks, startProof } from '/ui/proof.mjs';
 import { policiesPage } from '/ui/policies.mjs';
@@ -15,7 +14,8 @@ import { startTools, toolsPage } from '/ui/tools.mjs';
 import { processPage } from '/ui/process.mjs';
 import * as product from '/ui/product.mjs';
 import * as work from '/ui/work.mjs';
-import { ROLES, S, block, call, files, fileHref, itemHref, list, md, role, say, stepHref, stepMark, stepOf, token, use, laneOf, wordOf } from '/ui/store.mjs';
+import { codePage, showCode, showTree, toggleTree, treeIsOpen } from '/ui/code.mjs';
+import { ROLES, S, call, files, fileHref, itemHref, list, md, role, say, stepHref, stepMark, stepOf, token, use, laneOf, wordOf } from '/ui/store.mjs';
 
 const $ = (sel, from = document) => from.querySelector(sel);
 const $$ = (sel, from = document) => [...from.querySelectorAll(sel)];
@@ -24,14 +24,14 @@ const main = $('#main');
 
 const PAGES = {
   '': inboxPage, inbox: inboxPage, overview: () => inboxPage(), // the old name of the first page
-  flow: flowPage, board: work.board, timeline: work.timeline, process: processPage, map: product.map, usecases, data: product.data, states: product.states, system: (id) => (id ? product.item(id, '') : product.system()),
-  screens: screensPage, sequences: sequencesPage, tools: toolsPage, policies: policiesPage, design: designPage, threats: product.threats, tests: product.tests, decisions: work.decisions, files: work.filesPage, requests: requestsPage, bugs: work.bugsPage, settings: product.settings, history: work.changes, roles: work.roleBookPage, role: work.rolePage, step: work.step, item: (id) => product.item(id, work.talk(id)),
+  flow: (id) => (id ? work.step(id) : work.timeline()), board: work.board, timeline: work.timeline, process: processPage, map: product.map, usecases, data: product.data, states: product.states, system: (id) => (id ? product.item(id, '') : product.system()),
+  screens: screensPage, sequences: sequencesPage, tools: toolsPage, policies: policiesPage, design: designPage, threats: product.threats, tests: product.tests, decisions: work.decisions, files: codePage, requests: requestsPage, bugs: work.bugsPage, settings: product.settings, history: work.changes, roles: work.roleBookPage, role: work.rolePage, step: work.step, item: (id) => product.item(id, work.talk(id)),
 };
 const NAV = [
-  ['', [['', 'Inbox', 'inbox', 'inbox'], ['flow', 'Flow', null, 'flow'], ['board', 'Board', null, 'board'], ['requests', 'Requests', 'open', 'requests']]],
+  ['', [['', 'Inbox', 'inbox', 'inbox'], ['board', 'Board', null, 'board'], ['requests', 'Requests', 'open', 'requests']]],
   ['Project', [['timeline', 'Timeline', null, 'timeline'], ['process', 'Process', null, 'process']]],
   ['Product', [['map', 'Requirements', 'requirements', 'list'], ['usecases', 'Use cases', 'usecases', 'people'], ['data', 'Data (ER)', 'tables', 'data'], ['states', 'States', 'states', 'states'], ['sequences', 'Sequences', 'flows', 'sequence'], ['system', 'System and API', 'parts', 'system'], ['screens', 'Screens', 'screens', 'screen'], ['threats', 'Threats', 'threats', 'shield'], ['tests', 'Tests', 'tests', 'test'], ['bugs', 'Bugs', 'issues', 'bug'], ['settings', 'Secrets, settings', 'settings', 'key']]],
-  ['Record', [['history', 'Changes', null, 'history'], ['decisions', 'Decisions', null, 'decide'], ['files', 'Files', null, 'file'], ['policies', 'Policies', 'policies', 'policy'], ['tools', 'Tools', null, 'tools']]],
+  ['Record', [['history', 'Changes', null, 'history'], ['decisions', 'Decisions', null, 'decide'], ['policies', 'Policies', 'policies', 'policy'], ['tools', 'Tools', null, 'tools']]],
 ];
 const THEMES = { '': 'System', light: 'Light', dark: 'Dark' };
 const route = () => { try { return location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent); } catch { return ['']; } };
@@ -43,8 +43,8 @@ function frame() {
   if (view.theme) document.documentElement.dataset.theme = view.theme; else delete document.documentElement.dataset.theme;
   document.title = `${view.gate ? '(1) Your turn: ' : ''}${at ? at.title : 'Done'}, ${view.app}`;
   const [name = '', arg] = route();
-  $('#top').innerHTML = `<button type="button" id="menu" aria-expanded="${document.body.classList.contains('menu')}" aria-controls="nav">Menu</button><a class="app" href="#/">${esc(view.app)}</a><button type="button" id="open-find"><span>Find<span class="wide"> anything</span></span> <kbd>${/Mac/.test(navigator.platform) ? '⌘' : 'Ctrl '}K</kbd></button>
-${at ? `<a class="live s-${laneOf(at)}" href="${stepHref(at.id)}">${stepMark(at)}<span>${view.gate ? 'Your turn' : wordOf(at)}: ${esc(at.title)}</span></a>` : '<span class="live s-done">All steps are done</span>'}<button type="button" id="theme" title="Change the colors: system, light or dark">${icon('theme')}<span>${THEMES[view.theme ?? '']}</span></button>`;
+  $('#top').innerHTML = `<button type="button" id="menu" aria-expanded="${document.body.classList.contains('menu')}" aria-controls="nav">Menu</button><a class="app" href="#/" title="Role Book, project ${esc(view.app)}"><b>Role Book</b><span>${esc(view.app)}</span></a><button type="button" id="open-find"><span>Find<span class="wide"> anything</span></span> <kbd>${/Mac/.test(navigator.platform) ? '⌘' : 'Ctrl '}K</kbd></button>
+<div class="top-right">${at ? `<a class="live s-${laneOf(at)}" href="${stepHref(at.id)}">${stepMark(at)}<span>${view.gate ? 'Your turn' : wordOf(at)}: ${esc(at.title)}</span></a>` : '<span class="live s-done">All steps are done</span>'}<button type="button" id="open-tree" aria-controls="tree" aria-expanded="${treeIsOpen()}" aria-label="Files of the project" title="Files of the project">${icon('file')}</button><button type="button" id="theme" aria-label="Colors: ${THEMES[view.theme ?? '']}" title="Change the colors: system, light or dark">${icon('theme')}</button></div>`;
   const here = name === 'item' ? product.HOME[S.items.get(arg)?.type]?.slice(2).split('/')[0] : name === 'step' ? 'board' : ['inbox', 'overview'].includes(name) ? '' : name === 'design' ? 'screens' : name; // the editor opens from a screen
   const wrong = new Set(view.problems.map((p) => S.items.get(p.id)?.type));
   const shut = new Set($$('#nav details:not([open]) > summary').map((x) => x.textContent)); // what the user closed stays closed
@@ -142,9 +142,11 @@ function show() {
   if (!S.view) return;
   const [name = '', ...args] = route();
   frame();
+  showTree(name === 'files' ? args[0] : '');
   const same = shownRoute === location.hash;
   if (same && name === 'design' && isOpen()) { refreshDesign(); showDock(route()); return; } // a new page would lose the picture
   if (same && name === 'screens' && refreshScreens()) { showDock(route()); return; }
+  if (name === 'files' && showCode(args[0])) { shownRoute = location.hash; showDock(route()); return; }
   document.body.classList.toggle('wide', name === 'design');
   const scroll = same ? $$('.board, .gantt, .sheet, .scroll', main).map((e) => [e.scrollLeft, e.scrollTop]) : [];
   const open = same ? new Set($$('details[open] > summary', main).map((x) => x.textContent)) : null;
@@ -159,6 +161,7 @@ function show() {
   if (one && one.getBoundingClientRect().top > innerHeight * 0.8) one.scrollIntoView(); // a small screen shows only the picture
   const design = $('#design', main);
   if (design) mount(design);
+  if (name === 'files') showCode(args[0]);
   if (open) for (const d of $$('details', main)) { const name = $('summary', d).textContent; if (open.has(name)) d.open = true; else if (shut.has(name)) d.open = false; }
   if (role) useLens(role);
   $$('.sheet > svg', main).forEach((svg, i) => size(svg, zooms[i] ? zooms[i] / svg.dataset.w : fit(svg)));
@@ -197,6 +200,7 @@ document.addEventListener('click', (e) => {
     if (wrong) { document.body.insertAdjacentHTML('afterbegin', `<div id="theme-error" class="notice bad" role="alert">The colors did not change: ${esc(wrong)}</div>`); setTimeout(() => $('#theme-error')?.remove(), 8000); }
     return refresh(true);
   }); }
+  if (e.target.closest('#open-tree, #close-tree')) { toggleTree(); $('#open-tree').setAttribute('aria-expanded', String(treeIsOpen())); }
   if (e.target.closest('#menu')) { const on = document.body.classList.toggle('menu'); $('#menu').setAttribute('aria-expanded', String(on)); }
   if (e.target.closest('#nav a')) document.body.classList.remove('menu');
   if (e.target === $('#find')) $('#find').close();

@@ -1,4 +1,4 @@
-// Pages about the work: board, timeline, changes, roles, decisions, files, and one step.
+// Pages about the work: board, timeline, changes, roles, decisions, and one step.
 import { TYPES } from '/ui/model.mjs';
 import { esc, markdown } from '/ui/text.mjs';
 import { VERBS, prompt, requestList, requests } from '/ui/ask.mjs';
@@ -10,7 +10,7 @@ import * as cases from '/ui/usecase.mjs';
 import { stepCommands } from '/ui/tools.mjs';
 import { asksBlock, asksDone, logErrors, logsBlock, openAsks, proofBlock, shotsBlock, whereWord } from '/ui/proof.mjs';
 import {
-  LANES, ROLES, S, block, empty, fileHref, fileLink, files, fold, itemHref, laneOf, list, mark, md, notYet, page, plural, ref, refs, role, say, stepHref, stepMark, stepOf, table, tabs, testMark, time, token, wordOf,
+  LANES, ROLES, S, block, empty, fileHref, fileLink, frameHref, files, fold, itemHref, laneOf, list, mark, md, notYet, page, plural, ref, refs, role, say, stepHref, stepMark, stepOf, table, tabs, testMark, time, token, wordOf,
 } from '/ui/store.mjs';
 
 const model = (section) => list(S.view.model[section]);
@@ -100,28 +100,17 @@ function actual() {
 <div class="gantt real" tabindex="0">${byGroup(used, (s) => ganttRow(s, all.filter((p) => p.step === s.id).map((p) => `<span class="seg ${p.you ? 'you' : 'claude'} ${p.cut ? 'cut' : ''}" style="left:${(p.x / x) * 100}%;width:max(3px,${(p.w / x) * 100}%)" title="${p.you ? 'Waited for you' : 'Claude worked'}: ${long(p.real)}"></span>`).join(''), long(all.filter((p) => p.step === s.id).reduce((t, p) => t + p.real, 0))))}</div>`;
 }
 
-// ---------- decisions and files ----------
+// ---------- decisions, and the text of a file ----------
 const answersOf = (s) => [...list(s.answer?.questions), ...list(s.extra?.questions)];
 const answerRows = (s) => answersOf(s).map((q) => `<div class="decision"><p>${say(q.question)}</p><p><b>${esc(list(q.chosen).join(', '))}</b>${q.other ? ` ${say(q.other)}` : ''}</p></div>`).join('') + (s.answer?.comment ? `<div class="decision"><p>Your comment</p><p>${say(s.answer.comment)}</p></div>` : '');
 export const decisions = () => page('Decisions', 'Every choice you made, step by step. To change one, open its step and choose Change. Later steps are then checked again.',
   S.view.steps.filter((s) => answersOf(s).length).map((s) => block(stepLink(s), answerRows(s), time((s.extra ?? s.answer).savedAt))).join('') || empty('You have not decided anything yet.'));
 
-export function filesPage(path) {
-  const all = files();
-  if (!path) {
-    const steps = S.view.steps.filter((s) => [...all.values()].includes(s));
-    return page('Files', 'The documents and code that you approved, or that wait for your review.', steps.map((s) => block(stepLink(s), `<ul class="plain">${[...all].filter(([, x]) => x === s).map(([f]) => `<li>${fileLink(f)}</li>`).join('')}</ul>`)).join('') || empty('No files yet. They appear with the first review.'));
-  }
-  const s = all.get(path);
-  if (!s) return page('File', '', empty(`"${esc(path)}" is not part of an approved step or an open review.`));
-  const about = [...S.items.values()].filter((i) => i.raw.file === path).map((i) => i.id);
-  return `<header class="page-head"><p class="where"><a href="#/files">Files</a></p><h1 class="path">${esc(path)}</h1><p>From ${stepLink(s)}</p></header>${about.length ? `<p>${refs(about.slice(0, 12))}</p>` : ''}<div class="viewer" data-file="${esc(path)}"></div>`;
-}
 const colorDiff = (text) => text.split('\n').map((l) => `<span class="${l.startsWith('+++') || l.startsWith('---') || l.startsWith('diff ') ? 'd-file' : l.startsWith('@@') ? 'd-at' : l.startsWith('+') ? 'd-add' : l.startsWith('-') ? 'd-del' : ''}">${esc(l) || ' '}</span>`).join('');
 export async function fillViewer(el) {
   const path = el.dataset.file;
   const url = `/file?path=${encodeURIComponent(path)}&t=${token}`;
-  if (/\.html$/i.test(path)) { el.innerHTML = `<iframe sandbox="allow-scripts" src="${esc(url)}&frame" title="${esc(path)}"></iframe><p><a class="button" href="#/screens">Open the screens to change one</a></p>`; return; }
+  if (/\.html$/i.test(path)) { el.innerHTML = `<iframe sandbox="allow-scripts" src="${esc(frameHref(path))}" title="${esc(path)}"></iframe><p><a class="button" href="#/screens">Open the screens to change one</a></p>`; return; }
   if (/\.(png|jpe?g|svg|webp|gif)$/i.test(path)) { el.innerHTML = `<img src="${esc(url)}" alt="${esc(path)}">`; return; }
   const res = await fetch(url).catch(() => null);
   const text = res?.ok ? await res.text() : null;

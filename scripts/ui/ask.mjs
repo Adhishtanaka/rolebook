@@ -44,7 +44,7 @@ const control = ([label, options, rows]) => {
   const all = typeof options === 'function' ? options() : options;
   return `<label>${esc(label)}${all ? `<select name="x:${esc(label)}"><option value="">Claude asks me</option>${all.map((o) => `<option>${esc(o)}</option>`).join('')}</select>` : `<textarea name="x:${esc(label)}" rows="${rows ?? 1}" maxlength="1500"></textarea>`}</label>`;
 };
-export function when() {
+function when() {
   const { gate, listening, current } = S.view;
   if (gate) return ['Send now', '"Send now" pauses the open question. Claude does this first, and then asks you again.', 'After my answer'];
   if (listening) return ['Send', 'Claude is waiting for new work and starts at once.'];
@@ -58,7 +58,7 @@ const PLACE = {
   map: ['Requirements', ['requirements']], usecases: ['Use cases', ['usecases', 'actors']], data: ['Data', ['tables']], states: ['States', ['states']], system: ['System and API', ['parts', 'endpoints']], screens: ['Screens', ['screens']],
   sequences: ['Sequences', ['flows']], threats: ['Threats', ['threats']], tests: ['Tests', ['tests']], settings: ['Secrets and settings', ['settings']],
 };
-const PLAIN = { '': 'The whole project', inbox: 'The whole project', flow: 'Flow', board: 'Board', timeline: 'Timeline', process: 'Process', decisions: 'Decisions', files: 'Files', history: 'Changes', roles: 'Role book', requests: 'Requests', tools: 'Tools', policies: 'Policies' };
+const PLAIN = { '': 'The whole project', inbox: 'The whole project', flow: 'Timeline', board: 'Board', timeline: 'Timeline', process: 'Process', decisions: 'Decisions', files: 'Code', history: 'Changes', roles: 'Role book', requests: 'Requests', tools: 'Tools', policies: 'Policies' };
 function place([name = '', arg = '']) {
   const fileOf = (types) => { const all = [...new Set(types.flatMap((t) => list(S.view.model[t]).map((x) => x.file)).filter(Boolean))]; return all.length === 1 ? all[0] : ''; };
   if (name === 'design') {
@@ -73,8 +73,8 @@ function place([name = '', arg = '']) {
     const { type, title, raw } = S.items.get(arg);
     return { ref: arg, fixed: arg, title: title === arg ? arg : `${arg} ${title}`, file: raw.file ?? '', verbs: type === 'issues' ? ['fix', 'change', 'ask'] : ['any', ...(type === 'tables' ? ['add'] : []), 'change', 'remove', 'bug', 'ask'], types: [] };
   }
-  if (['step', 'flow'].includes(name) && stepOf(arg)) { const s = stepOf(arg); return { ref: arg, title: s.title, file: list(S.view.gate?.step === arg ? S.view.gate.input.files : s.files_approved)[0] ?? '', verbs: ['any', 'change', 'add', 'remove', 'bug', 'ask'], types: list(s.model).length ? s.model.filter((t) => EXTRA[t]) : ['parts'] }; }
-  if (name === 'files' && files().has(arg)) return { ref: arg, title: arg.split('/').at(-1), file: arg, verbs: ['any', 'change', 'bug', 'ask'], types: [] };
+  if (name === 'step' && stepOf(arg)) { const s = stepOf(arg); return { ref: arg, title: s.title, file: list(S.view.gate?.step === arg ? S.view.gate.input.files : s.files_approved)[0] ?? '', verbs: ['any', 'change', 'add', 'remove', 'bug', 'ask'], types: list(s.model).length ? s.model.filter((t) => EXTRA[t]) : ['parts'] }; }
+  if (name === 'files' && arg) return { ref: arg, title: arg.split('/').at(-1), file: arg, verbs: ['any', 'change', 'bug', 'ask'], types: [] };
   return { ref: name || 'now', title: PLAIN[name] ?? 'This page', file: '', verbs: S.view.current ? ['any', 'add', 'bug', 'ask'] : ['feature', 'bug', 'migrate', 'ask'], types: ADDABLE };
 }
 const dock = { sig: '', at: null, open: false, verb: '', about: [], attached: [], node: null };

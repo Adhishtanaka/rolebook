@@ -62,7 +62,7 @@ test('every figure of the guides is there, and has a caption', () => {
 
 test('two parts of the page never give one class two looks', () => {
   const seen = new Map();
-  for (const line of ['app', 'inbox', 'flow', 'proof', 'tools', 'policies', 'sequence', 'screens', 'usecase', 'process', 'system', 'threat'].map((f) => read(`scripts/ui/${f}.css`)).join('\n').split(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/).join('').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  for (const line of ['app', 'inbox', 'proof', 'tools', 'policies', 'sequence', 'screens', 'usecase', 'process', 'system', 'threat', 'code'].map((f) => read(`scripts/ui/${f}.css`)).join('\n').split(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/).join('').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     for (const name of line[1].split(',').map((s) => s.trim()).filter((s) => /^\.[\w-]+$/.test(s))) {
       for (const prop of line[2].split(';').map((d) => d.split(':')[0].trim()).filter(Boolean)) {
         assert.ok(!seen.has(`${name} ${prop}`), `${name} sets ${prop} twice`);

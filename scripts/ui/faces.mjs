@@ -1,9 +1,8 @@
 // Small pictures: a face for each role, and the icons of the menu and the flow.
 import { esc } from '/ui/text.mjs';
-import { ROLES, S } from '/ui/store.mjs';
+import { ROLES } from '/ui/store.mjs';
 
 // Which model does the work of a role. The user chooses it on the Tools page.
-export const modelOf = (r) => (S.view.team?.models[r] ?? '').replace(/^./, (c) => c.toUpperCase());
 
 const HAIR = {
   PM: '<path class="hair" d="M10 17c-1-8 4-11 10-11s11 3 10 11c-2-5-5-6-10-6s-8 1-10 6z"/><path class="line" d="M17 33l3 4 3-4"/>',
@@ -17,7 +16,7 @@ const HAIR = {
 export const face = (r, size = 28) => (ROLES[r] ? `<svg class="face r-${r}" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="${esc(ROLES[r])}"><title>${esc(ROLES[r])}</title><circle class="back" cx="20" cy="20" r="20"/><path class="coat" d="M7 40c0-8 6-10 13-10s13 2 13 10z"/><path class="skin" d="M11 20c0-7 4-10 9-10s9 3 9 10-4 12-9 12-9-5-9-12z"/><path class="eyes" d="M16 21.500v.1M24 21.500v.1"/><path class="line" d="M17.500 26.500c1.500 1.300 3.500 1.300 5 0"/>${HAIR[r]}</svg>` : '');
 
 const ICONS = {
-  inbox: 'M3 11l2.500-7h9L17 11v5H3zM3 11h4l1 2h4l1-2h4', flow: 'M7 3h6v4H7zM3 13h5v4H3zM12 13h5v4h-5zM10 7v3M5.500 13v-3h9v3', board: 'M3 4h4v12H3zM8.500 4h4v8h-4zM14 4h3v10h-3z', requests: 'M4 4h12v9H9l-4 3v-3H4z',
+  inbox: 'M3 11l2.500-7h9L17 11v5H3zM3 11h4l1 2h4l1-2h4', board: 'M3 4h4v12H3zM8.500 4h4v8h-4zM14 4h3v10h-3z', requests: 'M4 4h12v9H9l-4 3v-3H4z',
   timeline: 'M3 5h8M6 10h9M9 15h8', process: 'M10 3l7 4-7 4-7-4zM3 11l7 4 7-4', check: 'M4 10.500l4 4 8-9', build: 'M12 3l5 5-3 3-5-5zM9 8l-6 6 3 3 6-6',
   idea: 'M7 14a5 5 0 1 1 6 0v2H7zM8 18h4', list: 'M7 5h10M7 10h10M7 15h10M3 5h.1M3 10h.1M3 15h.1', people: 'M7 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 16c0-3 2-5 5-5s5 2 5 5M13 9a2.500 2.500 0 1 0 0-5M14 11c2.500 0 4 2 4 5',
   data: 'M4 5c0-3 12-3 12 0v10c0 3-12 3-12 0zM4 5c0 3 12 3 12 0M4 10c0 3 12 3 12 0', system: 'M3 4h14v5H3zM3 11h14v5H3zM6 6.500h.1M6 13.500h.1', screen: 'M3 4h14v9H3zM7 17h6M10 13v4', design: 'M4 16l1-4 8-8 3 3-8 8zM11 6l3 3',
@@ -27,6 +26,3 @@ const ICONS = {
   theme: 'M10 3a7 7 0 1 0 0 14zM10 3a7 7 0 0 1 0 14', tools: 'M3 4h14v12H3zM6 8l2.500 2L6 12M10.500 12h3', sequence: 'M5 3v14M15 3v14M5 7h10M12.500 5L15 7l-2.500 2M15 13H5M7.500 11L5 13l2.500 2', policy: 'M5 2h7l4 4v12H5zM12 2v4h4M8 11l1.500 1.500L13 9.500', issue: 'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14M10 7v4M10 13.500h.1',
 };
 export const icon = (name) => `<svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="${ICONS[name] ?? ICONS.list}"/></svg>`;
-// The icon of a step, by what it is about.
-const STEP = { size: 'decide', problem: 'idea', requirements: 'list', requirement: 'list', 'use-cases': 'people', data: 'data', design: 'system', api: 'system', ui: 'screen', screens: 'screen', threats: 'shield', 'design-review': 'check', setup: 'branch', standards: 'book', branching: 'branch', ci: 'test', build: 'build', qa: 'test', container: 'process', artifact: 'process', environments: 'system', iac: 'system', secrets: 'key', migrations: 'data', release: 'ship', rollout: 'ship', rollback: 'history', monitoring: 'timeline', alerts: 'bell', backups: 'data', incident: 'bell', postmortem: 'book', launch: 'check', 'go-live': 'ship', maintenance: 'build', report: 'bug', reproduce: 'bug', fix: 'build', check: 'test', 'stop-damage': 'shield' };
-export const stepIcon = (id) => icon(STEP[id] ?? 'list');
