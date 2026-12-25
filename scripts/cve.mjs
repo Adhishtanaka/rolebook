@@ -10,7 +10,8 @@ import { readTree, realFile } from './tree.mjs';
 
 const savedAt = (dir) => join(dir, '.factory/cves.json');
 const list = (v) => (Array.isArray(v) ? v : []);
-const cut = (v, n) => String(v ?? '').replace(/[\s\p{Cc}\p{Cf}]+/gu, ' ').replace(/cve-data/gi, '').trim().slice(0, n);
+// Without < and > no text from outside can close the <cve-data> mark in cveText.
+const cut = (v, n) => String(v ?? '').replace(/[\s\p{Cc}\p{Cf}]+/gu, ' ').replaceAll('<', '‹').replaceAll('>', '›').trim().slice(0, n);
 const short = (v) => { const all = cut(v, 2000).replaceAll('`', ''); return all.length <= 170 ? all : `${all.slice(0, 166).replace(/\s+\S*$/, '')} ...`; };
 const ORDER = ['critical', 'high', 'medium', 'low', 'unknown'];
 const ID = /^[A-Za-z]+-[\w-]{1,60}(:[\w-]{1,60})?$/;
