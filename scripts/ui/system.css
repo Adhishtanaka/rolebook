@@ -1,0 +1,85 @@
+/* system and API (sy-): what is inside a part or a call. Also the new marks of the data picture. */
+.sy-call { font-family: var(--code); font-size: 13px; text-decoration: none; overflow-wrap: anywhere; }
+.sy-call b { font-family: var(--display); }
+a.sy-call:hover { text-decoration: underline; }
+.sy-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.sy-facts > div { flex: 1 1 200px; min-width: 0; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.sy-facts dt { color: var(--soft); font-size: 12.5px; }
+.sy-facts dd { overflow-wrap: anywhere; }
+.sy-runs .sy-facts { gap: 2px 24px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 13.5px; }
+.sy-runs .sy-facts > div { flex: 0 1 auto; max-width: 300px; padding: 0; border: 0; background: none; }
+.sy-jump { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.sy-screen { padding: 14px 0 18px; border-bottom: 1px solid var(--line); scroll-margin-top: 62px; }
+.sy-screen h3 { margin-bottom: 8px; }
+.sy-screen h3 a { text-decoration: none; }
+.sy-pair { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.sy-shot { display: grid; justify-items: center; gap: 4px; min-width: 0; }
+.sy-pic { min-width: 0; }
+.sy-none { display: none; padding: 30px; border: 1px dashed var(--line); border-radius: 8px; color: var(--soft); }
+.sy-gone .sy-pic { display: none; }
+.sy-gone .sy-none { display: block; }
+.sy-acts { list-style: none; }
+.sy-acts li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; padding: 8px 0; }
+.sy-acts li + li { border-top: 1px solid var(--line); }
+.sy-num { width: 22px; height: 22px; border-radius: 50%; background: #c2185b; color: #fff; font: 700 13px/22px var(--display); text-align: center; }
+.sy-auto { background: none; border: 1.5px dashed var(--soft); }
+.sy-let { background: #1d4ed8; }
+.sy-sends { margin: 6px 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 13.5px; }
+.sy-sends ul { list-style: none; }
+.sy-sends p, .sy-acts .sy-sends li { display: grid; grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px; align-items: start; padding: 4px 0; overflow-wrap: anywhere; }
+.sy-sends p { color: var(--soft); font-size: 12.5px; }
+.sy-sends small:not([hidden]) { display: block; color: var(--soft); }
+.sy-on { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.sy-fail { color: var(--bad); font-size: 13.5px; }
+.sy-miss { color: var(--soft); font-style: italic; }
+.sy-way { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 20px; }
+.sy-way li { position: relative; min-width: 0; padding: 9px 11px; border: 1px solid var(--line); border-top: 4px solid var(--TL); border-radius: 8px; background: var(--panel); font-size: 13.5px; overflow-wrap: anywhere; }
+.sy-way li + li::before { content: ""; position: absolute; left: -15px; top: 22px; width: 7px; height: 7px; border: solid var(--soft); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+.sy-way small { display: block; color: var(--soft); }
+.sy-way b { display: block; }
+.sy-way .sy-fail { margin-top: 6px; font-size: 12.5px; }
+.sy-way .sy-l-middleware { border-top-color: var(--SEC); }
+.sy-way .sy-l-service { border-top-color: var(--DEV); }
+.sy-way .sy-l-repository { border-top-color: var(--PM); }
+.sy-way .sy-end { border-top-color: var(--ink); background: var(--sunk); }
+.sy-end p + p { margin-top: 8px; }
+.sy-end p span { display: block; color: var(--soft); font-size: 12.5px; }
+.sy-why { padding: 8px 12px; border-radius: 8px; background: var(--sunk); }
+.sy-why b { margin-right: 6px; }
+.sy-group { margin: 14px 0 4px; }
+.sy-calls { list-style: none; }
+.sy-calls a { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px 16px; align-items: baseline; padding: 7px 4px; border-bottom: 1px solid var(--line); text-decoration: none; }
+.sy-calls a:hover { background: var(--sunk); }
+.sy-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; margin: 14px 0; align-items: start; }
+.sy-io { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; margin: 14px 0; align-items: start; }
+.sy-card { min-width: 0; padding: 11px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow-wrap: anywhere; }
+.sy-card h3 { margin-bottom: 6px; }
+.sy-card .sy-facts { display: block; margin: 8px 0 0; }
+.sy-card .sy-facts > div { padding: 5px 0 0; border: 0; border-radius: 0; background: none; }
+.sy-card dd .sy-call { display: block; }
+.sy-dto { color: var(--soft); font-family: var(--code); font-size: 13px; }
+.sy-fields { list-style: none; }
+.sy-fields li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; padding: 5px 0 5px calc(var(--d) * 16px); border-top: 1px solid var(--line); }
+.sy-fields span { color: var(--soft); font-size: 13px; }
+.sy-fields small { grid-column: 1 / -1; }
+.sy-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px 32px; }
+.sy-talk { list-style: none; }
+.sy-talk li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.sy-talk p { font-size: 13.5px; }
+/* data picture: fields inside fields, copies, and the kind of store */
+.entity .sy-in, td .sy-in { padding-left: calc(var(--d) * 14px); }
+td .sy-in { display: inline-block; white-space: nowrap; }
+.entity .sy-copy, .key .sy-copy, td .sy-copy { display: inline-block; margin-left: 5px; padding: 0 4px; border: 1px solid var(--line); border-radius: 4px; color: var(--soft); font-size: 11px; line-height: 15px; }
+.entity .sy-word { float: right; font-weight: 400; font-size: 12px; opacity: .85; }
+.entity.sy-s-document > a { background: var(--DEV); }
+.entity.sy-s-key-value > a { background: var(--QA); }
+.entity.sy-s-search > a, .entity.sy-s-vector > a { background: var(--PM); }
+.entity.sy-s-files > a, .entity.sy-s-queue > a, .entity.sy-s-logs > a { background: var(--OPS); }
+@media (max-width: 1080px) {
+  .sy-pair { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .sy-way { grid-auto-flow: row; gap: 18px; }
+  .sy-way li + li::before { left: 50%; top: -12px; transform: rotate(135deg); }
+}
+@media (max-width: 700px) {
+  .sy-calls a { grid-template-columns: minmax(0, 1fr); }
+}
