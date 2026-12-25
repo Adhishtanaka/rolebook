@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 
@@ -73,4 +73,12 @@ test('the pictures of the looks use the words of the project', () => {
     assert.doesNotMatch(html, /RoomBook|Find a room|Lake view|Hill house|undefined/, look.id);
     assert.match(html, /Corner &lt;Cut&gt;.*Book a visit.*First thing/s, look.id);
   }
+});
+
+test('pointing at a drawing only fades its lines: the drawing keeps its size and color', () => {
+  const [, name] = /svg\.classList\.toggle\('([\w-]+)', on\)/.exec(read('scripts/ui/app.mjs'));
+  const css = readdirSync(join(ROOT, 'scripts/ui')).filter((f) => f.endsWith('.css')).map((f) => read(`scripts/ui/${f}`)).join('\n');
+  const used = [...css.matchAll(new RegExp(`\\.${name}\\b([^{,]*)[{,]`, 'g'))].map((m) => m[1].trim());
+  assert.ok(used.length);
+  for (const rest of used) assert.match(rest, /^(\[data-a\]|\.wire)/);
 });

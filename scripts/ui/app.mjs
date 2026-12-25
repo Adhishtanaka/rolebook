@@ -218,7 +218,7 @@ const light = (node) => {
   if (lit === node) return;
   for (const svg of new Set([lit, node].map((x) => x?.closest('svg')).filter(Boolean))) {
     const on = node?.closest('svg') === svg;
-    svg.classList.toggle('look', on);
+    svg.classList.toggle('pointed', on);
     for (const x of $$('[data-a]', svg)) x.classList.toggle('on', on && [x.dataset.a, x.dataset.b].includes(node.dataset.node));
   }
   lit = node;
