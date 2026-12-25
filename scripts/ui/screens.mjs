@@ -3,6 +3,7 @@ import { esc } from '/ui/text.mjs';
 import { designs } from '/ui/design.mjs';
 import { openDock, prompt } from '/ui/ask.mjs';
 import { layout, label as makeLabel } from '/ui/diagram.mjs';
+import { callsOf } from '/ui/model.mjs';
 import { screenStates } from '/ui/product.mjs';
 import { S, block, frameHref, list, notYet, page, ref, refs, say, token } from '/ui/store.mjs';
 
@@ -129,7 +130,7 @@ function openPreview(id) {
   dialog.innerHTML = `<header class="sn-head"><div><h2 id="sn-name">${esc(s.title)}</h2><p class="quiet">${esc(id)}, ${KIND_NAME[kind]}</p></div><button type="button" class="button small" data-sn-close>Close</button></header>
 <div class="sn-view"><div class="sn-shot ${has ? '' : 'sn-missing'}">${has ? frame(kind, { title: s.title, os: kind === 'mobile' ? 'iphone' : '', w, h, k, attrs: `data-sn="${esc(id)}" title="${esc(s.title)}"` }) : ''}<p class="sn-none">Not drawn yet</p>${askDraw(id)}</div>
 <div class="sn-about"><dl><dt>While loading</dt><dd>${shown(s.shows?.loading)}</dd><dt>When empty</dt><dd>${shown(s.shows?.empty)}</dd><dt>On an error</dt><dd>${shown(s.shows?.error)}</dd>
-<dt>Use cases</dt><dd>${refs(s.usecases) || 'None'}</dd><dt>Calls</dt><dd>${refs(s.endpoints) || 'Nothing'}</dd>
+<dt>Use cases</dt><dd>${refs(s.usecases) || 'None'}</dd><dt>Calls</dt><dd>${refs(callsOf(s)) || 'Nothing'}</dd>
 <dt>Goes to</dt><dd>${goes.length ? goes.map((g) => `<button type="button" class="button small" data-sn-open="${esc(g.to)}">${esc(S.items.get(g.to).title)}</button>${g.on ? ` <span class="quiet">${say(g.on)}</span>` : ''}`).join('<br>') : 'Nowhere'}</dd></dl>
 <p class="sn-acts">${has ? `<a class="button main" data-sn-edit href="${editHref(designs()[0], id)}">Edit this screen</a>` : ''}<button type="button" class="button" data-sn-ask="ask" data-id="${esc(id)}">Ask Claude</button>${ref(id, { title: false })}</p></div></div>`;
   if (!dialog.open) dialog.showModal();

@@ -211,6 +211,7 @@ test('the model check finds each kind of gap', () => {
   broken((m) => { m.states[0].states.find((s) => s.name === 'cancelled').end = false; }, /"cancelled" has no way out/);
   broken((m) => { m.tests = m.tests.filter((t) => !t.covers.includes('REQ-3')); }, /REQ-3: this must-have has no green test/);
   broken((m) => { delete m.screens[0].shows.empty; }, /state is "empty"/);
+  broken((m) => { m.screens[0].goesTo = [m.screens[1].id]; }, /each "goesTo" needs/);
   broken((m) => { delete m.parts.find((p) => p.id === 'P-API').tech; }, /P-API: needs "tech"/);
   broken((m) => { m.threats[0].impact = []; }, /needs "impact"/);
   broken((m) => { m.issues[0].impact[0].level = 'huge'; }, /each row of impact needs/);

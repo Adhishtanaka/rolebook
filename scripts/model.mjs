@@ -234,6 +234,7 @@ export function checkModel(model, ready = Object.keys(TYPES), v = 4) {
   for (const s of list(model.screens)) {
     if (s.kind !== undefined && !Object.hasOwn(KINDS, s.kind)) say(s.id, `kind must be one of ${Object.keys(KINDS).join(', ')}`);
     for (const key of ['loading', 'empty', 'error']) if (!text(s.shows?.[key])) say(s.id, `what does the user see when the state is "${key}"? Write it in shows.${key}, or "n/a: reason"`);
+    if (list(s.goesTo).some((g) => !text(g?.to))) say(s.id, 'each "goesTo" needs {"to": the id of the next screen, "on": what the user presses}');
     expect(s.id, s.usecases, 'usecases'); expect(s.id, s.endpoints, 'endpoints'); expect(s.id, list(s.goesTo).map((g) => g.to), 'screens');
   }
   if (on('screens') && !without.screens) for (const u of cases) if (items.get(u.actor)?.raw.kind === 'person' && !list(model.screens).some((s) => list(s.usecases).includes(u.id))) say(u.id, 'no screen shows this use case');
