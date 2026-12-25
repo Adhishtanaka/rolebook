@@ -211,15 +211,21 @@ document.addEventListener('click', (e) => {
 // The names on top of a sequence stay visible while its steps scroll.
 const stick = (sheet) => { const top = $('.sq-heads', sheet); if (top) top.setAttribute('transform', `translate(0 ${sheet.scrollTop * top.ownerSVGElement.dataset.h / top.ownerSVGElement.getAttribute('height')})`); };
 document.addEventListener('scroll', (e) => { if (e.target.matches?.('.sheet')) stick(e.target); }, true);
-// Point at a box: its lines stay, the others fade.
-const near = (e, on) => {
-  const node = e.target.closest?.('[data-node]');
-  if (!node) return;
-  const svg = node.closest('svg');
-  svg.classList.toggle('look', on);
-  for (const x of $$('[data-a]', svg)) x.classList.toggle('on', on && [x.dataset.a, x.dataset.b].includes(node.dataset.node));
+// Point at a box: its lines stay, the others fade. Only when the pointer rests on it: a pointer that crosses a drawing must not make it flicker.
+let lit = null; let rest;
+const light = (node) => {
+  if (lit === node) return;
+  for (const svg of new Set([lit, node].map((x) => x?.closest('svg')).filter(Boolean))) {
+    const on = node?.closest('svg') === svg;
+    svg.classList.toggle('look', on);
+    for (const x of $$('[data-a]', svg)) x.classList.toggle('on', on && [x.dataset.a, x.dataset.b].includes(node.dataset.node));
+  }
+  lit = node;
 };
-for (const [event, on] of [['mouseover', true], ['mouseout', false], ['focusin', true], ['focusout', false]]) main.addEventListener(event, (e) => near(e, on));
+const point = (wait) => (e) => { const node = e.target.closest?.('[data-node]') ?? null; clearTimeout(rest); rest = setTimeout(light, wait, node); };
+main.addEventListener('mouseover', point(180));
+main.addEventListener('mouseleave', () => { clearTimeout(rest); rest = setTimeout(light, 180, null); });
+main.addEventListener('focusin', point(0));
 
 startProof(document);
 startScreens(document, () => refresh(true));
