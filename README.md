@@ -61,3 +61,7 @@ node --test
 ```
 
 The best first contribution is to build something small with it and tell me where it got annoying.
+
+## License
+
+[MIT](LICENSE)
