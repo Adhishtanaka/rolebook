@@ -20,3 +20,6 @@
 .th-touch { margin-top: auto; }
 @container th (max-width: 660px) { .th-attack .th-pic { display: none; } .th-attack .th-list { display: block; } .th-attack .th-two { grid-template-columns: minmax(0, 1fr); } }
 .th-proof .chips { min-width: 0; max-width: 100%; } .th-proof .chips .chip span { white-space: normal; }
+.cv td { vertical-align: top; } .cv td:first-child, .cv td:last-child { min-width: 150px; } .cv .button { margin-top: 8px; }
+.cv-holes { list-style: none; padding: 0; display: grid; gap: 6px; } .cv-holes li { overflow-wrap: anywhere; } .cv details { margin-top: 6px; } .cv-medium { color: var(--you); border-color: currentColor; } .cv-good { margin: 12px 0; }
+@media (max-width: 760px) { .cv, .cv tbody, .cv tr, .cv td { display: block; } .cv thead { display: none; } .cv td { border: 0; padding: 4px 0; } .cv tr { padding: 12px 0; border-bottom: 1px solid var(--line); } }

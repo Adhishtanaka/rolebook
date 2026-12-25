@@ -11,6 +11,7 @@ import { usecases } from '/ui/usecase.mjs';
 import { lookPicture, refreshScreens, screensPage, startScreens } from '/ui/screens.mjs';
 import { sequencesPage } from '/ui/sequence.mjs';
 import { startTools, toolsPage } from '/ui/tools.mjs';
+import { startCve } from '/ui/cve.mjs';
 import { processPage } from '/ui/process.mjs';
 import * as product from '/ui/product.mjs';
 import * as work from '/ui/work.mjs';
@@ -221,6 +222,7 @@ for (const [event, on] of [['mouseover', true], ['mouseout', false], ['focusin',
 startProof(document);
 startScreens(document, () => refresh(true));
 startTools(document, () => refresh(true));
+startCve(document, () => refresh(true));
 startDock(async (path, body) => { const wrong = await post(path, body); if (!wrong) tell('Sent to Claude.'); return wrong; }, () => refresh(true));
 
 // ---------- find ----------

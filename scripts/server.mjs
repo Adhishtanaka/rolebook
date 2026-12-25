@@ -11,6 +11,7 @@ import {
   ASKS, PLUGIN, TRACKS, UserError, activeRun, addEvent, answersFile, applyAsk, applyDecide, applyReview, currentStep, gateFile, getStep, inputFile, insideProject, load,
   guarded, needsReason, openGate, readEvents, readJson, readModel, readProof, readySections, save, savedDiff, shownFiles, snippet, stepsOf, writeJson,
 } from './core.mjs';
+import { checkCves, readCves } from './cve.mjs';
 import { getGithub, makePr, previewPr, readGithub, toolsReady } from './github.mjs';
 import { readCommands, readRules, saveRules } from './rules.mjs';
 import { openFile, readTree, realFile } from './tree.mjs';
@@ -78,7 +79,7 @@ function view(dir) {
     current, steps, gate: gate && { id: gate.id, step: gate.step, kind: gate.kind, at: gate.at, input: gate.input, hashes: gate.hashes, needsReason: gate.kind === 'review' && needsReason(gate.input),
       ...(gate.kind === 'review' && { proof: readProof(dir, run, gate.input, model), ...diffView(dir, gate) }) },
     designs: hashFiles(dir, [...new Set([...state.runs.flatMap((r) => stepsOf(r).flatMap((s) => s.files_approved ?? [])), ...(gate?.input.files ?? [])])].filter((f) => /\.html$/i.test(f))),
-    kinds: run.kinds ?? state.runs.findLast((r) => r.kinds)?.kinds ?? ['web'], tools: readRules(dir), team: readTeam(dir), agents: readAgents(dir).slice(-100), github: readGithub(dir),
+    kinds: run.kinds ?? state.runs.findLast((r) => r.kinds)?.kinds ?? ['web'], tools: readRules(dir), team: readTeam(dir), agents: readAgents(dir).slice(-100), github: readGithub(dir), cves: readCves(dir),
     commands: readCommands(dir).slice(-300).map(({ tail, ...c }) => c),
     listening: waiting?.kind === 'listen', inEnv: envNames(dir), drift: drift(dir, chain), whole: isWhole(chain),
     chain: chain.map(({ hash, parent, at, action, run: r, step, slice, summary, files }) => ({ hash, parent, at, action, run: r, step, slice, summary, files: Object.keys(files) })),
@@ -260,7 +261,7 @@ function serve(dir) {
         if (IMAGES[type]) return send(200, IMAGES[type], readFileSync(real), { 'content-security-policy': "sandbox; default-src 'none'; style-src 'unsafe-inline'" });
         return send(200, 'text/plain; charset=utf-8', readFileSync(real));
       }
-      if (req.method === 'POST' && ['/submit', '/comment', '/upload', '/theme', '/tools', '/team', '/github', '/quit'].includes(url.pathname)) {
+      if (req.method === 'POST' && ['/submit', '/comment', '/upload', '/theme', '/tools', '/team', '/github', '/cves', '/quit'].includes(url.pathname)) {
         if (req.headers.origin !== `http://${host}`) return json(403, { error: 'wrong origin' });
         const chunks = [];
         let size = 0;
@@ -283,6 +284,7 @@ function serve(dir) {
             if (url.pathname === '/theme') { if (!['', 'light', 'dark'].includes(body.theme)) throw new UserError('Choose system, light or dark.'); writeJson(join(dir, '.factory/ui.json'), { theme: body.theme || undefined }); return json(200, { ok: true }); }
             if (url.pathname === '/tools') { if (body.do === 'ready') return json(200, { tools: await toolsReady() }); saveRules(dir, body); return json(200, { ok: true }); }
             if (url.pathname === '/team') { saveTeam(dir, body); return json(200, { ok: true }); }
+            if (url.pathname === '/cves') { await checkCves(dir); return json(200, { ok: true }); }
             if (url.pathname === '/github') return json(200, await { get: getGithub, preview: previewPr, make: makePr }[Object.hasOwn({ get: 1, preview: 1, make: 1 }, body.do) ? body.do : 'get'](dir, body));
             if (url.pathname === '/submit') submit(dir, body); else comment(dir, body);
             return json(200, { ok: true });

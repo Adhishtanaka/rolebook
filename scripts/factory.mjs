@@ -13,6 +13,7 @@ import { drift, hashFiles, isWhole, readChain } from './chain.mjs';
 import { draw, notDrawn } from './draw.mjs';
 import { KINDS, RUNS, STORES, STYLES, TYPES, checkModel, itemsOf, neighbours } from './model.mjs';
 import { version } from './server.mjs';
+import { checkCves, cveText, readCves } from './cve.mjs';
 import { AGENTS, readTeam } from './team.mjs';
 
 // ---------- commands ----------
@@ -27,7 +28,7 @@ function init(track, title) {
   const id = `${String(state.runs.length + 1).padStart(3, '0')}-${track}`;
   state.runs.push({ id, v: 3, track, title, started: new Date().toISOString(), steps: {} });
   save(dir, state);
-  writeFileSync(join(dir, '.factory/.gitignore'), 'local.json\ngate.json\nui.json\ngithub.json\ncommands.jsonl\nagents.jsonl\n*.tmp\n');
+  writeFileSync(join(dir, '.factory/.gitignore'), 'local.json\ngate.json\nui.json\ngithub.json\ncves.json\ncommands.jsonl\nagents.jsonl\n*.tmp\n');
   addEvent(dir, { kind: 'started', run: id, text: title });
   console.log(`Started ${id} in ${dir}`);
   status(dir);
@@ -75,6 +76,7 @@ function context(id) {
   if (kinds) out.push(`What the user builds: ${kinds.map((k) => KINDS[k]).join(', ')}. Read ${join(PLUGIN, 'skills/factory/references/platforms.md')} for what this means in each step.`);
   if (step.slices_done) out.push(`Slices already approved: ${step.slices_done.join('; ')}`);
   if (step.comment) out.push(`\n## The user asked for changes\n${step.comment}`);
+  if (['threats', 'ci', 'launch', 'maintenance'].includes(id)) out.push(`\n## Known holes (CVE). Run: cve\n${cveText(readCves(dir))}`);
   const requests = describeRequests(dir);
   if (requests) out.push(`\n## Requests from the user. Do these first, then: reply <id> "<answer>"\n${requests}`);
   if (step.sizeReason) out.push(`Reason for the size: ${step.sizeReason}`);
@@ -297,9 +299,9 @@ async function gate(id, kind) {
 }
 
 const [command, ...args] = process.argv.slice(2);
-const commands = { listen, init: () => init(...args), status: () => status(), context: () => context(args[0]), model, show: () => show(...args), draw: () => drawFile(args[0]), open, gate: () => gate(...args), reopen: () => reopen(...args), reply: () => reply(...args) };
+const commands = { listen, cve: async () => console.log(cveText(await checkCves(findProject()))), init: () => init(...args), status: () => status(), context: () => context(args[0]), model, show: () => show(...args), draw: () => drawFile(args[0]), open, gate: () => gate(...args), reopen: () => reopen(...args), reply: () => reply(...args) };
 try {
-  if (!Object.hasOwn(commands, command)) fail('Use: factory.mjs init <new|feature|bug|migrate> "<title>" | status | context <step> | model | show [id or section]... | draw [file.json] | open | gate <step> <decide|ask|review> | listen | reopen <step> "<reason>" | reply <id> "<answer>"');
+  if (!Object.hasOwn(commands, command)) fail('Use: factory.mjs init <new|feature|bug|migrate> "<title>" | status | context <step> | model | show [id or section]... | draw [file.json] | cve | open | gate <step> <decide|ask|review> | listen | reopen <step> "<reason>" | reply <id> "<answer>"');
   await commands[command]();
 } catch (err) {
   if (!(err instanceof UserError)) throw err;

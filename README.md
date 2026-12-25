@@ -63,6 +63,7 @@ The workspace has kanban boards, a Gantt chart (the example plan and what really
 | See what is inside a part | System and API: click the app to open its page with its screens and what each button calls, the server to see the way of a request, a store to see what it holds, and where each one runs |
 | Choose the model for a role | Tools, Team |
 | Look at the folders and the code | The file icon at the top: it opens the folder tree on the right. A click opens the file, like in a code editor. You also see what is not committed yet. It is read-only, follows `.gitignore`, and hides keys |
+| Look for known security holes (CVE) | Page Threats, "Check now". It checks libraries (from the lock files), languages and tools (from `.nvmrc`, Dockerfile, compose files or the plan). It sends only public names and versions to osv.dev, nvd.nist.gov and endoflife.date |
 | See the secrets | Secrets, settings. Only names, never values |
 | See what a change did | The review, or Changes for every older version |
 

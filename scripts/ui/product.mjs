@@ -7,6 +7,7 @@ import { byRisk, counts, facts, riskMap, riskRow } from '/ui/risk.mjs';
 import { esc } from '/ui/text.mjs';
 import { endpointBody, partBody, screenActions } from '/ui/system.mjs';
 import { caseDetail, caseMap } from '/ui/usecase.mjs';
+import { cveBlock } from '/ui/cve.mjs';
 import { S, block, chain, empty, fileLink, fold, greenFor, itemHref, linked, list, mark, md, notYet, page, plural, ref, refs, role, say, table, testMark, wire } from '/ui/store.mjs';
 
 const acts = (text, more = '') => `<p class="page-acts">${prompt('add', text)}${more}</p>`;
@@ -106,7 +107,7 @@ const threatTable = () => table(['Threat', 'Risk', 'The attack', 'Our defence', 
   `${ref(t.id)}${t.stride ? `<div class="quiet">${esc(t.stride)}</div>` : ''}`, `<span class="pill risk-${esc(t.severity)}">${RISK[t.severity]}</span>`, say(t.attack), say(t.defence), refs(t.touches, { title: false }),
   greenFor(t.id) ? '<span class="pill t-green">Test passes</span>' : t.severity === 'high' ? '<span class="missing">No passing test</span>' : '<span class="quiet">No test</span>']), 'matrix');
 export const threats = () => page('Threats', 'How somebody could attack the app, what stops them, and the test that proves it.', acts('Add a threat') + (model('threats').length ? `${counts([[model('threats').filter((t) => t.severity === 'high' && !greenFor(t.id)).length, 'very bad and not proven', 'high'], [model('threats').filter((t) => t.severity !== 'high' && !greenFor(t.id)).length, 'less bad, not proven', 'medium'], [model('threats').filter((t) => greenFor(t.id)).length, 'stopped, proven by a test', 'ok']])}<div class="risk-top">${riskMap()}<p class="key"><span>Up: it hurts more.</span><span>Right: it is easier to do.</span><span>${mark('done', '')} Stopped, a test proves it</span><span>${mark('you', '')} Not proven yet</span></p></div>`
-  + block('Each attack', byRisk(model('threats')).map((t) => riskRow(t, 'threats')).join('')) + fold('p-personal', 'Personal data we keep', '', personal()) + fold('p-table', 'All threats as a table', '', threatTable()) : notYet('threats')));
+  + cveBlock() + block('Each attack', byRisk(model('threats')).map((t) => riskRow(t, 'threats')).join('')) + fold('p-personal', 'Personal data we keep', '', personal()) + fold('p-table', 'All threats as a table', '', threatTable()) : notYet('threats') + cveBlock()));
 export const personal = () => {
   const rows = model('tables').map((t) => [t, list(t.fields).filter((f) => f.personal)]).filter(([, f]) => f.length);
   return rows.length ? table(['Table', 'Fields', 'Rules'], rows.map(([t, f]) => [ref(t.id), f.map((x) => `<code>${esc(x.name)}</code>`).join(' '), lines(t.rules)])) : model('tables').length ? empty('No field is marked as personal data.') : '';

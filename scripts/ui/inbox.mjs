@@ -8,7 +8,7 @@ import { queue, waited } from '/ui/queue.mjs';
 import { lookList } from '/ui/work.mjs';
 
 const GROUPS = { stop: 'Needs you', wait: 'Waiting', claude: 'Claude has it', done: 'Done' };
-const ICON = { decide: 'decide', ask: 'requests', review: 'check', drift: 'file', chain: 'history', links: 'branch', secret: 'key', bug: 'bug', threat: 'shield', finding: 'shield', request: 'requests', fix: 'build', step: 'process', approved: 'check', decided: 'decide', reply: 'requests', ghcheck: 'test', ghissue: 'bug' };
+const ICON = { decide: 'decide', ask: 'requests', review: 'check', drift: 'file', chain: 'history', links: 'branch', secret: 'key', bug: 'bug', threat: 'shield', finding: 'shield', request: 'requests', fix: 'build', step: 'process', approved: 'check', decided: 'decide', reply: 'requests', ghcheck: 'test', ghissue: 'bug', cve: 'shield' };
 const items = () => (S.view ? queue(S.view, requests()) : []);
 const waits = (x) => x.group === 'stop' || x.group === 'wait';
 export const waitingCount = () => items().filter(waits).length;
@@ -37,6 +37,7 @@ const done = (x) => {
 const github = () => actions(link('#/tools/github', 'Open GitHub', true));
 const BODY = {
   ghcheck: github,
+  cve: (x) => `<p>${esc(x.line)}</p>${actions(link('#/threats', 'See the holes', true))}`,
   ghissue: github,
   decide: gate,
   ask: gate,

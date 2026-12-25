@@ -16,7 +16,7 @@ Run the engine from the app folder, always in this form:
 node "${CLAUDE_PLUGIN_ROOT}/scripts/factory.mjs" <command>
 ```
 
-Commands: `init <new|feature|bug|migrate> "<title>"`, `status`, `context <step>`, `model`, `show [id or section]...`, `draw [file.json]`, `open`, `gate <step> <decide|ask|review>`, `listen`, `reopen <step> "<reason>"`, `reply <request id> "<answer>"`.
+Commands: `init <new|feature|bug|migrate> "<title>"`, `status`, `context <step>`, `model`, `show [id or section]...`, `draw [file.json]`, `cve`, `open`, `gate <step> <decide|ask|review>`, `listen`, `reopen <step> "<reason>"`, `reply <request id> "<answer>"`.
 
 ## Start
 
@@ -43,6 +43,7 @@ After `init`, run `open` once, so the user can look around. The workspace stays 
   - **Stop**: when to come back without a result (a decision is missing, a file outside the list is needed, the same check failed twice).
 - Every report starts with one line: `DONE`, `CHANGES` (a review found real problems) or `BLOCKED: <why>`. Read that line first. Read the rest only when you need it.
 - `context` prints the model that the user chose for each agent (page Tools, Team). Set it as `model` in every Agent call. A wrong one is refused, and the message has the right one: start it again. Never send two agents to the same file at the same time, and never let an agent start other agents.
+- Known holes: run `cve` in the steps `threats`, `ci`, `launch` and `maintenance`, and after each new library. It checks libraries (from the lock files), languages and tools against the public CVE lists, and shows them on the Threats page. A high or very high hole is fixed, or it is a finding with a reason that the user accepts. It needs exact versions: pin them in the lock file, `.nvmrc`, the Dockerfile or `tech` of a part. It sends only names and versions of public packages. "Not checked" is not "safe": say it in the review.
 - Review by a role that did not write the work, always a new agent: `tech-lead` by default. `security` for threats, login, money and permissions. `qa-engineer` for tests. If the tech lead wrote it, use one of the other two.
 - How many reviewers: text, style or one small place: one. New behaviour: `tech-lead`, and `qa-engineer` for the tests. Login, permissions, money, personal data, a migration or files from users: also `security`. A reviewer who comes back for a second round first checks its own old findings.
 - At most 3 rounds of fixing for one piece of work. If it still fails, stop. Write the problem as `gate <step> ask` with what was tried and 2 or 3 ways to go on. Do not lower the check to pass.
