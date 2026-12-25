@@ -161,6 +161,7 @@ function note() {
   add({ op: 'note', key: i.key, label: i.label, tag: i.tag, screen: i.screen, after: box.value.trim() });
   box.value = '';
   $('.d-note').innerHTML = '<p>Note added. Send it with the bar below.</p>';
+  const said = $('.d-note').firstChild; setTimeout(() => said.remove(), 5000); // it lies on the picture
 }
 function props() {
   const i = ed.info;
@@ -168,7 +169,7 @@ function props() {
   const s = i.style;
   $('.d-props').innerHTML = `<header class="p-head"><b>${icon(iconOf(i.tag))}<span>${esc(i.label)}</span></b>${S.items.has(i.screen) ? ref(i.screen, { title: false }) : ''}</header>
 ${i.root ? '' : `<div class="p-acts">${tool('earlier', 'Move before', `data-do="earlier" ${i.first ? 'disabled' : ''}`)}${tool('later', 'Move after', `data-do="later" ${i.last ? 'disabled' : ''}`)}${i.up ? tool('up', 'Select the box around it (Esc)', 'data-do="up"') : ''}${tool('copy', 'Make a copy', 'data-do="copy"')}${tool('remove', 'Remove', 'data-do="remove"')}</div>`}
-${i.similar ? `<label class="p-all"><input type="checkbox" data-all ${ed.all ? 'checked' : ''}><span>Change all ${Number(i.similar.count)} on this screen that look like this</span></label>` : ''}
+${i.similar ? `<label class="p-all"><input type="checkbox" data-all ${ed.all ? 'checked' : ''}><span>Change all ${Number(i.similar.count)} on this screen that look like this${i.similar.here < i.similar.count ? `: ${Number(i.similar.here)} here, ${Number(i.similar.count - i.similar.here)} in its other states` : ''}</span></label>` : ''}
 ${part('Note for Claude', `<textarea data-note rows="2" maxlength="500" aria-label="Note for Claude" placeholder="What do you want here?">${esc(ed.notes.get(i.key) ?? '')}</textarea><button type="button" class="sn-note-add">Add note</button>`)}
 ${part('Size', `<div class="p-grid">${num('width', s.width, 'W')}${num('height', s.height, 'H')}</div>`)}
 ${part('Layout', `${i.flex ? `<div class="p-row">${set('flex-direction', s['flex-direction'], [['row', 'row', 'Side by side'], ['column', 'column', 'Below each other']])}${num('gap', s.gap, '↔')}</div><div class="p-row">${set('justify-content', s['justify-content'], [['flex-start', 'start', 'Start'], ['center', 'center', 'Center'], ['flex-end', 'end', 'End'], ['space-between', 'between', 'Spread out']])}</div><div class="p-row">${set('align-items', s['align-items'], [['stretch', 'stretch', 'Fill'], ['flex-start', 'left', 'Start'], ['center', 'middle', 'Center'], ['flex-end', 'right', 'End']])}</div>` : ''}<div class="p-grid">${num('padding', s.padding, 'In')}${num('margin', s.margin, 'Out')}</div>`)}

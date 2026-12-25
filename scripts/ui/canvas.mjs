@@ -59,8 +59,8 @@
     // Only on the screen that the user sees: nobody expects a change on a screen that is hidden.
     const screen = el.closest('[data-screen]')?.dataset.screen;
     const selector = (screen ? `[data-screen="${CSS.escape(screen)}"] ` : '') + el.localName + [...el.classList].map((c) => `.${CSS.escape(c)}`).join('');
-    const count = document.querySelectorAll(selector).length;
-    return count > 1 ? { selector, count } : null;
+    const all = [...document.querySelectorAll(selector)];
+    return all.length > 1 ? { selector, count: all.length, here: all.filter((x) => x.getClientRects().length).length } : null;
   }
   const facts = (el) => ({ key: name(el), label: label(el), tag: el.localName, screen: el.closest('[data-screen]')?.dataset.screen ?? '' });
   function info(el) {
