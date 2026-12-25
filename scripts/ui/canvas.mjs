@@ -179,13 +179,17 @@
       return;
     }
     if (drag.el === document.body || (!drag.go && Math.hypot(dx, dy) < 6)) return;
+    // The only thing in a list item moves with its item, so no empty item stays behind.
+    const item = drag.el.parentElement;
+    if (!drag.go && item.localName === 'li' && item.childElementCount === 1) drag.el = item;
     drag.go = true;
     // Drop between things: before or after the one under the pointer, or into an empty box.
     let to = at(e);
     if (!to || to === drag.el || drag.el.contains(to)) { line.hidden = true; drag.drop = null; return; }
     // A card goes next to another card, not into it.
     const same = (x) => x && x !== document.body && (x.localName === drag.el.localName && x.className === drag.el.className ? x : same(x.parentElement));
-    const twin = drag.el.className && same(to);
+    const twin = (drag.el.className || drag.el.localName === 'li') && same(to);
+    if (drag.el.localName === 'li' && !twin) { line.hidden = true; drag.drop = null; return; } // an item stays in a list
     if (twin) to = twin;
     const r = to.getBoundingClientRect();
     if (to === document.body || (!twin && to.localName === 'div' && !to.childElementCount && !to.textContent.trim())) { drag.drop = [to, null]; around(line, to); line.style.opacity = '.3'; line.hidden = false; return; }
