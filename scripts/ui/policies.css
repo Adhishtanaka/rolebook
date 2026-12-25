@@ -1,0 +1,7 @@
+.po-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 12px; padding: 0; }
+.po-grid > li { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow-wrap: anywhere; }
+.po-grid ul { list-style: none; padding: 0; } .po-grid ul li + li { margin-top: 4px; }
+.po-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.po-missing .pill { color: var(--bad); border-color: var(--bad); } .po-draft .pill { color: var(--you); } .po-ready .pill { color: var(--ok); }
+.po-todo { font-size: 13.5px; }
+.po-list { list-style: none; padding: 0; } .po-list > li { padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; } .po-list .chips { margin-top: 6px; }
