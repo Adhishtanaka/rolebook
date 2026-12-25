@@ -88,7 +88,7 @@ const output = (id) => {
 const row = (c) => `<li class="${isBad(c) ? 'tl-bad' : ''}"><details data-tl-cmd="${esc(c.id)}" ${opened.has(c.id) ? 'open' : ''}><summary>
 <span class="tl-when">${time(c.at)}</span><b class="r-${esc(c.who)}">${esc(c.who)}</b><code>${esc(c.command)}</code><span class="pill tl-${esc(c.said)}">${SAID[c.said] ?? esc(c.said)}</span><span class="tl-result">${result(c)}</span><span class="quiet">${duration(c.ms)}</span></summary>
 <div class="tl-more">${c.reason ? `<p>${esc(c.reason)}</p>` : ''}${c.cwd && c.cwd !== '.' ? `<p class="quiet">Folder: <code>${esc(c.cwd)}</code></p>` : ''}${c.said === 'deny' ? '' : `<pre tabindex="0" data-tl-out="${esc(c.id)}">${output(c.id)}</pre>`}</div></details></li>`;
-const rows = (all) => `<ol class="tl-rows">${all.map(row).join('')}</ol>`;
+const rows = (all) => `<ol class="tl-rows" data-long="more">${all.map(row).join('')}</ol>`;
 const newest = () => [...list(S.view.commands)].reverse();
 
 function shown() {

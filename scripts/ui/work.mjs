@@ -104,7 +104,7 @@ function actual() {
 const answersOf = (s) => [...list(s.answer?.questions), ...list(s.extra?.questions)];
 const answerRows = (s) => answersOf(s).map((q) => `<div class="decision"><p>${say(q.question)}</p><p><b>${esc(list(q.chosen).join(', '))}</b>${q.other ? ` ${say(q.other)}` : ''}</p></div>`).join('') + (s.answer?.comment ? `<div class="decision"><p>Your comment</p><p>${say(s.answer.comment)}</p></div>` : '');
 export const decisions = () => page('Decisions', 'Every choice you made, step by step. To change one, open its step and choose Change. Later steps are then checked again.',
-  S.view.steps.filter((s) => answersOf(s).length).map((s) => block(stepLink(s), answerRows(s), time((s.extra ?? s.answer).savedAt))).join('') || empty('You have not decided anything yet.'));
+  S.view.steps.some((s) => answersOf(s).length) ? `<div data-long>${S.view.steps.filter((s) => answersOf(s).length).map((s) => block(stepLink(s), answerRows(s), time((s.extra ?? s.answer).savedAt))).join('')}</div>` : empty('You have not decided anything yet.'));
 
 const colorDiff = (text) => text.split('\n').map((l) => `<span class="${l.startsWith('+++') || l.startsWith('---') || l.startsWith('diff ') ? 'd-file' : l.startsWith('@@') ? 'd-at' : l.startsWith('+') ? 'd-add' : l.startsWith('-') ? 'd-del' : ''}">${esc(l) || ' '}</span>`).join('');
 export async function fillViewer(el) {

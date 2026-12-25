@@ -12,6 +12,7 @@ import { lookPicture, refreshScreens, screensPage, startScreens } from '/ui/scre
 import { sequencesPage } from '/ui/sequence.mjs';
 import { startTools, toolsPage } from '/ui/tools.mjs';
 import { startCve } from '/ui/cve.mjs';
+import { longLists } from '/ui/lists.mjs';
 import { processPage } from '/ui/process.mjs';
 import * as product from '/ui/product.mjs';
 import * as work from '/ui/work.mjs';
@@ -164,6 +165,7 @@ function show() {
   if (design) mount(design);
   if (name === 'files') showCode(args[0]);
   if (open) for (const d of $$('details', main)) { const name = $('summary', d).textContent; if (open.has(name)) d.open = true; else if (shut.has(name)) d.open = false; }
+  longLists(main, location.hash);
   if (role) useLens(role);
   $$('.sheet > svg', main).forEach((svg, i) => size(svg, zooms[i] ? zooms[i] / svg.dataset.w : fit(svg)));
   if (same) $$('.board, .gantt, .sheet, .scroll', main).forEach((e, i) => { if (scroll[i]) [e.scrollLeft, e.scrollTop] = scroll[i]; });
