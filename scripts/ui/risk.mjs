@@ -8,7 +8,7 @@ const model = (section) => list(S.view.model[section]);
 const NAME = { high: 'High', medium: 'Medium', low: 'Low' };
 export const meter = (level) => `<span class="meter l-${LEVELS.includes(level) ? level : 'none'}" role="img" aria-label="${NAME[level] ?? 'Not hurt'}"><i></i><i></i><i></i></span>`;
 export const SEV = { SEV1: ['high', 'Users cannot use the app, or data is lost'], SEV2: ['high', 'An important part is wrong'], SEV3: ['medium', 'A small part is wrong'], SEV4: ['low', 'It only looks wrong'] };
-const levelOf = (x) => SEV[x.severity]?.[0] ?? x.severity;
+const levelOf = (x) => { const level = SEV[x.severity]?.[0] ?? x.severity; return LEVELS.includes(level) ? level : 'none'; };
 const testsOf = (id) => model('tests').filter((t) => list(t.covers).includes(id));
 const sorted = (rows) => [...rows].sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level));
 

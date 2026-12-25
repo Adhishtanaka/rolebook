@@ -1,9 +1,9 @@
 // What is inside a part, a call or a screen. Their own pages (#/item/...) show it.
 import { designs } from '/ui/design.mjs';
 import { LAYERS, RUNS, STORES, STYLES, callsOf, flatFields, heldBy, isList, wayOf } from '/ui/model.mjs';
-import { SIZES, fileFor, frame, kindOf } from '/ui/screens.mjs';
+import { SIZES, fileFor, frame, kindOf, source } from '/ui/screens.mjs';
 import { esc } from '/ui/text.mjs';
-import { S, block, fold, itemHref, list, ref, refs, say, token } from '/ui/store.mjs';
+import { S, block, fold, itemHref, list, ref, refs, say } from '/ui/store.mjs';
 
 const model = (section) => list(S.view.model[section]);
 const na = (v) => typeof v === 'string' && v.startsWith('n/a: ');
@@ -148,7 +148,7 @@ function fit(shot) {
 }
 if (globalThis.document) {
   const seen = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting } of entries) if (isIntersecting) { seen.unobserve(target); fileFor(target.dataset.sy).then((file) => { target.src = `/file?path=${encodeURIComponent(file)}&frame&screen=${encodeURIComponent(target.dataset.sy)}&t=${token}`; }); }
+    for (const { target, isIntersecting } of entries) if (isIntersecting) { seen.unobserve(target); fileFor(target.dataset.sy).then((file) => { target.src = source(file, target.dataset.sy); }); }
   }, { rootMargin: '200px' });
   const sizes = new ResizeObserver((entries) => { for (const e of entries) fit(e.target); });
   new MutationObserver(() => {

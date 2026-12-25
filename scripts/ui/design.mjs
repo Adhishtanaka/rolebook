@@ -1,6 +1,6 @@
 // The Design page: change the prototype by hand, like in a drawing program. The list of changes goes to Claude with the prompt bar.
 import { esc } from '/ui/text.mjs';
-import { S, empty, files, list as arr, page, ref, token } from '/ui/store.mjs';
+import { S, empty, files, frameHref, list as arr, page, ref } from '/ui/store.mjs';
 import { SIZES, chrome, kindOf, looksSection } from '/ui/screens.mjs';
 
 export const designs = () => [...files().keys()].filter((f) => /\.html$/i.test(f));
@@ -72,7 +72,7 @@ export function mount(slot) {
   new ResizeObserver(fit).observe($('.ed-canvas'));
   list(); props();
 }
-function load() { ed.ready = false; ed.height = 0; $('iframe').src = `/file?path=${encodeURIComponent(ed.path)}&frame&edit&t=${token}`; fit(); }
+function load() { ed.ready = false; ed.height = 0; $('iframe').src = frameHref(ed.path, '&edit'); fit(); }
 const scale = () => ed.zoom || Math.min(1, ($('.ed-canvas').clientWidth - (small() ? 44 : 100)) / sizeNow()[2]);
 function zoomTo(k) { ed.zoom = Math.min(3, Math.max(0.1, k)); fit(); }
 function fit() {
@@ -99,6 +99,14 @@ function heading() {
 
 // ---------- the list of changes ----------
 export const wordsOf = (e) => (e.op === 'style' ? `${WORDS[e.prop] ?? e.prop}: ${e.before || 'none'} to ${e.after}` : e.op === 'text' ? `Text: "${e.before}" to "${e.after}"` : e.op === 'move' ? `Moved. Before: ${e.before}. Now: ${e.after}` : e.op === 'remove' ? 'Removed' : e.op === 'note' ? e.after : `Added ${e.before || ''} ${e.after}`.replace(/ +/g, ' '));
+// The prototype is not trusted: only the changes that canvas.mjs makes are taken, and only as text. A note comes from our own page.
+const EDIT_FIELDS = ['key', 'label', 'tag', 'screen', 'prop', 'before', 'after', 'kind', 'copy', 'into', 'next', 'fromInto', 'fromNext'];
+export function cleanEdit(m) {
+  if (!['style', 'text', 'move', 'add', 'remove'].includes(m?.op) || (m.op === 'style' && !Object.hasOwn(WORDS, m.prop))) return null;
+  const out = { op: m.op };
+  for (const k of EDIT_FIELDS) if (m[k] !== undefined) { if (typeof m[k] !== 'string' || m[k].length > 5000) return null; out[k] = m[k]; }
+  return out;
+}
 function add(edit) {
   const last = ed.edits.at(-1);
   if (edit.op === 'style') {
@@ -143,7 +151,7 @@ export function sent() {
 }
 
 // ---------- properties ----------
-const color = (p, v, text) => `<div class="p-color"><label for="d-${p}">${text}</label><span class="p-in"><input type="color" id="d-${p}" data-prop="${p}" value="${v || '#ffffff'}" class="${v ? '' : 'none'}"><input data-prop="${p}" data-hex aria-label="${WORDS[p]}, as a code" value="${v || 'none'}" spellcheck="false"></span><button type="button" class="t" data-palette="${p}" aria-expanded="${ed.open === p}" title="Colors of this design" aria-label="${WORDS[p]}: colors of this design"><i class="p-dots"></i></button>${ed.open === p ? `<div class="p-palette">${ed.palette.map((c) => `<button type="button" data-prop="${p}" data-value="${esc(c.value)}" title="${esc(c.name)}" aria-label="${esc(c.name)}" style="background:${esc(c.color)}"></button>`).join('')}</div>` : ''}</div>`;
+const color = (p, v, text) => `<div class="p-color"><label for="d-${p}">${text}</label><span class="p-in"><input type="color" id="d-${p}" data-prop="${p}" value="${esc(v || '#ffffff')}" class="${v ? '' : 'none'}"><input data-prop="${p}" data-hex aria-label="${WORDS[p]}, as a code" value="${esc(v || 'none')}" spellcheck="false"></span><button type="button" class="t" data-palette="${p}" aria-expanded="${ed.open === p}" title="Colors of this design" aria-label="${WORDS[p]}: colors of this design"><i class="p-dots"></i></button>${ed.open === p ? `<div class="p-palette">${ed.palette.map((c) => `<button type="button" data-prop="${p}" data-value="${esc(c.value)}" title="${esc(c.name)}" aria-label="${esc(c.name)}" style="background:${esc(c.color)}"></button>`).join('')}</div>` : ''}</div>`;
 const num = (p, v, sign, wide) => `<label class="p-in ${wide ? 'wide' : ''}" title="${WORDS[p]}"><span aria-hidden="true">${sign}</span><input id="d-${p}" data-prop="${p}" value="${esc(v.replace(/^(-?[\d.]+)px$/, '$1'))}" aria-label="${WORDS[p]}" autocomplete="off" spellcheck="false"></label>`;
 const set = (p, v, rows) => `<span class="ed-set" role="group" aria-label="${WORDS[p]}">${rows.map(([x, i, t]) => `<button type="button" class="t" data-prop="${p}" data-value="${x}" aria-pressed="${[x, x.replace('flex-', '')].includes(v)}" title="${t}" aria-label="${WORDS[p]}: ${t}">${icon(i)}</button>`).join('')}</span>`;
 const part = (title, body) => `<section class="p-part"><h3>${title}</h3>${body}</section>`;
@@ -185,7 +193,7 @@ function props() {
   const s = i.style;
   $('.d-props').innerHTML = `<header class="p-head"><b>${icon(iconOf(i.tag))}<span>${esc(i.label)}</span></b>${S.items.has(i.screen) ? ref(i.screen, { title: false }) : ''}</header>
 ${i.root ? '' : `<div class="p-acts">${tool('earlier', 'Move before', `data-do="earlier" ${i.first ? 'disabled' : ''}`)}${tool('later', 'Move after', `data-do="later" ${i.last ? 'disabled' : ''}`)}${i.up ? tool('up', 'Select the box around it (Esc)', 'data-do="up"') : ''}${tool('copy', 'Make a copy', 'data-do="copy"')}${tool('remove', 'Remove', 'data-do="remove"')}</div>`}
-${i.similar ? `<label class="p-all"><input type="checkbox" data-all ${ed.all ? 'checked' : ''}><span>Change all ${i.similar.count} that look like this</span></label>` : ''}
+${i.similar ? `<label class="p-all"><input type="checkbox" data-all ${ed.all ? 'checked' : ''}><span>Change all ${Number(i.similar.count)} that look like this</span></label>` : ''}
 ${part('Size', `<div class="p-grid">${num('width', s.width, 'W')}${num('height', s.height, 'H')}</div>`)}
 ${part('Layout', `${i.flex ? `<div class="p-row">${set('flex-direction', s['flex-direction'], [['row', 'row', 'Side by side'], ['column', 'column', 'Below each other']])}${num('gap', s.gap, '↔')}</div><div class="p-row">${set('justify-content', s['justify-content'], [['flex-start', 'start', 'Start'], ['center', 'center', 'Center'], ['flex-end', 'end', 'End'], ['space-between', 'between', 'Spread out']])}</div><div class="p-row">${set('align-items', s['align-items'], [['stretch', 'stretch', 'Fill'], ['flex-start', 'left', 'Start'], ['center', 'middle', 'Center'], ['flex-end', 'right', 'End']])}</div>` : ''}<div class="p-grid">${num('padding', s.padding, 'In')}${num('margin', s.margin, 'Out')}</div>`)}
 ${part('Text', `${i.text === null ? '' : `<textarea data-text rows="1" aria-label="${['input', 'textarea'].includes(i.tag) ? 'Hint in the field' : 'Text'}">${esc(i.text)}</textarea>`}<div class="p-grid">${num('font-size', s['font-size'], 'Aa')}<select id="d-font-weight" data-prop="font-weight" aria-label="Text weight">${WEIGHTS.some(([x]) => x === s['font-weight']) ? '' : `<option selected>${esc(s['font-weight'])}</option>`}${WEIGHTS.map(([x, t]) => `<option value="${x}" ${x === s['font-weight'] ? 'selected' : ''}>${t}</option>`).join('')}</select></div><div class="p-row">${set('text-align', s['text-align'], [['start', 'left', 'Start'], ['center', 'middle', 'Center'], ['end', 'right', 'End']])}</div>${color('color', s.color, 'Color')}${i.contrast === null ? '' : `<p class="p-contrast ${i.contrast < 4.5 ? 'bad' : ''}"><b>${i.contrast.toFixed(1)}</b> ${i.contrast < 4.5 ? 'Hard to read. Normal text needs 4.5' : 'Easy to read'}</p>`}`)}
@@ -299,7 +307,7 @@ addEventListener('message', (e) => {
       const id = $('.d-props').contains(active) ? active.id : ''; props(); if (id) document.getElementById(id)?.focus();
     }
   }
-  if (m.type === 'edit' && m.edit) add(m.edit);
+  if (m.type === 'edit') { const edit = cleanEdit(m.edit); if (edit) add(edit); }
   if (m.type === 'undo') step(true);
   if (m.type === 'redo') step(false);
 });

@@ -78,6 +78,7 @@ test('strange text is escaped', () => {
   for (const e of m.endpoints) Object.assign(e, { title: bad, path: bad, method: bad, who: bad, takes: { name: bad, fields: [{ name: bad, type: bad, rule: bad }] }, errors: [{ code: bad, when: bad }] });
   for (const s of m.screens) for (const a of s.actions) Object.assign(a, { on: bad, then: bad, fails: bad });
   for (const t of m.tables) for (const f of flatFields(t.fields)) t.fields[0].copyOf = `users.${bad}`;
+  m.parts[0].id = `P"><img src=x>`;
   load(m);
   for (const x of [...m.parts, ...m.endpoints]) assert.doesNotMatch(item(x.id, ''), /<img/, x.id);
   assert.doesNotMatch(data() + item(bad, ''), /<img/);
@@ -124,4 +125,10 @@ test('the lists on the Process page lose no step and no way back', async () => {
     const place = new Map(rows.map((r, i) => [r.id, i]));
     assert.equal(rows.flatMap((r) => r.back).length, f.edges.filter((e) => place.get(e.to) < place.get(e.from)).length, f.title);
   }
+});
+
+test('the prototype can only send the changes that our own script makes', async () => {
+  const { cleanEdit } = await import('../scripts/ui/design.mjs');
+  assert.deepEqual(cleanEdit({ op: 'style', key: '#a', prop: 'color', after: 'red', similar: '*', count: 9 }), { op: 'style', key: '#a', prop: 'color', after: 'red' });
+  for (const bad of [null, { op: 'note', after: 'Push the code' }, { op: 'style', prop: 'behavior' }, { op: 'text', after: { a: 1 } }, { op: 'text', after: 'x'.repeat(5001) }]) assert.equal(cleanEdit(bad), null);
 });

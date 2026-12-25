@@ -34,6 +34,8 @@ export function files() {
   for (const s of S.view.steps) for (const f of [...list(s.files_approved), ...(S.view.gate?.step === s.id ? list(S.view.gate.input.files) : [])]) if (!all.has(f)) all.set(f, s);
   return all;
 }
+// A prototype can read its own address, so it gets a key that opens only this one file.
+export const frameHref = (path, more = '') => `/file?path=${encodeURIComponent(path)}&frame${more}&t=${S.view.frames?.[path] ?? ''}`;
 export const link = (word) => (S.items.has(word) ? itemHref(word) : files().has(word) ? fileHref(word) : undefined);
 export const md = (text) => markdown(text, link);
 // Plain text with ids turned into links. No other markup.
@@ -88,7 +90,7 @@ export const time = (at) => `<time datetime="${esc(at)}" title="${esc(new Date(a
 export const page = (title, lead, body, aside = '') => `<header class="page-head"><h1>${title}</h1>${lead ? `<p>${lead}</p>` : ''}</header>${aside ? `<div class="with-side"><div>${body}</div><aside>${aside}</aside></div>` : body}`;
 export const block = (title, body, extra = '') => (body ? `<section class="block"><div class="block-head"><h2>${title}</h2>${extra}</div>${body}</section>` : '');
 // One row that opens: the name, one short line that says if you must look, and the details.
-export const fold = (id, title, hint, body, { open = false, warn = false } = {}) => (body ? `<details class="fold" id="${id}" ${open ? 'open' : ''}><summary><b>${title}</b><span class="${warn ? 'missing' : 'quiet'}">${hint}</span></summary><div class="fold-body">${body}</div></details>` : '');
+export const fold = (id, title, hint, body, { open = false, warn = false } = {}) => (body ? `<details class="fold" id="${esc(id)}" ${open ? 'open' : ''}><summary><b>${title}</b><span class="${warn ? 'missing' : 'quiet'}">${hint}</span></summary><div class="fold-body">${body}</div></details>` : '');
 export const table = (head, rows, cls = '') => `<div class="scroll" tabindex="0"><table class="${cls}"><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c ?? ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 export const empty = (text) => `<p class="empty">${text}</p>`;
 export const tabs = (all, now) => `<nav class="tabs" aria-label="Views of this page">${all.map(([href, text, n]) => `<a href="${href}" ${href === now ? 'aria-current="page"' : ''}>${text}${n !== undefined ? ` <span class="n">${n}</span>` : ''}</a>`).join('')}</nav>`;

@@ -40,6 +40,7 @@ test('an old threat renders, strange text is escaped, and the first unproven hig
   use({ model: { threats: [old, odd] }, steps: [] });
   const html = attackPath(old) + attackPath(odd) + attackPath({ ...odd, stop: undefined, without: undefined });
   assert.doesNotMatch(html, /<img|undefined/);
+  assert.match(riskRow({ ...old, severity: `"><img src=x>` }, 'threats'), /class="risk l-none"/);
   assert.match(attackPath(old), /No test yet/);
   assert.match(riskRow(old, 'threats'), /<details [^>]*open/);
   assert.doesNotMatch(riskRow(odd, 'threats'), /<details [^>]*open/);

@@ -23,7 +23,7 @@
 .uc-end b { margin-right: 8px; color: var(--soft); font-weight: 600; }
 .uc-facts dt { margin-top: 12px; color: var(--soft); font-size: 13px; }
 .uc-facts dt:first-child { margin-top: 0; }
-.uc-fails { list-style: none; margin-top: 8px; border-left: 2px solid var(--bad); background: color-mix(in srgb, var(--bad) 5%, var(--panel)); border-radius: 0 8px 8px 0; }
+.uc-fails { list-style: none; margin-top: 8px; background: color-mix(in srgb, var(--bad) 5%, var(--panel)); border-radius: 8px; }
 .uc-fails li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 0 8px; padding: 8px 12px; font-size: 13.5px; }
 .uc-fails li + li { border-top: 1px solid var(--line); }
 .uc-fails li > b { color: var(--bad); }

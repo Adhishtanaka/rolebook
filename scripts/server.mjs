@@ -2,8 +2,7 @@
 // The workspace: a page on this computer only. It shows the project and takes the user's decisions.
 // Started by factory.mjs. It stops by itself when nobody uses it.
 import { spawn } from 'node:child_process';
-import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { createHash } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
@@ -184,6 +183,8 @@ function serve(dir) {
   };
 
   // Only files that a review of this project lists can be opened.
+  const frameKey = (path) => createHmac('sha256', local.token).update(`frame ${path}`).digest('hex');
+  const withFrames = (v) => ({ ...v, frames: Object.fromEntries(Object.keys(v.designs).map((f) => [f, frameKey(f)])) });
   const allowed = (path) => {
     if (ATTACHED.test(path ?? '')) return true;
     const state = load(dir);
@@ -208,8 +209,10 @@ function serve(dir) {
       return existsSync(file) ? send(200, PARTS[extname(file)], readFileSync(file)) : json(404, { error: 'not found' });
     }
     const token = Buffer.from(String(req.headers['x-factory-token'] ?? url.searchParams.get('t') ?? ''));
-    const good = Buffer.from(local.token);
-    if (token.length !== good.length || !timingSafeEqual(token, good)) return json(403, { error: 'Open the link that Claude printed.' });
+    // The key of a frame opens one prototype and nothing else. Its scripts can read it.
+    const inFrame = req.method === 'GET' && url.pathname === '/file' && url.searchParams.has('frame') && /\.html$/i.test(url.searchParams.get('path') ?? '');
+    const same = (key) => { const good = Buffer.from(key); return token.length === good.length && timingSafeEqual(token, good); };
+    if (!same(local.token) && !(inFrame && same(frameKey(url.searchParams.get('path'))))) return json(403, { error: 'Open the link that Claude printed.' });
     lastUse = Date.now();
 
     try {
@@ -219,7 +222,7 @@ function serve(dir) {
         // Browsers slow down hidden tabs to one call a minute, so a hidden page counts as open for longer.
         watchedUntil = Date.now() + (url.searchParams.has('hidden') ? 65_000 : 5000);
         renew();
-        const body = JSON.stringify(view(dir));
+        const body = JSON.stringify(withFrames(view(dir)));
         const rev = createHash('sha256').update(body).digest('hex').slice(0, 16);
         return url.searchParams.get('rev') === rev ? json(200, { rev, same: true }) : send(200, 'application/json', `{"rev":"${rev}","view":${body}}`);
       }

@@ -166,6 +166,12 @@ test('page safety', async () => {
   // The Design page adds its script only to its own view of the prototype.
   const frame = async (q) => (await call(dir, 'GET', `/file?path=docs/p.html&frame${q}`));
   assert.equal((await frame('')).text, '<b>hi</b>');
+  // A prototype can read its own address. Its key opens only that prototype.
+  const key = (await call(dir, 'GET', '/state')).json().view.frames['docs/p.html'];
+  const withKey = (m, path) => status(m, path, null, { 'x-factory-token': key });
+  assert.equal(await withKey('GET', '/file?path=docs/p.html&frame'), 200);
+  for (const path of ['/state', '/', '/file?path=docs/p.html', '/file?path=docs/problem.md&frame', '/file?path=docs/other.html&frame']) assert.equal(await withKey('GET', path), 403, path);
+  assert.equal(await withKey('POST', '/quit'), 403);
   const edit = await frame('&edit');
   assert.match(edit.text, /^<b>hi<\/b><script data-v="[0-9a-f]{64}">/);
   assert.equal(edit.text.split('</script>').length, 2);

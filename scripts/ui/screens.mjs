@@ -4,7 +4,7 @@ import { designs } from '/ui/design.mjs';
 import { openDock, prompt } from '/ui/ask.mjs';
 import { layout, label as makeLabel } from '/ui/diagram.mjs';
 import { screenStates } from '/ui/product.mjs';
-import { S, block, list, notYet, page, ref, refs, say, token } from '/ui/store.mjs';
+import { S, block, frameHref, list, notYet, page, ref, refs, say, token } from '/ui/store.mjs';
 
 // ---------- kinds: what a screen is shown in ----------
 // [id, name, width, height] for each kind. The first one is shown first.
@@ -37,7 +37,7 @@ export async function fileFor(id) {
   const has = await Promise.all(all.map(async (f) => (await textOf(f)).match(/data-screen\s*=\s*["']?[\w.-]+/g)?.some((m) => m.split(/=\s*["']?/)[1] === id)));
   return all[has.indexOf(true)] ?? all[0];
 }
-const source = (file, id) => `/file?path=${encodeURIComponent(file)}&frame&screen=${encodeURIComponent(id)}&t=${token}`;
+export const source = (file, id) => frameHref(file, `&screen=${encodeURIComponent(id)}`);
 export const editHref = (file, id) => `#/design/${encodeURIComponent(file)}/${encodeURIComponent(id)}`;
 
 // ---------- the map ----------

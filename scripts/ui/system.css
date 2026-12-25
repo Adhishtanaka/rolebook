@@ -33,15 +33,16 @@ a.sy-call:hover { text-decoration: underline; }
 .sy-fail { color: var(--bad); font-size: 13.5px; }
 .sy-miss { color: var(--soft); font-style: italic; }
 .sy-way { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 20px; }
-.sy-way li { position: relative; min-width: 0; padding: 9px 11px; border: 1px solid var(--line); border-top: 4px solid var(--TL); border-radius: 8px; background: var(--panel); font-size: 13.5px; overflow-wrap: anywhere; }
+.sy-way li { position: relative; min-width: 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 13.5px; overflow-wrap: anywhere; }
 .sy-way li + li::before { content: ""; position: absolute; left: -15px; top: 22px; width: 7px; height: 7px; border: solid var(--soft); border-width: 2px 2px 0 0; transform: rotate(45deg); }
-.sy-way small { display: block; color: var(--soft); }
+.sy-way small { display: block; color: var(--TL); font-weight: 600; } /* the color names the kind of layer */
 .sy-way b { display: block; }
 .sy-way .sy-fail { margin-top: 6px; font-size: 12.5px; }
-.sy-way .sy-l-middleware { border-top-color: var(--SEC); }
-.sy-way .sy-l-service { border-top-color: var(--DEV); }
-.sy-way .sy-l-repository { border-top-color: var(--PM); }
-.sy-way .sy-end { border-top-color: var(--ink); background: var(--sunk); }
+.sy-way .sy-l-middleware small { color: var(--SEC); }
+.sy-way .sy-l-service small { color: var(--DEV); }
+.sy-way .sy-l-repository small { color: var(--PM); }
+.sy-way .sy-end { background: var(--sunk); }
+.sy-way .sy-end small { color: var(--soft); }
 .sy-end p + p { margin-top: 8px; }
 .sy-end p span { display: block; color: var(--soft); font-size: 12.5px; }
 .sy-why { padding: 8px 12px; border-radius: 8px; background: var(--sunk); }
