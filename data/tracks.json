@@ -112,6 +112,10 @@
      [
       "attributes",
       "Which extra attributes (fields) must we store? Show the fields you plan for each table, and ask for more"
+     ],
+     [
+      "deletes",
+      "What happens when somebody deletes something? For the important tables: hard (gone), soft (hidden, can come back, really removed after a time), anonymize (the person goes, the row stays) or never (only a status). Say what each one means for the user"
      ]
     ],
     "read": [

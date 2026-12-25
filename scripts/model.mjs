@@ -301,6 +301,7 @@ function checkInside(model, { items, typeIs, say, expect, on, tables, v }) {
   for (const t of tables.values()) {
     oneOf(t.id, 'store', t.store, STORES);
     if (fresh && !text(t.store)) say(t.id, `needs "store": ${Object.keys(STORES).join(', ')}`);
+    if (t.onDelete !== undefined && !/^(soft|hard|anonymize|never)\b/.test(t.onDelete)) say(t.id, '"onDelete" starts with soft, hard, anonymize or never, then how long and why');
     const open = ['document', 'key-value'].includes(t.store);
     if (open && !list(t.reads).length) say(t.id, 'needs "reads": what the app reads from it in one go, and with which key or index');
     for (const f of flatFields(t.fields)) {
@@ -465,4 +466,23 @@ export function diffModels(before, after) {
     const progress = Boolean(a && b) && ['tests', 'slices', 'issues'].includes(type) && fields.every((f) => ['status', 'file'].includes(f.path));
     return [{ id, type, title, state: !a ? 'added' : !b ? 'removed' : 'changed', fields, progress }];
   });
+}
+
+// What often makes data slow or hard to remove. Not an error: there can be a good reason, and then the review says it.
+export function dataHints(model) {
+  const out = [];
+  for (const t of list(model.tables)) {
+    const store = t.store ?? 'sql';
+    if (!['sql', 'document'].includes(store)) continue;
+    // The first field of each index: "name_idx (field, ...)", or in MongoDB "field_1_other_-1".
+    const starts = (name) => list(t.indexes).some((i) => { const at = String(i).indexOf('('); return at < 0 ? String(i).toLowerCase().includes(name.toLowerCase()) : String(i).slice(at + 1).replace(/^\s*(lower\()?["`]?/i, '').toLowerCase().startsWith(name.toLowerCase()); });
+    const keys = flatFields(t.fields).filter((f) => f.pk);
+    for (const f of flatFields(t.fields)) if (f.ref && !f.unique && keys[0]?.path !== f.path && !starts(f.path)) out.push(`${t.id}.${f.path} points to ${f.ref}, but no index starts with it: joins and deletes read everything`);
+    if (!text(t.onDelete)) out.push(`${t.id} has no "onDelete": soft, hard, anonymize or never, how long and why`);
+    if (/^soft\b/.test(t.onDelete ?? '')) {
+      if (!flatFields(t.fields).some((f) => /^deleted/i.test(f.name))) out.push(`${t.id} is soft deleted, but has no field "deleted_at"`);
+      if (flatFields(t.fields).some((f) => f.unique && !f.pk) && !list(t.indexes).some((i) => /deleted/i.test(i))) out.push(`${t.id} is soft deleted and has a unique field: make it unique only for rows that are not deleted`);
+    }
+  }
+  return out;
 }

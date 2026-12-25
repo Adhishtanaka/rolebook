@@ -42,6 +42,7 @@ Feeds: 5. Architecture and design doc, 6. API design
 - [ ] constraints
 - [ ] indexes
 - [ ] how long data is kept
+- [ ] soft, hard or no delete for each table
 
 Accepted when: Important rules are enforced by the database
 

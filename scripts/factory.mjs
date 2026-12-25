@@ -11,7 +11,7 @@ import {
 } from './core.mjs';
 import { drift, hashFiles, isWhole, readChain } from './chain.mjs';
 import { draw, notDrawn, weak } from './draw.mjs';
-import { KINDS, RUNS, STORES, STYLES, TYPES, checkModel, itemsOf, neighbours } from './model.mjs';
+import { KINDS, RUNS, STORES, STYLES, TYPES, checkModel, dataHints, itemsOf, neighbours } from './model.mjs';
 import { version } from './server.mjs';
 import { checkCves, cveText, readCves } from './cve.mjs';
 import { AGENTS, readTeam } from './team.mjs';
@@ -160,7 +160,8 @@ function model() {
   const data = readModel(dir) ?? fail('There is no .factory/model.json yet.');
   const errors = checkModel(data, readySections(run, currentStep(run)?.id), run.v ?? 1);
   if (errors.length) fail(`${errors.length} problems in model.json:\n- ${errors.map((e) => `${e.id}: ${e.message}`).join('\n- ')}`);
-  console.log('model.json is complete for this step. No broken links.');
+  const better = ['data', 'design', 'migrations', 'plan', 'expand'].includes(currentStep(run)?.id) ? dataHints(data) : [];
+  console.log(`model.json is complete for this step. No broken links.${better.length ? `\nLook at the data again (skills/factory/references/data.md), or say in the review why it is right:\n- ${better.join('\n- ')}` : ''}`);
 }
 
 // Prints only what is asked for, so nobody has to read the whole model.

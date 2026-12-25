@@ -225,7 +225,8 @@
    "links",
    "constraints",
    "indexes",
-   "how long data is kept"
+   "how long data is kept",
+   "soft, hard or no delete for each table"
   ],
   "accepted": "Important rules are enforced by the database",
   "example": "User 1 to many Booking, many to 1 Room. A rule blocks double booking.",

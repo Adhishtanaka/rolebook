@@ -87,6 +87,7 @@ const phases = articles(read('deliverable.html')).map(([n, h]) => {
   };
 });
 // What the guides do not ask for, and Role Book does.
+phases.find((p) => p.n === 4)?.checklist.push('soft, hard or no delete for each table');
 phases.find((p) => p.n === 7)?.checklist.push('a look made for this app', 'search and pages for lists that grow');
 for (const p of phases) {
   for (const k of ['inputs', 'decides', 'think', 'checklist', 'accepted', 'deliverable', 'work', 'lead', 'helps', 'plan']) {

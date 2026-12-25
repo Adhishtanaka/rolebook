@@ -17,6 +17,7 @@ Middleware, controller, service, repository, database. Write them in `layers` of
 - One repository for each real thing (bookings, rooms), with methods that say what they mean: `freeRooms(from, to)`. No general `Repository<T>` with `getAll`. If an ORM is used, the repository holds its queries and does not hide it behind a second one.
 - The repository gets the person or the owner as an argument, so "forgot to check" cannot happen quietly.
 - The service gets its repositories from outside, so a test can give it a small one. Database rules are still tested on a real database.
+- Reads: each new query has its index, no query in a loop, a limit on each list. A soft delete is filtered in the repository, never in each screen. See `data.md`.
 - The app with screens has the same idea: screens do not call `fetch`. One small client holds the calls and their types. It also cancels an older search when a new one starts. One `debounce` and one `throttle` for the whole app, not one for each screen.
 
 ## Small apps
