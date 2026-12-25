@@ -1,0 +1,8 @@
+{
+  "name": "rolebook",
+  "version": "0.5.0",
+  "description": "Build an app step by step. You decide in a web page, Claude builds, and you approve each step.",
+  "author": {
+    "name": "Adhish Tanaka"
+  }
+}

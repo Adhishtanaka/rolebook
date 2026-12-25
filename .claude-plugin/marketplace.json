@@ -1,0 +1,14 @@
+{
+  "name": "rolebook",
+  "description": "Local marketplace for the Role Book plugin",
+  "owner": {
+    "name": "Adhish Tanaka"
+  },
+  "plugins": [
+    {
+      "name": "rolebook",
+      "source": "./",
+      "description": "Build an app step by step. You decide in a web page, Claude builds, and you approve each step."
+    }
+  ]
+}
