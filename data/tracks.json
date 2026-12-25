@@ -1,0 +1,1924 @@
+{
+ "new": {
+  "title": "New app",
+  "unit": "week",
+  "steps": [
+   {
+    "id": "size",
+    "group": "Start",
+    "title": "Size the work",
+    "guide": [
+     "solo"
+    ],
+    "more": [
+     "how",
+     "ai-overview",
+     "ai-evidence",
+     "ai-words",
+     "ai-notes",
+     "ai-table",
+     "companies"
+    ],
+    "lead": "PM",
+    "helps": [
+     "TL"
+    ]
+   },
+   {
+    "id": "problem",
+    "group": "Plan and design",
+    "phases": [
+     1
+    ],
+    "guide": [
+     "s1"
+    ],
+    "more": [
+     "app"
+    ],
+    "files": [
+     "docs/problem.md"
+    ]
+   },
+   {
+    "id": "requirements",
+    "group": "Plan and design",
+    "phases": [
+     2
+    ],
+    "guide": [
+     "s2"
+    ],
+    "files": [
+     "docs/requirements.md"
+    ],
+    "never": "You cannot test an app that has no written requirements.",
+    "model": [
+     "requirements"
+    ],
+    "mustAsk": [
+     [
+      "app-languages",
+      "In which languages does the app speak to its users?"
+     ]
+    ]
+   },
+   {
+    "id": "use-cases",
+    "group": "Plan and design",
+    "phases": [
+     3
+    ],
+    "guide": [
+     "s3"
+    ],
+    "files": [
+     "docs/use-cases.md"
+    ],
+    "model": [
+     "actors",
+     "usecases"
+    ],
+    "mustAsk": [
+     [
+      "accounts",
+      "Accounts from start to end: how people sign up and sign in, and what is deleted or kept when they delete the account. If the app needs no accounts, ask to confirm that"
+     ]
+    ]
+   },
+   {
+    "id": "data",
+    "group": "Plan and design",
+    "phases": [
+     4
+    ],
+    "guide": [
+     "s4"
+    ],
+    "files": [
+     "docs/data-model.md",
+     "db/001_init.sql"
+    ],
+    "never": "Rules for \"must never happen\" belong in the database.",
+    "model": [
+     "tables",
+     "states"
+    ],
+    "mustAsk": [
+     [
+      "stores",
+      "Which kind of data store? SQL, document (MongoDB, Firestore, DynamoDB), key-value, search, vector or files. More than one is possible. One option is always the simple one: one SQL database"
+     ],
+     [
+      "attributes",
+      "Which extra attributes (fields) must we store? Show the fields you plan for each table, and ask for more"
+     ]
+    ],
+    "read": [
+     "data"
+    ]
+   },
+   {
+    "id": "design",
+    "group": "Plan and design",
+    "phases": [
+     5
+    ],
+    "guide": [
+     "s5"
+    ],
+    "files": [
+     "docs/design/overview.md"
+    ],
+    "model": [
+     "parts"
+    ],
+    "mustAsk": [
+     [
+      "languages",
+      "Which programming language and framework for each part? Give real options for this app, one of them simple"
+     ],
+     [
+      "parts",
+      "Which parts do we keep, and which do we leave out (load balancer, cache, queue, worker, second copy)?"
+     ],
+     [
+      "runs",
+      "Where does each part run? For example one computer with Docker Compose, a managed host, serverless or Kubernetes. Say the price and who looks after it"
+     ],
+     [
+      "structure",
+      "How is the server code built? Controller, service and repository with DTOs is the normal choice. For a very small app you may suggest fewer layers, with the reason"
+     ]
+    ],
+    "never": "You choose the programming language and the parts of the app.",
+    "read": [
+     "data",
+     "apis",
+     "code",
+     "running"
+    ]
+   },
+   {
+    "id": "api",
+    "group": "Plan and design",
+    "phases": [
+     6
+    ],
+    "guide": [
+     "s6"
+    ],
+    "files": [
+     "docs/api.md",
+     "openapi.yaml"
+    ],
+    "model": [
+     "endpoints",
+     "flows"
+    ],
+    "mustAsk": [
+     [
+      "styles",
+      "How do the parts talk? REST, GraphQL, RPC (gRPC, tRPC), WebSocket, events or webhooks. More than one is possible, one simple option is always there"
+     ]
+    ],
+    "read": [
+     "apis",
+     "code"
+    ]
+   },
+   {
+    "id": "ui",
+    "group": "Plan and design",
+    "phases": [
+     7
+    ],
+    "guide": [
+     "s7"
+    ],
+    "more": [
+     "qa-a11y"
+    ],
+    "files": [
+     "docs/ui.md",
+     "docs/ui/prototype.json",
+     "docs/ui/prototype.html"
+    ],
+    "model": [
+     "screens"
+    ],
+    "mustAsk": [
+     [
+      "look",
+      "Which look fits this app? One option for each look in data/looks.json that fits the kind of app, with \"look\": \"<its id>\""
+     ]
+    ]
+   },
+   {
+    "id": "threats",
+    "group": "Plan and design",
+    "phases": [
+     8
+    ],
+    "guide": [
+     "s8"
+    ],
+    "files": [
+     "docs/threats.md"
+    ],
+    "never": "Input and permission checks are needed in every app.",
+    "model": [
+     "threats"
+    ]
+   },
+   {
+    "id": "design-review",
+    "group": "Plan and design",
+    "phases": [
+     9
+    ],
+    "guide": [
+     "s9"
+    ],
+    "files": [
+     "docs/design-review.md"
+    ],
+    "reviewer": true
+   },
+   {
+    "id": "setup",
+    "group": "Build and test",
+    "phases": [
+     10
+    ],
+    "guide": [
+     "s10"
+    ],
+    "more": [
+     "d-conf",
+     "d-plat",
+     "s21"
+    ],
+    "files": [
+     "README.md",
+     "CLAUDE.md",
+     ".env.example"
+    ],
+    "read": [
+     "code"
+    ]
+   },
+   {
+    "id": "standards",
+    "group": "Build and test",
+    "phases": [
+     11
+    ],
+    "guide": [
+     "s11"
+    ],
+    "files": [
+     "docs/standards.md"
+    ],
+    "read": [
+     "code"
+    ]
+   },
+   {
+    "id": "branching",
+    "group": "Build and test",
+    "phases": [
+     14
+    ],
+    "guide": [
+     "s14"
+    ],
+    "files": [
+     "docs/branching.md"
+    ]
+   },
+   {
+    "id": "ci",
+    "group": "Build and test",
+    "phases": [
+     15
+    ],
+    "guide": [
+     "s15"
+    ],
+    "more": [
+     "d-sec",
+     "devops"
+    ],
+    "files": [
+     ".github/workflows/ci.yml",
+     ".factory/checks.json"
+    ],
+    "never": "CI must check every change before it is merged."
+   },
+   {
+    "id": "build",
+    "group": "Build and test",
+    "title": "Build in slices, with tests and review",
+    "phases": [
+     12,
+     13
+    ],
+    "guide": [
+     "s12",
+     "s13",
+     "ai-coding"
+    ],
+    "more": [
+     "qa-plan",
+     "qa-cases",
+     "qa-unit",
+     "qa-int",
+     "qa-api",
+     "qa-e2e",
+     "qa-sec",
+     "qa-a11y",
+     "qa-data",
+     "qa-reg",
+     "qa",
+     "ai-qa",
+     "ai-rules"
+    ],
+    "files": [
+     "docs/test-plan.md",
+     "docs/traceability.md",
+     "docs/test-report.md"
+    ],
+    "slices": true,
+    "reviewer": true,
+    "never": "Tests for money, dates and permissions are never skipped.",
+    "model": [
+     "slices",
+     "tests"
+    ],
+    "read": [
+     "code",
+     "data",
+     "apis"
+    ]
+   },
+   {
+    "id": "container",
+    "group": "Deliver",
+    "phases": [
+     17
+    ],
+    "guide": [
+     "s17"
+    ],
+    "more": [
+     "d-k8s"
+    ],
+    "files": [
+     "Dockerfile"
+    ],
+    "read": [
+     "running"
+    ]
+   },
+   {
+    "id": "artifact",
+    "group": "Deliver",
+    "phases": [
+     16
+    ],
+    "guide": [
+     "s16",
+     "d-sec"
+    ],
+    "files": [
+     "docs/build.md"
+    ]
+   },
+   {
+    "id": "environments",
+    "group": "Deliver",
+    "phases": [
+     18
+    ],
+    "guide": [
+     "s18",
+     "d-land"
+    ],
+    "more": [
+     "qa-env",
+     "d-cost"
+    ],
+    "files": [
+     "docs/environments.md"
+    ],
+    "read": [
+     "running"
+    ]
+   },
+   {
+    "id": "iac",
+    "group": "Deliver",
+    "phases": [
+     19
+    ],
+    "guide": [
+     "s19"
+    ],
+    "more": [
+     "d-net",
+     "d-land"
+    ],
+    "files": [
+     "docs/infrastructure.md"
+    ],
+    "read": [
+     "running"
+    ]
+   },
+   {
+    "id": "secrets",
+    "group": "Deliver",
+    "phases": [
+     20
+    ],
+    "guide": [
+     "s20"
+    ],
+    "more": [
+     "d-conf"
+    ],
+    "files": [
+     "docs/secrets.md"
+    ],
+    "never": "No app may keep secrets in Git.",
+    "mustAsk": [
+     [
+      "secret-manager",
+      "Where do we keep secrets? For example the secret manager of the host, a separate one, or the protected secrets of the platform"
+     ]
+    ],
+    "model": [
+     "settings"
+    ]
+   },
+   {
+    "id": "migrations",
+    "group": "Deliver",
+    "phases": [
+     21
+    ],
+    "guide": [
+     "s21"
+    ],
+    "more": [
+     "mig",
+     "m1"
+    ],
+    "files": [
+     "docs/migrations.md"
+    ],
+    "read": [
+     "data"
+    ]
+   },
+   {
+    "id": "release",
+    "group": "Deliver",
+    "title": "CD and release strategies (staging first)",
+    "phases": [
+     22
+    ],
+    "guide": [
+     "s22",
+     "qa-smoke"
+    ],
+    "more": [
+     "d-rel",
+     "ai-devops"
+    ],
+    "files": [
+     ".github/workflows/deploy.yml",
+     "scripts/deploy.sh",
+     "scripts/smoke.sh"
+    ],
+    "never": "A smoke test runs after each deploy.",
+    "read": [
+     "running"
+    ]
+   },
+   {
+    "id": "rollback",
+    "group": "Run",
+    "phases": [
+     23
+    ],
+    "guide": [
+     "s23"
+    ],
+    "files": [
+     "docs/runbooks/rollback.md"
+    ],
+    "never": "Each release needs a way back.",
+    "read": [
+     "running"
+    ]
+   },
+   {
+    "id": "monitoring",
+    "group": "Run",
+    "phases": [
+     24
+    ],
+    "guide": [
+     "s24"
+    ],
+    "more": [
+     "d-run"
+    ],
+    "files": [
+     "docs/monitoring.md"
+    ]
+   },
+   {
+    "id": "alerts",
+    "group": "Run",
+    "phases": [
+     25
+    ],
+    "guide": [
+     "s25",
+     "d-run"
+    ],
+    "files": [
+     "docs/slo.md"
+    ],
+    "never": "You need at least one alert that says the app is down."
+   },
+   {
+    "id": "backups",
+    "group": "Run",
+    "phases": [
+     26
+    ],
+    "guide": [
+     "s26"
+    ],
+    "files": [
+     "docs/runbooks/restore.md"
+    ],
+    "never": "Backups and one real restore are never skipped.",
+    "read": [
+     "data"
+    ]
+   },
+   {
+    "id": "incident",
+    "group": "Run",
+    "title": "Incident response (practice on staging)",
+    "phases": [
+     27
+    ],
+    "guide": [
+     "s27"
+    ],
+    "files": [
+     "docs/runbooks/incident.md"
+    ]
+   },
+   {
+    "id": "postmortem",
+    "group": "Run",
+    "title": "Postmortem of the practice",
+    "phases": [
+     28
+    ],
+    "guide": [
+     "s28"
+    ],
+    "files": [
+     "docs/postmortems/practice.md"
+    ]
+   },
+   {
+    "id": "launch",
+    "group": "Launch",
+    "title": "Release sign-off: go or not yet",
+    "guide": [
+     "qa-signoff",
+     "check",
+     "d-rel"
+    ],
+    "more": [
+     "qa-uat",
+     "qa-expl",
+     "qa-perf",
+     "qa-sec",
+     "qa-a11y",
+     "qa-sanity"
+    ],
+    "files": [
+     "docs/releases/1.0-signoff.md"
+    ],
+    "reviewer": true,
+    "never": "One named person says go, based on proof.",
+    "deliverable": "Release sheet with proof for each line",
+    "inputs": [
+     [
+      "test results for this exact version",
+      "QA engineer"
+     ],
+     [
+      "accepted known bugs",
+      "Product manager"
+     ],
+     [
+      "way back",
+      "DevOps engineer"
+     ]
+    ],
+    "decides": [
+     [
+      "Product manager",
+      "go or not yet"
+     ],
+     [
+      "QA engineer",
+      "what was tested and what was not"
+     ]
+    ],
+    "think": [
+     "Is the tested version the version that will be released?",
+     "Which line has no proof?",
+     "Who watches the first two hours?"
+    ],
+    "checklist": [
+     "same version tested on staging",
+     "regression, end-to-end and security results",
+     "exploratory session and user acceptance",
+     "open bugs accepted in writing",
+     "way back tried",
+     "what to watch, and who watches"
+    ],
+    "accepted": "Each line has proof, and one named person said go",
+    "lead": "PM",
+    "helps": [
+     "QA",
+     "TL",
+     "DEV"
+    ],
+    "plan": [
+     13,
+     13
+    ],
+    "model": [
+     "policies"
+    ],
+    "mustAsk": [
+     [
+      "policies",
+      "Which policies does this app need before launch (privacy, terms, cookies, delete account, support), and where is each one published?"
+     ]
+    ]
+   },
+   {
+    "id": "go-live",
+    "group": "Launch",
+    "title": "Production check",
+    "guide": [
+     "qa-smoke"
+    ],
+    "more": [
+     "s22",
+     "s23"
+    ],
+    "files": [
+     "docs/releases/1.0-live.md"
+    ],
+    "never": "\"Deploy finished\" is not the same as \"the app is healthy\".",
+    "deliverable": "Live app with a checked version",
+    "inputs": [
+     [
+      "production deploy, started by a person",
+      "Product manager"
+     ]
+    ],
+    "decides": [
+     [
+      "Product manager",
+      "keep it live or go back"
+     ]
+    ],
+    "think": [
+     "Is the new version really running?",
+     "Which number would make us go back?"
+    ],
+    "checklist": [
+     "production runs the approved version",
+     "smoke test passes",
+     "alert reaches a person",
+     "production backup exists"
+    ],
+    "accepted": "The main path works in production and the numbers are normal",
+    "lead": "OPS",
+    "helps": [
+     "QA",
+     "PM"
+    ],
+    "plan": [
+     14,
+     14
+    ]
+   },
+   {
+    "id": "maintenance",
+    "group": "Launch",
+    "phases": [
+     29
+    ],
+    "guide": [
+     "s29"
+    ],
+    "more": [
+     "d-cost"
+    ],
+    "files": [
+     "docs/maintenance.md"
+    ]
+   }
+  ]
+ },
+ "feature": {
+  "title": "New feature",
+  "unit": "day",
+  "steps": [
+   {
+    "id": "size",
+    "group": "Start",
+    "title": "Size the work",
+    "guide": [
+     "loop"
+    ],
+    "lead": "PM",
+    "helps": [
+     "TL"
+    ]
+   },
+   {
+    "id": "requirement",
+    "group": "Plan",
+    "title": "Requirement and use case",
+    "guide": [
+     "feature#Step 1|Step 2",
+     "ai-feature"
+    ],
+    "files": [
+     "docs/requirements.md",
+     "docs/use-cases.md"
+    ],
+    "never": "New behaviour needs a rule that can be tested.",
+    "deliverable": "New requirement IDs and use case",
+    "inputs": [
+     [
+      "who asked, and why",
+      "Users"
+     ],
+     [
+      "business rules",
+      "Product manager"
+     ]
+    ],
+    "decides": [
+     [
+      "Product manager",
+      "rules, scope and the success number"
+     ]
+    ],
+    "think": [
+     "Did a real user ask for this?",
+     "What is the smallest useful version?",
+     "What could break for data that already exists?",
+     "Can the user undo it?"
+    ],
+    "checklist": [
+     "new requirement IDs with a check for each",
+     "use case with failure paths",
+     "success number",
+     "affected parts listed"
+    ],
+    "accepted": "Every new rule can be tested and no rule was guessed",
+    "lead": "PM",
+    "helps": [
+     "UX",
+     "QA"
+    ],
+    "plan": [
+     1,
+     2
+    ],
+    "model": [
+     "requirements",
+     "actors",
+     "usecases"
+    ],
+    "mustAsk": [
+     [
+      "attributes",
+      "Which extra attributes (fields) does this feature need to store?"
+     ]
+    ]
+   },
+   {
+    "id": "screens",
+    "group": "Plan",
+    "title": "Screens and errors",
+    "guide": [
+     "s7"
+    ],
+    "more": [
+     "qa-a11y"
+    ],
+    "files": [
+     "docs/ui.md",
+     "docs/ui/prototype.json",
+     "docs/ui/prototype.html"
+    ],
+    "deliverable": "Changed screens with every state",
+    "inputs": [
+     [
+      "use case",
+      "Product manager"
+     ],
+     [
+      "existing components",
+      "Developer"
+     ]
+    ],
+    "decides": [
+     [
+      "UI/UX designer",
+      "layout and wording"
+     ],
+     [
+      "Product manager",
+      "whether it solves the problem"
+     ]
+    ],
+    "think": [
+     "What does the user see when it fails?",
+     "Does it work with the keyboard only?"
+    ],
+    "checklist": [
+     "changed screens",
+     "loading, empty and error states",
+     "texts"
+    ],
+    "accepted": "Loading, empty and error states are drawn",
+    "lead": "UX",
+    "helps": [
+     "PM",
+     "DEV"
+    ],
+    "plan": [
+     2,
+     4
+    ]
+   },
+   {
+    "id": "design",
+    "group": "Plan",
+    "title": "Data, API, design doc and threats",
+    "guide": [
+     "feature#Step 3|Step 4|Step 5"
+    ],
+    "more": [
+     "s4",
+     "s5",
+     "s6",
+     "s8",
+     "m1"
+    ],
+    "files": [
+     "docs/design/feature.md"
+    ],
+    "deliverable": "One to two page design doc",
+    "inputs": [
+     [
+      "requirements",
+      "Product manager"
+     ],
+     [
+      "current schema and API",
+      "Developer"
+     ]
+    ],
+    "decides": [
+     [
+      "Tech lead",
+      "the design"
+     ],
+     [
+      "Security (shared)",
+      "severity of threats"
+     ]
+    ],
+    "think": [
+     "Do old clients survive the new values?",
+     "Is every database change only an addition?",
+     "How do we undo it?"
+    ],
+    "checklist": [
+     "data changes",
+     "options compared",
+     "API compatibility for old clients",
+     "threats and defences",
+     "release and undo plan"
+    ],
+    "accepted": "The old app version works with the new schema",
+    "lead": "TL",
+    "helps": [
+     "DEV",
+     "SEC"
+    ],
+    "plan": [
+     3,
+     5
+    ],
+    "read": [
+     "data",
+     "apis",
+     "code"
+    ]
+   },
+   {
+    "id": "design-review",
+    "group": "Plan",
+    "title": "Design review",
+    "guide": [
+     "s9"
+    ],
+    "files": [
+     "docs/design-review.md"
+    ],
+    "reviewer": true,
+    "deliverable": "Decisions on every open point",
+    "inputs": [
+     [
+      "design doc",
+      "Tech lead"
+     ]
+    ],
+    "decides": [
+     [
+      "Tech lead",
+      "final design decision"
+     ]
+    ],
+    "think": [
+     "What did we assume?",
+     "What cannot be undone later?"
+    ],
+    "checklist": [
+     "comments",
+     "decisions with reasons",
+     "open questions"
+    ],
+    "accepted": "No open blocking question",
+    "lead": "TL",
+    "helps": [
+     "QA",
+     "OPS",
+     "PM"
+    ],
+    "plan": [
+     5,
+     5
+    ]
+   },
+   {
+    "id": "build",
+    "group": "Build",
+    "title": "Migration first, then code behind a flag",
+    "guide": [
+     "feature#Step 6|Step 7|Step 8|Step 9",
+     "ai-coding"
+    ],
+    "more": [
+     "s12",
+     "s13",
+     "s22",
+     "qa-cases",
+     "qa-int",
+     "qa-api",
+     "qa-e2e",
+     "qa-sec"
+    ],
+    "files": [
+     "docs/traceability.md",
+     "docs/test-report.md"
+    ],
+    "slices": true,
+    "reviewer": true,
+    "never": "Tests and review are never skipped.",
+    "deliverable": "Small merged changes, flag off",
+    "inputs": [
+     [
+      "accepted design",
+      "Tech lead"
+     ],
+     [
+      "old tests are green before the start",
+      "Developer"
+     ]
+    ],
+    "decides": [
+     [
+      "Developer",
+      "the slices"
+     ],
+     [
+      "Tech lead",
+      "risky changes"
+     ]
+    ],
+    "think": [
+     "Can each slice be released alone?",
+     "Is the flag checked on the server?"
+    ],
+    "checklist": [
+     "migration is an addition only",
+     "code behind a flag",
+     "each new requirement has a test",
+     "old tests pass without edits, flag off and on"
+    ],
+    "accepted": "With the flag off, nothing changed for users",
+    "lead": "DEV",
+    "helps": [
+     "TL",
+     "QA"
+    ],
+    "plan": [
+     6,
+     12
+    ],
+    "model": [
+     "slices",
+     "tests"
+    ],
+    "read": [
+     "code"
+    ]
+   },
+   {
+    "id": "qa",
+    "group": "Build",
+    "title": "Edge cases, regression and sign-off",
+    "guide": [
+     "qa-expl",
+     "qa-signoff"
+    ],
+    "more": [
+     "qa-reg",
+     "qa-uat",
+     "qa-sanity"
+    ],
+    "files": [
+     "docs/releases/feature-signoff.md"
+    ],
+    "never": "\"Not tested\" is not \"passed\".",
+    "deliverable": "Sign-off sheet",
+    "inputs": [
+     [
+      "feature on staging",
+      "Developer"
+     ]
+    ],
+    "decides": [
+     [
+      "Product manager",
+      "go or not yet"
+     ],
+     [
+      "QA engineer",
+      "what was not tested"
+     ]
+    ],
+    "think": [
+     "What did nobody think of?",
+     "Which old feature touches this one?"
+    ],
+    "checklist": [
+     "edge cases tried",
+     "full regression result",
+     "exploratory notes",
+     "open bugs accepted in writing"
+    ],
+    "accepted": "Each line has proof for this version",
+    "lead": "QA",
+    "helps": [
+     "SEC",
+     "PM"
+    ],
+    "plan": [
+     11,
+     15
+    ]
+   },
+   {
+    "id": "rollout",
+    "group": "Release",
+    "title": "Deploy with the flag off, then open slowly",
+    "guide": [
+     "feature#Step 10|Step 11|Step 12",
+     "qa-smoke"
+    ],
+    "more": [
+     "s22",
+     "s23"
+    ],
+    "files": [
+     "docs/releases/feature-rollout.md"
+    ],
+    "deliverable": "Rollout log with numbers",
+    "inputs": [
+     [
+      "production deploy, started by a person",
+      "Product manager"
+     ]
+    ],
+    "decides": [
+     [
+      "Product manager",
+      "each rollout step"
+     ],
+     [
+      "DevOps engineer",
+      "stop rules"
+     ]
+    ],
+    "think": [
+     "Which number stops the rollout?",
+     "Who is watching?"
+    ],
+    "checklist": [
+     "deployed with the flag off",
+     "stop rules",
+     "numbers at each step",
+     "flag-off was tried"
+    ],
+    "accepted": "All users have it and the numbers are healthy",
+    "lead": "OPS",
+    "helps": [
+     "PM",
+     "DEV"
+    ],
+    "plan": [
+     16,
+     19
+    ]
+   },
+   {
+    "id": "cleanup",
+    "group": "Release",
+    "title": "Check the goal and remove the flag",
+    "guide": [
+     "feature#Step 13|What changed"
+    ],
+    "files": [
+     "docs/releases/feature-cleanup.md"
+    ],
+    "deliverable": "Feature without its flag",
+    "inputs": [
+     [
+      "success number",
+      "Product manager"
+     ]
+    ],
+    "decides": [
+     [
+      "Product manager",
+      "keep, change or remove the feature"
+     ]
+    ],
+    "think": [
+     "Do people use it?",
+     "Is any old code left?"
+    ],
+    "checklist": [
+     "success number checked",
+     "flag and old code deleted",
+     "docs, API file and ER diagram updated"
+    ],
+    "accepted": "The code has no trace of the flag",
+    "lead": "DEV",
+    "helps": [
+     "PM"
+    ],
+    "plan": [
+     20,
+     20
+    ]
+   }
+  ]
+ },
+ "bug": {
+  "title": "Bug fix",
+  "unit": "day",
+  "steps": [
+   {
+    "id": "size",
+    "group": "Start",
+    "title": "Size the work",
+    "guide": [
+     "loop"
+    ],
+    "lead": "PM",
+    "helps": [
+     "TL"
+    ]
+   },
+   {
+    "id": "report",
+    "group": "Understand",
+    "title": "Report and severity",
+    "guide": [
+     "bug-prod#Step 1|Step 2",
+     "ai-bugs"
+    ],
+    "more": [
+     "qa-bug"
+    ],
+    "files": [
+     "docs/bugs/report.md"
+    ],
+    "never": "A bug without steps cannot be checked.",
+    "deliverable": "Bug report with severity",
+    "inputs": [
+     [
+      "who, when, steps",
+      "Users"
+     ],
+     [
+      "how many are affected",
+      "Developer"
+     ]
+    ],
+    "decides": [
+     [
+      "Product manager",
+      "severity and priority"
+     ]
+    ],
+    "think": [
+     "Is money, data or security touched?",
+     "How many users? Ask the data."
+    ],
+    "checklist": [
+     "steps, expected and actual result",
+     "version and environment",
+     "number of affected users or rows",
+     "severity"
+    ],
+    "accepted": "Another person can repeat the bug from the report alone",
+    "lead": "PM",
+    "helps": [
+     "QA"
+    ],
+    "plan": [
+     1,
+     1
+    ],
+    "model": [
+     "issues"
+    ]
+   },
+   {
+    "id": "stop-damage",
+    "group": "Understand",
+    "title": "Stop the damage first",
+    "guide": [
+     "bug-prod#Step 3 and 4|What if it is SEV1",
+     "bug-change#Which action"
+    ],
+    "more": [
+     "s23",
+     "s27"
+    ],
+    "files": [
+     "docs/bugs/containment.md"
+    ],
+    "deliverable": "Users are protected while we work",
+    "inputs": [
+     [
+      "recent deploys and flags",
+      "DevOps engineer"
+     ]
+    ],
+    "decides": [
+     [
+      "Product manager",
+      "flag off, roll back, block, or leave it"
+     ]
+    ],
+    "think": [
+     "Did it start with a deploy?",
+     "Can we undo this action?"
+    ],
+    "checklist": [
+     "chosen action and why",
+     "how to undo it",
+     "proof that the damage stopped"
+    ],
+    "accepted": "No new user is hurt, or you accepted that in writing",
+    "lead": "OPS",
+    "helps": [
+     "PM"
+    ],
+    "plan": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "reproduce",
+    "group": "Fix",
+    "title": "Reproduce and write a failing test",
+    "guide": [
+     "bug-prod#Step 5|Step 6"
+    ],
+    "files": [
+     "docs/bugs/reproduction.md"
+    ],
+    "never": "No fix without a test.",
+    "deliverable": "A test that is red for the right reason",
+    "inputs": [
+     [
+      "bug report",
+      "QA engineer"
+     ]
+    ],
+    "decides": [
+     [
+      "Developer",
+      "test level"
+     ]
+    ],
+    "think": [
+     "What is different between here and production?"
+    ],
+    "checklist": [
+     "bug repeated",
+     "new test with the bug number",
+     "red output, for the right reason"
+    ],
+    "accepted": "The new test was seen red",
+    "lead": "DEV",
+    "helps": [
+     "QA"
+    ],
+    "plan": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "fix",
+    "group": "Fix",
+    "title": "Root cause and smallest fix",
+    "guide": [
+     "bug-prod#Step 7|Step 8|Step 9"
+    ],
+    "more": [
+     "bug-change",
+     "qa-reg"
+    ],
+    "files": [
+     "docs/bugs/root-cause.md"
+    ],
+    "reviewer": true,
+    "never": "This is the fix itself.",
+    "deliverable": "Reviewed fix with a green suite",
+    "inputs": [
+     [
+      "failing test",
+      "Developer"
+     ]
+    ],
+    "decides": [
+     [
+      "Tech lead",
+      "approve the fix"
+     ]
+    ],
+    "think": [
+     "Why did the tests not find it?",
+     "Where else is the same mistake?"
+    ],
+    "checklist": [
+     "cause in one sentence",
+     "smallest change",
+     "new test green, old tests green and not edited",
+     "same mistake searched elsewhere"
+    ],
+    "accepted": "The cause is repaired, not only the symptom",
+    "lead": "DEV",
+    "helps": [
+     "TL"
+    ],
+    "plan": [
+     1,
+     2
+    ],
+    "read": [
+     "code"
+    ]
+   },
+   {
+    "id": "check",
+    "group": "Release",
+    "title": "Check on staging, release and verify",
+    "guide": [
+     "bug-prod#Step 10|Step 11 and 12",
+     "qa-sanity"
+    ],
+    "more": [
+     "qa-smoke",
+     "s23"
+    ],
+    "files": [
+     "docs/bugs/release.md"
+    ],
+    "never": "The original steps must be repeated after the fix.",
+    "deliverable": "Fix confirmed in production",
+    "inputs": [
+     [
+      "production deploy, started by a person",
+      "Product manager"
+     ]
+    ],
+    "decides": [
+     [
+      "Product manager",
+      "release or wait"
+     ]
+    ],
+    "think": [
+     "Which neighbours of the bug did we try?"
+    ],
+    "checklist": [
+     "original steps on staging",
+     "at least 3 neighbour cases",
+     "regression result",
+     "original steps in production"
+    ],
+    "accepted": "The bug is gone and nothing else broke",
+    "lead": "QA",
+    "helps": [
+     "OPS",
+     "PM"
+    ],
+    "plan": [
+     3,
+     3
+    ]
+   },
+   {
+    "id": "repair",
+    "group": "Release",
+    "title": "Repair data and tell people",
+    "guide": [
+     "bug-prod#Step 13|Step 14"
+    ],
+    "files": [
+     "docs/bugs/repair.md"
+    ],
+    "deliverable": "Correct data and informed users",
+    "inputs": [
+     [
+      "list of wrong rows",
+      "Developer"
+     ]
+    ],
+    "decides": [
+     [
+      "Product manager",
+      "how to repair, and what to tell users"
+     ]
+    ],
+    "think": [
+     "Did this bug write bad data?",
+     "Do we expect this exact number of rows?"
+    ],
+    "checklist": [
+     "wrong rows counted",
+     "copy made before the change",
+     "repair script tried on staging",
+     "message to users"
+    ],
+    "accepted": "Bad data is repaired or listed",
+    "lead": "DEV",
+    "helps": [
+     "PM"
+    ],
+    "plan": [
+     4,
+     4
+    ]
+   },
+   {
+    "id": "postmortem",
+    "group": "Release",
+    "title": "Postmortem",
+    "guide": [
+     "bug-prod#Step 15|What changed",
+     "s28"
+    ],
+    "files": [
+     "docs/postmortems/bug.md"
+    ],
+    "deliverable": "Causes and 2 to 5 actions",
+    "inputs": [
+     [
+      "timeline",
+      "DevOps engineer"
+     ]
+    ],
+    "decides": [
+     [
+      "Tech lead",
+      "actions"
+     ],
+     [
+      "Product manager",
+      "when they are done"
+     ]
+    ],
+    "think": [
+     "Which check should have caught this?"
+    ],
+    "checklist": [
+     "what happened",
+     "causes",
+     "actions with owner and date"
+    ],
+    "accepted": "Something now stops this type of bug",
+    "lead": "TL",
+    "helps": [
+     "QA",
+     "OPS",
+     "PM"
+    ],
+    "plan": [
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ "migrate": {
+  "title": "Migration",
+  "unit": "week",
+  "steps": [
+   {
+    "id": "size",
+    "group": "Start",
+    "title": "Size the work",
+    "guide": [
+     "mig"
+    ],
+    "lead": "TL",
+    "helps": [
+     "PM"
+    ]
+   },
+   {
+    "id": "plan",
+    "group": "Prepare",
+    "title": "One-page plan with a way back",
+    "guide": [
+     "mig",
+     "ai-migrations"
+    ],
+    "more": [
+     "m1",
+     "m2",
+     "m3",
+     "m4",
+     "m5"
+    ],
+    "files": [
+     "docs/migrations/plan.md"
+    ],
+    "never": "Every step needs its undo before you start.",
+    "deliverable": "Migration plan",
+    "inputs": [
+     [
+      "current size and clients",
+      "DevOps engineer"
+     ],
+     [
+      "reason",
+      "Tech lead"
+     ]
+    ],
+    "decides": [
+     [
+      "Tech lead",
+      "steps and risk"
+     ],
+     [
+      "Product manager",
+      "when"
+     ]
+    ],
+    "think": [
+     "Do old and new both work during the change?",
+     "Which step has no way back?",
+     "Who else uses the old shape?"
+    ],
+    "checklist": [
+     "steps with an undo for each",
+     "size and measured time",
+     "how we prove old = new",
+     "stop rules"
+    ],
+    "accepted": "Only the last step cannot be undone",
+    "lead": "TL",
+    "helps": [
+     "DEV",
+     "OPS"
+    ],
+    "plan": [
+     1,
+     1
+    ],
+    "read": [
+     "data"
+    ]
+   },
+   {
+    "id": "backup",
+    "group": "Prepare",
+    "title": "Backup and test the restore",
+    "guide": [
+     "s26"
+    ],
+    "files": [
+     "docs/migrations/backup.md"
+    ],
+    "never": "A backup that was never restored is only a hope.",
+    "deliverable": "Restored backup",
+    "inputs": [
+     [
+      "data model",
+      "Tech lead"
+     ]
+    ],
+    "decides": [
+     [
+      "DevOps engineer",
+      "method"
+     ]
+    ],
+    "think": [
+     "Are files and settings in the backup too?"
+    ],
+    "checklist": [
+     "backup made",
+     "restored to a new place",
+     "rows counted and time measured"
+    ],
+    "accepted": "The restore works",
+    "lead": "OPS",
+    "helps": [
+     "SEC"
+    ],
+    "plan": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "expand",
+    "group": "Move",
+    "title": "Expand: add the new, keep the old",
+    "guide": [
+     "m1#Step 1|Step 4|Other common|Example"
+    ],
+    "more": [
+     "m2",
+     "m3",
+     "m4",
+     "m5"
+    ],
+    "files": [
+     "docs/migrations/expand.md"
+    ],
+    "deliverable": "New shape next to the old one",
+    "inputs": [
+     [
+      "plan",
+      "Tech lead"
+     ]
+    ],
+    "decides": [
+     [
+      "Developer",
+      "the steps"
+     ]
+    ],
+    "think": [
+     "Which statement locks, and for how long?"
+    ],
+    "checklist": [
+     "new shape added",
+     "old app tests pass on the new schema",
+     "undo tried"
+    ],
+    "accepted": "The old app does not notice",
+    "lead": "DEV",
+    "helps": [
+     "OPS"
+    ],
+    "plan": [
+     2,
+     2
+    ],
+    "read": [
+     "data"
+    ]
+   },
+   {
+    "id": "write-both",
+    "group": "Move",
+    "title": "Write to both, then backfill",
+    "guide": [
+     "m1#Step 2|Step 3",
+     "m2#Step 1|Step 2|Step 3|Step 4"
+    ],
+    "files": [
+     "docs/migrations/backfill.md"
+    ],
+    "reviewer": true,
+    "deliverable": "New shape with all data",
+    "inputs": [
+     [
+      "every place that writes",
+      "Developer"
+     ]
+    ],
+    "decides": [
+     [
+      "Product manager",
+      "what to do with strange values"
+     ]
+    ],
+    "think": [
+     "Do all servers write both before we copy?",
+     "Is the copy safe to run twice?"
+    ],
+    "checklist": [
+     "every writer changed",
+     "copy runs in small parts and can run twice",
+     "rejected values listed, not dropped"
+    ],
+    "accepted": "The copy can stop and start again without harm",
+    "lead": "DEV",
+    "helps": [
+     "QA"
+    ],
+    "plan": [
+     2,
+     3
+    ]
+   },
+   {
+    "id": "compare",
+    "group": "Move",
+    "title": "Compare old and new",
+    "guide": [
+     "m2#Step 5|Step 6",
+     "qa-reg#When you migrate"
+    ],
+    "files": [
+     "docs/migrations/compare.md"
+    ],
+    "never": "Never switch before old and new match.",
+    "deliverable": "Proof that old = new",
+    "inputs": [
+     [
+      "both shapes",
+      "DevOps engineer"
+     ]
+    ],
+    "decides": [
+     [
+      "Tech lead",
+      "whether any difference is acceptable"
+     ]
+    ],
+    "think": [
+     "What would SQL checks not find?"
+    ],
+    "checklist": [
+     "counts and totals match",
+     "random rows compared by eye",
+     "regression suite passes without edits"
+    ],
+    "accepted": "There are 0 unexplained differences",
+    "lead": "QA",
+    "helps": [
+     "DEV"
+    ],
+    "plan": [
+     3,
+     4
+    ]
+   },
+   {
+    "id": "read-new",
+    "group": "Switch",
+    "title": "Read new, wait, stop writing old",
+    "guide": [
+     "m1#Step 5|Step 6"
+    ],
+    "files": [
+     "docs/migrations/switch.md"
+    ],
+    "deliverable": "App that uses only the new shape",
+    "inputs": [
+     [
+      "production deploy, started by a person",
+      "Product manager"
+     ]
+    ],
+    "decides": [
+     [
+      "Tech lead",
+      "length of the wait"
+     ]
+    ],
+    "think": [
+     "Can we go back to reading the old one?"
+    ],
+    "checklist": [
+     "reads switched",
+     "stable for the agreed time",
+     "old writes stopped"
+    ],
+    "accepted": "Nothing uses the old shape",
+    "lead": "DEV",
+    "helps": [
+     "OPS"
+    ],
+    "plan": [
+     4,
+     5
+    ]
+   },
+   {
+    "id": "contract",
+    "group": "Switch",
+    "title": "Contract: approve deleting the old",
+    "guide": [
+     "m1#Step 7|Problems and fixes|Done when"
+    ],
+    "files": [
+     "docs/migrations/contract.md"
+    ],
+    "reviewer": true,
+    "deliverable": "Old shape removed",
+    "inputs": [
+     [
+      "users of the database, not only the app",
+      "DevOps engineer"
+     ]
+    ],
+    "decides": [
+     [
+      "Tech lead",
+      "delete, or wait longer"
+     ]
+    ],
+    "think": [
+     "This is the only step without an undo."
+    ],
+    "checklist": [
+     "no reader or writer is left",
+     "fresh backup restored",
+     "ER diagram and docs updated"
+    ],
+    "accepted": "The delete was approved by a person after the wait",
+    "lead": "TL",
+    "helps": [
+     "OPS",
+     "DEV"
+    ],
+    "plan": [
+     6,
+     6
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,485 @@
+{
+ "bug": {
+  "title": "A bug is found",
+  "nodes": [
+   {
+    "id": "f0",
+    "text": "Product manager: Record the report: who, when, steps",
+    "ask": false
+   },
+   {
+    "id": "f1",
+    "text": "QA: Set severity",
+    "ask": false
+   },
+   {
+    "id": "f2",
+    "text": "QA: Reproduce it",
+    "ask": false
+   },
+   {
+    "id": "f3",
+    "text": "Reproduced?",
+    "ask": true
+   },
+   {
+    "id": "f4",
+    "text": "DevOps: Are users hurt now? If yes, stop the damage",
+    "ask": false
+   },
+   {
+    "id": "f5",
+    "text": "SEV1: turn flag off or roll back first, then continue",
+    "ask": false
+   },
+   {
+    "id": "f6",
+    "text": "Developer: Write a failing test",
+    "ask": false
+   },
+   {
+    "id": "f7",
+    "text": "Developer: Find root cause, make the smallest fix",
+    "ask": false
+   },
+   {
+    "id": "f8",
+    "text": "Tech lead: Review",
+    "ask": false
+   },
+   {
+    "id": "f9",
+    "text": "Review and CI pass?",
+    "ask": true
+   },
+   {
+    "id": "f10",
+    "text": "QA: Check on staging, run regression",
+    "ask": false
+   },
+   {
+    "id": "f11",
+    "text": "Fixed and nothing else broke?",
+    "ask": true
+   },
+   {
+    "id": "f12",
+    "text": "DevOps: Release and watch",
+    "ask": false
+   },
+   {
+    "id": "f13",
+    "text": "Errors rise: roll back",
+    "ask": false
+   },
+   {
+    "id": "f14",
+    "text": "Developer: Repair damaged data",
+    "ask": false
+   },
+   {
+    "id": "f15",
+    "text": "Product manager: Tell users",
+    "ask": false
+   },
+   {
+    "id": "f16",
+    "text": "Tech lead: Postmortem: add test, alert, action",
+    "ask": false
+   }
+  ],
+  "edges": [
+   {
+    "from": "f0",
+    "to": "f1"
+   },
+   {
+    "from": "f1",
+    "to": "f2"
+   },
+   {
+    "from": "f2",
+    "to": "f3"
+   },
+   {
+    "from": "f3",
+    "to": "f0",
+    "label": "No: ask more"
+   },
+   {
+    "from": "f3",
+    "to": "f4",
+    "label": "Yes"
+   },
+   {
+    "from": "f4",
+    "to": "f5"
+   },
+   {
+    "from": "f4",
+    "to": "f6"
+   },
+   {
+    "from": "f6",
+    "to": "f7"
+   },
+   {
+    "from": "f7",
+    "to": "f8"
+   },
+   {
+    "from": "f8",
+    "to": "f9"
+   },
+   {
+    "from": "f9",
+    "to": "f7",
+    "label": "No"
+   },
+   {
+    "from": "f9",
+    "to": "f10",
+    "label": "Yes"
+   },
+   {
+    "from": "f10",
+    "to": "f11"
+   },
+   {
+    "from": "f11",
+    "to": "f7",
+    "label": "No"
+   },
+   {
+    "from": "f11",
+    "to": "f12",
+    "label": "Yes"
+   },
+   {
+    "from": "f12",
+    "to": "f13"
+   },
+   {
+    "from": "f12",
+    "to": "f14"
+   },
+   {
+    "from": "f14",
+    "to": "f15"
+   },
+   {
+    "from": "f15",
+    "to": "f16"
+   }
+  ]
+ },
+ "feature": {
+  "title": "A new feature",
+  "nodes": [
+   {
+    "id": "f0",
+    "text": "Product manager: Write requirements and rules",
+    "ask": false
+   },
+   {
+    "id": "f1",
+    "text": "Designer: Screens and errors",
+    "ask": false
+   },
+   {
+    "id": "f2",
+    "text": "Tech lead: Data model, design doc, threats",
+    "ask": false
+   },
+   {
+    "id": "f3",
+    "text": "Design review passed?",
+    "ask": true
+   },
+   {
+    "id": "f4",
+    "text": "Developer: Migration first",
+    "ask": false
+   },
+   {
+    "id": "f5",
+    "text": "Developer: Code behind a flag, with tests",
+    "ask": false
+   },
+   {
+    "id": "f6",
+    "text": "Flag is off: users see nothing",
+    "ask": false
+   },
+   {
+    "id": "f7",
+    "text": "DevOps: CI and review",
+    "ask": false
+   },
+   {
+    "id": "f8",
+    "text": "Green and approved?",
+    "ask": true
+   },
+   {
+    "id": "f9",
+    "text": "QA: Edge cases and regression",
+    "ask": false
+   },
+   {
+    "id": "f10",
+    "text": "QA sign-off?",
+    "ask": true
+   },
+   {
+    "id": "f11",
+    "text": "DevOps: Deploy with flag off",
+    "ask": false
+   },
+   {
+    "id": "f12",
+    "text": "Product manager: Open to a few users, then more",
+    "ask": false
+   },
+   {
+    "id": "f13",
+    "text": "Numbers get worse: flag off",
+    "ask": false
+   },
+   {
+    "id": "f14",
+    "text": "Numbers healthy?",
+    "ask": true
+   },
+   {
+    "id": "f15",
+    "text": "Developer: Remove the flag",
+    "ask": false
+   }
+  ],
+  "edges": [
+   {
+    "from": "f0",
+    "to": "f1"
+   },
+   {
+    "from": "f1",
+    "to": "f2"
+   },
+   {
+    "from": "f2",
+    "to": "f3"
+   },
+   {
+    "from": "f3",
+    "to": "f2",
+    "label": "No"
+   },
+   {
+    "from": "f3",
+    "to": "f4",
+    "label": "Yes"
+   },
+   {
+    "from": "f4",
+    "to": "f5"
+   },
+   {
+    "from": "f5",
+    "to": "f6"
+   },
+   {
+    "from": "f5",
+    "to": "f7"
+   },
+   {
+    "from": "f7",
+    "to": "f8"
+   },
+   {
+    "from": "f8",
+    "to": "f5",
+    "label": "No"
+   },
+   {
+    "from": "f8",
+    "to": "f9",
+    "label": "Yes"
+   },
+   {
+    "from": "f9",
+    "to": "f10"
+   },
+   {
+    "from": "f10",
+    "to": "f5",
+    "label": "No"
+   },
+   {
+    "from": "f10",
+    "to": "f11",
+    "label": "Yes"
+   },
+   {
+    "from": "f11",
+    "to": "f12"
+   },
+   {
+    "from": "f12",
+    "to": "f13"
+   },
+   {
+    "from": "f12",
+    "to": "f14"
+   },
+   {
+    "from": "f14",
+    "to": "f5",
+    "label": "No"
+   },
+   {
+    "from": "f14",
+    "to": "f15",
+    "label": "Yes"
+   }
+  ]
+ },
+ "migrate": {
+  "title": "A migration",
+  "nodes": [
+   {
+    "id": "f0",
+    "text": "Tech lead: One-page plan with a way back",
+    "ask": false
+   },
+   {
+    "id": "f1",
+    "text": "DevOps: Backup and test the restore",
+    "ask": false
+   },
+   {
+    "id": "f2",
+    "text": "Restore works?",
+    "ask": true
+   },
+   {
+    "id": "f3",
+    "text": "Developer: EXPAND: add new column, keep old",
+    "ask": false
+   },
+   {
+    "id": "f4",
+    "text": "Developer: Write to both old and new",
+    "ask": false
+   },
+   {
+    "id": "f5",
+    "text": "Developer: Backfill old rows in small parts",
+    "ask": false
+   },
+   {
+    "id": "f6",
+    "text": "Locks or slow site: pause",
+    "ask": false
+   },
+   {
+    "id": "f7",
+    "text": "QA: Compare old and new data",
+    "ask": false
+   },
+   {
+    "id": "f8",
+    "text": "Data matches?",
+    "ask": true
+   },
+   {
+    "id": "f9",
+    "text": "Developer: Read from new",
+    "ask": false
+   },
+   {
+    "id": "f10",
+    "text": "Stable for the wait period?",
+    "ask": true
+   },
+   {
+    "id": "f11",
+    "text": "Developer: Stop writing old",
+    "ask": false
+   },
+   {
+    "id": "f12",
+    "text": "Tech lead: CONTRACT: approve deleting old",
+    "ask": false
+   }
+  ],
+  "edges": [
+   {
+    "from": "f0",
+    "to": "f1"
+   },
+   {
+    "from": "f1",
+    "to": "f2"
+   },
+   {
+    "from": "f2",
+    "to": "f1",
+    "label": "No"
+   },
+   {
+    "from": "f2",
+    "to": "f3",
+    "label": "Yes"
+   },
+   {
+    "from": "f3",
+    "to": "f4"
+   },
+   {
+    "from": "f4",
+    "to": "f5"
+   },
+   {
+    "from": "f5",
+    "to": "f6"
+   },
+   {
+    "from": "f5",
+    "to": "f7"
+   },
+   {
+    "from": "f7",
+    "to": "f8"
+   },
+   {
+    "from": "f8",
+    "to": "f5",
+    "label": "No"
+   },
+   {
+    "from": "f8",
+    "to": "f9",
+    "label": "Yes"
+   },
+   {
+    "from": "f9",
+    "to": "f10"
+   },
+   {
+    "from": "f10",
+    "to": "f9",
+    "label": "No"
+   },
+   {
+    "from": "f10",
+    "to": "f11",
+    "label": "Yes"
+   },
+   {
+    "from": "f11",
+    "to": "f12"
+   }
+  ]
+ }
+}

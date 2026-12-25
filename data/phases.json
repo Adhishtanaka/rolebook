@@ -1,0 +1,1653 @@
+[
+ {
+  "n": 1,
+  "title": "Problem definition",
+  "inputs": [
+   [
+    "user complaints and wishes",
+    "Users"
+   ],
+   [
+    "business goal and budget",
+    "Business owner"
+   ],
+   [
+    "how work is done today",
+    "UI/UX designer"
+   ]
+  ],
+  "decides": [
+   [
+    "Product manager",
+    "what problem and what is out of scope"
+   ],
+   [
+    "Tech lead",
+    "whether it is technically realistic"
+   ]
+  ],
+  "think": [
+   "Who hurts today and how often?",
+   "How will we know it worked?",
+   "What happens if we build nothing?",
+   "What deadline or law limits us?"
+  ],
+  "deliverable": "One-page problem note",
+  "checklist": [
+   "users",
+   "problem",
+   "success measure",
+   "out of scope",
+   "limits (money, time, law)"
+  ],
+  "accepted": "The team can say in one sentence who it is for and what is left out",
+  "example": "\"Guests book rooms online. No payments in version 1.\"",
+  "work": [
+   "Product manager (leads): Talk to guests and the property owner. Write the problem, the users, how success is measured and what you will not build.",
+   "UI/UX designer: Watch how people book today and list their pain points.",
+   "Tech lead: Say what is very hard or costly to build."
+  ],
+  "lead": "PM",
+  "helps": [
+   "UX",
+   "TL"
+  ],
+  "plan": [
+   1,
+   1
+  ]
+ },
+ {
+  "n": 2,
+  "title": "Requirements",
+  "inputs": [
+   [
+    "problem note",
+    "Product manager"
+   ],
+   [
+    "rules of the business",
+    "Business owner"
+   ],
+   [
+    "privacy rules",
+    "Security (shared)"
+   ],
+   [
+    "speed and uptime needs",
+    "Tech lead"
+   ]
+  ],
+  "decides": [
+   [
+    "Product manager",
+    "priority and scope"
+   ],
+   [
+    "Tech lead",
+    "technical targets"
+   ],
+   [
+    "Security (shared)",
+    "rules that are mandatory"
+   ]
+  ],
+  "think": [
+   "Can each line be tested?",
+   "Words like \"fast\" need a number",
+   "What about money, time zones, two users at once?",
+   "What personal data do we really need?"
+  ],
+  "deliverable": "Numbered requirement list",
+  "checklist": [
+   "numbered requirements",
+   "priority of each",
+   "how each is tested",
+   "speed, security, uptime targets"
+  ],
+  "accepted": "Every requirement can be tested",
+  "example": "REQ-3: a room must never have two active bookings for the same night.",
+  "work": [
+   "Product manager (leads): Write each requirement as one numbered, testable sentence. Set priorities.",
+   "Tech lead: Add speed, security and availability needs.",
+   "QA engineer: Challenge every sentence: \"How will I test this?\"",
+   "Security (shared): Say what personal data rules apply."
+  ],
+  "lead": "PM",
+  "helps": [
+   "TL",
+   "QA",
+   "SEC"
+  ],
+  "plan": [
+   1,
+   2
+  ]
+ },
+ {
+  "n": 3,
+  "title": "Use cases",
+  "inputs": [
+   [
+    "requirements",
+    "Product manager"
+   ],
+   [
+    "user research",
+    "UI/UX designer"
+   ]
+  ],
+  "decides": [
+   [
+    "Product manager",
+    "expected behaviour"
+   ],
+   [
+    "UI/UX designer",
+    "the order of user steps"
+   ]
+  ],
+  "think": [
+   "Who else can do this?",
+   "What if the user stops halfway?",
+   "What if it is done twice?",
+   "What if the network drops?"
+  ],
+  "deliverable": "Use case tables, including failures",
+  "checklist": [
+   "actor",
+   "goal",
+   "normal steps",
+   "failure paths",
+   "what must be true after"
+  ],
+  "accepted": "Each use case has its failure paths",
+  "example": "UC-2 Book a room. Failure: someone else took the room.",
+  "work": [
+   "Product manager (leads): Write who does what, step by step, and the normal path.",
+   "UI/UX designer: Turn each use case into a user flow.",
+   "QA engineer: Add what can go wrong: empty input, double click, lost network.",
+   "Developer: Ask about unclear steps before coding."
+  ],
+  "lead": "PM",
+  "helps": [
+   "UX",
+   "DEV",
+   "QA"
+  ],
+  "plan": [
+   2,
+   2
+  ]
+ },
+ {
+  "n": 4,
+  "title": "Data modelling (ER diagram)",
+  "inputs": [
+   [
+    "requirements",
+    "Product manager"
+   ],
+   [
+    "use cases",
+    "Product manager"
+   ],
+   [
+    "data rules",
+    "Security (shared)"
+   ],
+   [
+    "expected volume",
+    "Business owner"
+   ]
+  ],
+  "decides": [
+   [
+    "Tech lead",
+    "the model and constraints"
+   ],
+   [
+    "Security (shared)",
+    "retention and protection"
+   ]
+  ],
+  "think": [
+   "Which rule must never break?",
+   "Who owns each row?",
+   "Which queries run most?",
+   "What changes over time, such as price?",
+   "Money in cents, dates with time zones"
+  ],
+  "deliverable": "ER diagram and table rules",
+  "checklist": [
+   "tables",
+   "fields and types",
+   "links",
+   "constraints",
+   "indexes",
+   "how long data is kept"
+  ],
+  "accepted": "Important rules are enforced by the database",
+  "example": "User 1 to many Booking, many to 1 Room. A rule blocks double booking.",
+  "work": [
+   "Tech lead (leads): Design tables, links and rules.",
+   "Developer: Draft the SQL and check the queries the screens need.",
+   "Security (shared): Mark personal data and how long to keep it.",
+   "DevOps engineer: Check expected size and backup needs."
+  ],
+  "lead": "TL",
+  "helps": [
+   "DEV",
+   "OPS",
+   "SEC"
+  ],
+  "plan": [
+   3,
+   3
+  ]
+ },
+ {
+  "n": 5,
+  "title": "Architecture and design doc",
+  "inputs": [
+   [
+    "requirements",
+    "Product manager"
+   ],
+   [
+    "use cases",
+    "Product manager"
+   ],
+   [
+    "ER diagram",
+    "Tech lead"
+   ],
+   [
+    "team skills",
+    "Tech lead"
+   ]
+  ],
+  "decides": [
+   [
+    "Tech lead",
+    "architecture and technology"
+   ],
+   [
+    "DevOps engineer",
+    "how it is hosted and watched"
+   ]
+  ],
+  "think": [
+   "What is the simplest design that works?",
+   "What fails first under load?",
+   "What if a part is down?",
+   "Can our team run it?"
+  ],
+  "deliverable": "Design doc with choices and risks",
+  "checklist": [
+   "parts diagram",
+   "tech choices",
+   "options rejected",
+   "risks",
+   "deploy and rollback plan"
+  ],
+  "accepted": "Another developer can build from it",
+  "example": "One web app, one API, one PostgreSQL database.",
+  "work": [
+   "Tech lead (leads): Write the parts, the tech choices, the other options and the risks.",
+   "Developer: Write the sections for your own features.",
+   "DevOps engineer: Say how it will run, scale and be watched.",
+   "Security (shared): Mark where data crosses a trust boundary."
+  ],
+  "lead": "TL",
+  "helps": [
+   "DEV",
+   "OPS",
+   "SEC"
+  ],
+  "plan": [
+   3,
+   4
+  ]
+ },
+ {
+  "n": 6,
+  "title": "API design",
+  "inputs": [
+   [
+    "use cases",
+    "Product manager"
+   ],
+   [
+    "design doc",
+    "Tech lead"
+   ],
+   [
+    "screen needs",
+    "UI/UX designer"
+   ]
+  ],
+  "decides": [
+   [
+    "Developer",
+    "endpoint shapes"
+   ],
+   [
+    "Tech lead",
+    "conventions and versioning"
+   ]
+  ],
+  "think": [
+   "Who calls this and will old clients break?",
+   "What if it is sent twice?",
+   "What must never be returned?",
+   "Which errors can the user fix?"
+  ],
+  "deliverable": "API list with inputs, outputs, errors",
+  "checklist": [
+   "endpoints",
+   "request and response fields",
+   "error codes",
+   "who may call",
+   "examples"
+  ],
+  "accepted": "Every error has a status code",
+  "example": "POST /bookings returns 201, or 409 if the room is taken.",
+  "work": [
+   "Developer (leads): Define each endpoint, its fields and errors before coding it.",
+   "Tech lead: Keep names and error shapes the same everywhere.",
+   "QA engineer: Prepare contract tests from the definition.",
+   "UI/UX designer: Check that each screen gets the data it needs."
+  ],
+  "lead": "DEV",
+  "helps": [
+   "UX",
+   "TL",
+   "QA"
+  ],
+  "plan": [
+   3,
+   4
+  ]
+ },
+ {
+  "n": 7,
+  "title": "UI design",
+  "inputs": [
+   [
+    "use cases",
+    "Product manager"
+   ],
+   [
+    "user research",
+    "UI/UX designer"
+   ],
+   [
+    "API fields",
+    "Developer"
+   ]
+  ],
+  "decides": [
+   [
+    "UI/UX designer",
+    "layout and wording"
+   ],
+   [
+    "Product manager",
+    "whether it solves the problem"
+   ]
+  ],
+  "think": [
+   "Phone first or desktop?",
+   "Can it be used by keyboard?",
+   "What does the user see when it fails?",
+   "What is the fewest steps?"
+  ],
+  "deliverable": "Screens and clickable prototype",
+  "checklist": [
+   "all screens",
+   "loading, empty, error states",
+   "texts",
+   "prototype"
+  ],
+  "accepted": "Loading, empty and error states are drawn",
+  "example": "Search screen, room screen, \"room just taken\" message.",
+  "work": [
+   "UI/UX designer (leads): Draw every screen and state. Test the prototype with a few users.",
+   "Product manager: Confirm the screens solve the problem.",
+   "Developer: Say what is costly to build.",
+   "QA engineer: Check keyboard use and error messages."
+  ],
+  "lead": "UX",
+  "helps": [
+   "PM",
+   "DEV",
+   "QA"
+  ],
+  "plan": [
+   3,
+   4
+  ]
+ },
+ {
+  "n": 8,
+  "title": "Security and threat modelling",
+  "inputs": [
+   [
+    "design doc",
+    "Tech lead"
+   ],
+   [
+    "ER diagram",
+    "Tech lead"
+   ],
+   [
+    "API list",
+    "Developer"
+   ]
+  ],
+  "decides": [
+   [
+    "Security (shared)",
+    "severity"
+   ],
+   [
+    "Tech lead",
+    "the fix"
+   ],
+   [
+    "Product manager",
+    "accepting a business risk"
+   ]
+  ],
+  "think": [
+   "What is worth stealing?",
+   "Where does untrusted input enter?",
+   "Can user A reach user B's data?",
+   "What goes into logs?"
+  ],
+  "deliverable": "Threat list with a fix for each",
+  "checklist": [
+   "assets",
+   "threats",
+   "fix for each",
+   "owner",
+   "accepted risks"
+  ],
+  "accepted": "High risks have an owner and a fix",
+  "example": "Threat: a guest reads another guest's booking by changing the ID. Fix: check the owner.",
+  "work": [
+   "Security (shared) (leads): Lead a session: how could someone abuse this?",
+   "Tech lead: Choose login, permissions and data protection.",
+   "Developer: Plan input checks and permission checks.",
+   "QA engineer: Turn each threat into a test."
+  ],
+  "lead": "SEC",
+  "helps": [
+   "TL",
+   "DEV",
+   "QA"
+  ],
+  "plan": [
+   4,
+   4
+  ]
+ },
+ {
+  "n": 9,
+  "title": "Design review",
+  "inputs": [
+   [
+    "design doc",
+    "Tech lead"
+   ],
+   [
+    "ER diagram",
+    "Tech lead"
+   ],
+   [
+    "screens",
+    "UI/UX designer"
+   ],
+   [
+    "threat list",
+    "Security (shared)"
+   ]
+  ],
+  "decides": [
+   [
+    "Tech lead",
+    "final design decision"
+   ],
+   [
+    "Product manager",
+    "scope changes"
+   ]
+  ],
+  "think": [
+   "What did we assume?",
+   "What cannot be undone later?",
+   "Is something overbuilt?",
+   "How do we roll back?"
+  ],
+  "deliverable": "Review notes and decisions",
+  "checklist": [
+   "comments",
+   "decisions with reasons",
+   "open questions",
+   "approval"
+  ],
+  "accepted": "No open blocking question",
+  "example": "\"What if two people click Book at the same time?\"",
+  "work": [
+   "Tech lead (leads): Run the review and record decisions.",
+   "Developer: Look for holes and simpler options.",
+   "QA engineer: Ask how each risk will be tested.",
+   "DevOps engineer: Ask how it is deployed and rolled back.",
+   "Product manager: Confirm scope did not grow."
+  ],
+  "lead": "TL",
+  "helps": [
+   "PM",
+   "DEV",
+   "QA",
+   "OPS"
+  ],
+  "plan": [
+   4,
+   4
+  ]
+ },
+ {
+  "n": 10,
+  "title": "Repo and project setup",
+  "inputs": [
+   [
+    "approved design",
+    "Tech lead"
+   ],
+   [
+    "company standards",
+    "Tech lead"
+   ],
+   [
+    "accounts",
+    "DevOps engineer"
+   ]
+  ],
+  "decides": [
+   [
+    "Tech lead",
+    "structure and branch rules"
+   ],
+   [
+    "DevOps engineer",
+    "access"
+   ]
+  ],
+  "think": [
+   "Can a new person start alone?",
+   "Are secrets kept out?",
+   "Is it the usual layout for this stack?"
+  ],
+  "deliverable": "Repository that builds and tests",
+  "checklist": [
+   "repository",
+   "README",
+   "one-command start",
+   "sample config",
+   "first pipeline"
+  ],
+  "accepted": "A new developer can run the app in under an hour (a good target)",
+  "example": "git, TypeScript strict, one command to start.",
+  "work": [
+   "Tech lead (leads): Set structure and branch rules.",
+   "Developer: Add README, scripts and a sample config without secrets.",
+   "DevOps engineer: Add the first pipeline and access rights."
+  ],
+  "lead": "TL",
+  "helps": [
+   "DEV",
+   "OPS"
+  ],
+  "plan": [
+   5,
+   5
+  ]
+ },
+ {
+  "n": 11,
+  "title": "Coding standards",
+  "inputs": [
+   [
+    "repository",
+    "Developer"
+   ],
+   [
+    "team habits",
+    "Tech lead"
+   ]
+  ],
+  "decides": [
+   [
+    "Tech lead",
+    "the rules"
+   ]
+  ],
+  "think": [
+   "Can a machine check it?",
+   "Does the rule prevent a real mistake?"
+  ],
+  "deliverable": "Linter and formatter rules",
+  "checklist": [
+   "lint and format config",
+   "short written rules",
+   "checks in pipeline"
+  ],
+  "accepted": "Machines check style, not people",
+  "example": "ESLint and a formatter run on every push.",
+  "work": [
+   "Tech lead (leads): Agree on a few rules and write them down.",
+   "Developer: Follow them and fix warnings.",
+   "DevOps engineer: Make the pipeline fail when rules are broken."
+  ],
+  "lead": "TL",
+  "helps": [
+   "DEV",
+   "OPS"
+  ],
+  "plan": [
+   5,
+   5
+  ]
+ },
+ {
+  "n": 12,
+  "title": "Testing",
+  "inputs": [
+   [
+    "requirements",
+    "Product manager"
+   ],
+   [
+    "use cases",
+    "Product manager"
+   ],
+   [
+    "API list",
+    "Developer"
+   ],
+   [
+    "threat list",
+    "Security (shared)"
+   ]
+  ],
+  "decides": [
+   [
+    "QA engineer",
+    "test strategy"
+   ],
+   [
+    "Developer",
+    "tests for own code"
+   ],
+   [
+    "Product manager",
+    "acceptance"
+   ]
+  ],
+  "think": [
+   "Which failure costs most?",
+   "What are the edge values?",
+   "Does the test fail if the code is wrong?",
+   "Is test data realistic?"
+  ],
+  "deliverable": "Tests for every requirement",
+  "checklist": [
+   "test plan",
+   "tests in code",
+   "test report",
+   "list of untested parts"
+  ],
+  "accepted": "All tests pass; each requirement has a test",
+  "example": "Two requests for the same night: one 201, one 409.",
+  "work": [
+   "Developer (leads): Write unit and integration tests with the code.",
+   "QA engineer: Own the test plan; write end-to-end, regression and exploratory tests.",
+   "DevOps engineer: Run tests in the pipeline with a real test database.",
+   "Product manager: Do user acceptance testing against the requirements."
+  ],
+  "lead": "DEV",
+  "helps": [
+   "PM",
+   "QA",
+   "OPS"
+  ],
+  "plan": [
+   5,
+   12
+  ]
+ },
+ {
+  "n": 13,
+  "title": "Code review",
+  "inputs": [
+   [
+    "pull request",
+    "Developer"
+   ],
+   [
+    "requirement number",
+    "Product manager"
+   ],
+   [
+    "test results",
+    "DevOps engineer"
+   ]
+  ],
+  "decides": [
+   [
+    "DEV (reviewer)",
+    "approve or not"
+   ],
+   [
+    "Tech lead",
+    "risky changes"
+   ]
+  ],
+  "think": [
+   "Does it do what the requirement says?",
+   "What breaks for current users?",
+   "Is it too big to review?",
+   "Are errors handled?"
+  ],
+  "deliverable": "Approved pull request",
+  "checklist": [
+   "comments",
+   "fixes",
+   "approval",
+   "merged change"
+  ],
+  "accepted": "At least one other person approved and checks are green",
+  "example": "A 150-line pull request: \"add create booking\".",
+  "work": [
+   "Developer (leads): Open small pull requests and explain what and why. Review others quickly.",
+   "Tech lead: Review risky changes: data, money, login.",
+   "QA engineer: Check that the tests cover the change.",
+   "Security (shared): Review login and permission changes."
+  ],
+  "lead": "DEV",
+  "helps": [
+   "TL",
+   "QA",
+   "SEC"
+  ],
+  "plan": [
+   5,
+   12
+  ]
+ },
+ {
+  "n": 14,
+  "title": "Version control and branching",
+  "inputs": [
+   [
+    "repository",
+    "Developer"
+   ],
+   [
+    "team size",
+    "Tech lead"
+   ]
+  ],
+  "decides": [
+   [
+    "Tech lead",
+    "branching model"
+   ]
+  ],
+  "think": [
+   "How long do branches live?",
+   "Who may merge?",
+   "How do we make an urgent fix?"
+  ],
+  "deliverable": "Protected main branch",
+  "checklist": [
+   "branch rules",
+   "protected main",
+   "commit style"
+  ],
+  "accepted": "Nobody can push straight to main",
+  "example": "Branch feature/cancel-booking, merged in 1 to 2 days.",
+  "work": [
+   "Developer (leads): Use short branches and clear commit messages.",
+   "Tech lead: Set branch protection and the merge rules.",
+   "DevOps engineer: Manage repository access."
+  ],
+  "lead": "DEV",
+  "helps": [
+   "TL",
+   "OPS"
+  ],
+  "plan": [
+   5,
+   12
+  ]
+ },
+ {
+  "n": 15,
+  "title": "Continuous integration (CI)",
+  "inputs": [
+   [
+    "code on a branch",
+    "Developer"
+   ],
+   [
+    "test commands",
+    "Developer"
+   ]
+  ],
+  "decides": [
+   [
+    "DevOps engineer",
+    "pipeline design"
+   ],
+   [
+    "Tech lead",
+    "which checks block a merge"
+   ]
+  ],
+  "think": [
+   "How long does it take?",
+   "Are failures clear?",
+   "Can secrets leak into logs?"
+  ],
+  "deliverable": "Pipeline that runs on every push",
+  "checklist": [
+   "pipeline file",
+   "checks",
+   "green or red result"
+  ],
+  "accepted": "A broken build blocks the merge",
+  "example": "Lint, type check, test, build.",
+  "work": [
+   "DevOps engineer (leads): Build and maintain the pipeline; keep it fast.",
+   "Developer: Fix a red build before doing anything else.",
+   "QA engineer: Remove or fix flaky tests."
+  ],
+  "lead": "OPS",
+  "helps": [
+   "DEV",
+   "QA"
+  ],
+  "plan": [
+   5,
+   12
+  ]
+ },
+ {
+  "n": 16,
+  "title": "Build and artifacts",
+  "inputs": [
+   [
+    "green main branch",
+    "DevOps engineer"
+   ]
+  ],
+  "decides": [
+   [
+    "DevOps engineer",
+    "versioning and storage"
+   ]
+  ],
+  "think": [
+   "Can we rebuild the same thing?",
+   "Which commit is in production?",
+   "Are dependencies safe?"
+  ],
+  "deliverable": "One versioned build",
+  "checklist": [
+   "versioned image",
+   "dependency list",
+   "scan result"
+  ],
+  "accepted": "The same build goes to staging and production",
+  "example": "Image roombook-api tagged with the commit ID.",
+  "work": [
+   "DevOps engineer (leads): Build once, version it and store it.",
+   "Developer: Make sure the build does not depend on one laptop.",
+   "Security (shared): Scan dependencies and images."
+  ],
+  "lead": "OPS",
+  "helps": [
+   "DEV",
+   "SEC"
+  ],
+  "plan": [
+   6,
+   12
+  ]
+ },
+ {
+  "n": 17,
+  "title": "Containers",
+  "inputs": [
+   [
+    "application code",
+    "Developer"
+   ],
+   [
+    "runtime needs",
+    "Tech lead"
+   ]
+  ],
+  "decides": [
+   [
+    "DevOps engineer",
+    "base image and limits"
+   ],
+   [
+    "Developer",
+    "what the app needs"
+   ]
+  ],
+  "think": [
+   "Does it run as root?",
+   "How big is it?",
+   "Does it stop cleanly?"
+  ],
+  "deliverable": "Dockerfile",
+  "checklist": [
+   "Dockerfile",
+   "health check",
+   "limits"
+  ],
+  "accepted": "Image runs the same everywhere, not as root",
+  "example": "A small Node image for the API.",
+  "work": [
+   "DevOps engineer (leads): Set base images, health checks and limits.",
+   "Developer: Write the Dockerfile and keep it working locally.",
+   "Security (shared): Update base images when holes are found."
+  ],
+  "lead": "OPS",
+  "helps": [
+   "DEV",
+   "SEC"
+  ],
+  "plan": [
+   6,
+   6
+  ]
+ },
+ {
+  "n": 18,
+  "title": "Environments",
+  "inputs": [
+   [
+    "design doc",
+    "Tech lead"
+   ],
+   [
+    "budget",
+    "Business owner"
+   ]
+  ],
+  "decides": [
+   [
+    "DevOps engineer",
+    "environment design"
+   ],
+   [
+    "QA engineer",
+    "test data"
+   ]
+  ],
+  "think": [
+   "How close is staging to production?",
+   "Who can touch production?",
+   "Is real personal data copied?"
+  ],
+  "deliverable": "Dev, staging, production",
+  "checklist": [
+   "dev, staging, production",
+   "access rules",
+   "test data"
+  ],
+  "accepted": "Staging matches production; no real personal data in tests",
+  "example": "Staging uses anonymised booking data.",
+  "work": [
+   "DevOps engineer (leads): Create and keep the environments alike.",
+   "QA engineer: Own the state of staging and its test data.",
+   "Developer: Test locally before using shared environments."
+  ],
+  "lead": "OPS",
+  "helps": [
+   "DEV",
+   "QA"
+  ],
+  "plan": [
+   6,
+   7
+  ]
+ },
+ {
+  "n": 19,
+  "title": "Infrastructure as code (IaC)",
+  "inputs": [
+   [
+    "environment design",
+    "DevOps engineer"
+   ],
+   [
+    "design doc",
+    "Tech lead"
+   ]
+  ],
+  "decides": [
+   [
+    "DevOps engineer",
+    "resources"
+   ],
+   [
+    "Tech lead",
+    "costly changes"
+   ]
+  ],
+  "think": [
+   "What does apply delete?",
+   "Can we rebuild from nothing?",
+   "Which ports are public?"
+  ],
+  "deliverable": "Servers described in files",
+  "checklist": [
+   "infrastructure files",
+   "reviewed plan",
+   "state storage"
+  ],
+  "accepted": "An environment can be rebuilt from the repository",
+  "example": "Terraform creates the database and servers.",
+  "work": [
+   "DevOps engineer (leads): Write the files, review the plan, apply it from the pipeline.",
+   "Tech lead: Approve big or costly changes.",
+   "Security (shared): Check open ports and permissions."
+  ],
+  "lead": "OPS",
+  "helps": [
+   "TL",
+   "SEC"
+  ],
+  "plan": [
+   6,
+   7
+  ]
+ },
+ {
+  "n": 20,
+  "title": "Secrets",
+  "inputs": [
+   [
+    "list of keys and passwords",
+    "Developer"
+   ],
+   [
+    "access rules",
+    "Security (shared)"
+   ]
+  ],
+  "decides": [
+   [
+    "Security (shared)",
+    "policy"
+   ],
+   [
+    "DevOps engineer",
+    "tool"
+   ]
+  ],
+  "think": [
+   "What if a secret leaks tonight?",
+   "Who really needs it?",
+   "Can we rotate with no downtime?"
+  ],
+  "deliverable": "Secrets in a secret manager",
+  "checklist": [
+   "secret store",
+   "who can read",
+   "rotation steps"
+  ],
+  "accepted": "No secret in code; keys can be changed",
+  "example": "Database password read at start, never in git.",
+  "work": [
+   "DevOps engineer (leads): Store, give access to and rotate secrets.",
+   "Developer: Read secrets from config and never log them.",
+   "Security (shared): Audit access and lead the answer to a leak."
+  ],
+  "lead": "OPS",
+  "helps": [
+   "DEV",
+   "SEC"
+  ],
+  "plan": [
+   6,
+   7
+  ]
+ },
+ {
+  "n": 21,
+  "title": "Database migrations in the pipeline",
+  "inputs": [
+   [
+    "ER change",
+    "Tech lead"
+   ],
+   [
+    "current data size",
+    "DevOps engineer"
+   ],
+   [
+    "feature design",
+    "Developer"
+   ]
+  ],
+  "decides": [
+   [
+    "Developer",
+    "the steps"
+   ],
+   [
+    "Tech lead",
+    "approve risk"
+   ],
+   [
+    "DevOps engineer",
+    "when to run"
+   ]
+  ],
+  "think": [
+   "Will it lock a large table?",
+   "Do old and new code both work?",
+   "Can data be lost?"
+  ],
+  "deliverable": "Migration files and a way back",
+  "checklist": [
+   "migration files",
+   "order of steps",
+   "way back",
+   "backup proof"
+  ],
+  "accepted": "Old and new code both work during the change",
+  "example": "Add cancelled_at first; use it later.",
+  "work": [
+   "Developer (leads): Write the migration in small safe steps and test it.",
+   "Tech lead: Review the plan for locks and data loss.",
+   "DevOps engineer: Back up, run it in the pipeline, watch the database.",
+   "QA engineer: Run regression tests before and after."
+  ],
+  "lead": "DEV",
+  "helps": [
+   "TL",
+   "QA",
+   "OPS"
+  ],
+  "plan": [
+   7,
+   12
+  ]
+ },
+ {
+  "n": 22,
+  "title": "CD and release strategies",
+  "inputs": [
+   [
+    "tested build",
+    "DevOps engineer"
+   ],
+   [
+    "sign-off",
+    "QA engineer"
+   ],
+   [
+    "release date",
+    "Product manager"
+   ]
+  ],
+  "decides": [
+   [
+    "DevOps engineer",
+    "how to deploy"
+   ],
+   [
+    "QA engineer",
+    "go or no-go advice"
+   ],
+   [
+    "Product manager",
+    "when and to whom"
+   ]
+  ],
+  "think": [
+   "How many users see a failure first?",
+   "Which number stops the rollout?",
+   "Who is watching?"
+  ],
+  "deliverable": "Deploy pipeline and feature flags",
+  "checklist": [
+   "deploy pipeline",
+   "flags",
+   "rollout steps",
+   "stop rules"
+  ],
+  "accepted": "A release is one repeatable action",
+  "example": "Release to 5% of users, then 100%.",
+  "work": [
+   "DevOps engineer (leads): Automate deployment, canary and approvals.",
+   "Developer: Put risky code behind a flag and watch your own release.",
+   "QA engineer: Run smoke tests after deploy and give the sign-off.",
+   "Product manager: Decide who gets the feature and when."
+  ],
+  "lead": "OPS",
+  "helps": [
+   "PM",
+   "DEV",
+   "QA"
+  ],
+  "plan": [
+   11,
+   13
+  ]
+ },
+ {
+  "n": 23,
+  "title": "Rollback",
+  "inputs": [
+   [
+    "previous build",
+    "DevOps engineer"
+   ],
+   [
+    "migration plan",
+    "Developer"
+   ]
+  ],
+  "decides": [
+   [
+    "Tech lead",
+    "roll back or fix forward"
+   ],
+   [
+    "DevOps engineer",
+    "execute"
+   ]
+  ],
+  "think": [
+   "Is the database still compatible?",
+   "How long does it take?",
+   "What data was written meanwhile?"
+  ],
+  "deliverable": "Tested rollback steps",
+  "checklist": [
+   "rollback steps",
+   "drill result"
+  ],
+  "accepted": "The team has practised it",
+  "example": "Put back the last good image, or turn the flag off.",
+  "work": [
+   "DevOps engineer (leads): Keep old builds ready and practise the rollback.",
+   "Developer: Make changes backward compatible.",
+   "Tech lead: Decide: roll back or fix forward."
+  ],
+  "lead": "OPS",
+  "helps": [
+   "TL",
+   "DEV"
+  ],
+  "plan": [
+   11,
+   11
+  ]
+ },
+ {
+  "n": 24,
+  "title": "Monitoring: metrics, logs, traces",
+  "inputs": [
+   [
+    "design doc",
+    "Tech lead"
+   ],
+   [
+    "key journeys",
+    "Product manager"
+   ]
+  ],
+  "decides": [
+   [
+    "DevOps engineer",
+    "tooling"
+   ],
+   [
+    "Developer",
+    "what to record"
+   ]
+  ],
+  "think": [
+   "What question will I ask at 3 a.m.?",
+   "Is personal data in logs?",
+   "How long to keep and at what cost?"
+  ],
+  "deliverable": "Dashboards and logs",
+  "checklist": [
+   "metrics",
+   "structured logs",
+   "traces",
+   "dashboards"
+  ],
+  "accepted": "You can find why one request failed",
+  "example": "Bookings per minute, error rate, response time.",
+  "work": [
+   "DevOps engineer (leads): Set up collection and dashboards.",
+   "Developer: Add useful logs and metrics to your code, without personal data.",
+   "Product manager: Watch business numbers such as completed bookings."
+  ],
+  "lead": "OPS",
+  "helps": [
+   "PM",
+   "DEV"
+  ],
+  "plan": [
+   9,
+   14
+  ]
+ },
+ {
+  "n": 25,
+  "title": "SLOs and alerting",
+  "inputs": [
+   [
+    "user expectations",
+    "Product manager"
+   ],
+   [
+    "current metrics",
+    "DevOps engineer"
+   ]
+  ],
+  "decides": [
+   [
+    "Tech lead and Product manager",
+    "the target"
+   ],
+   [
+    "DevOps engineer",
+    "alert rules"
+   ]
+  ],
+  "think": [
+   "Does the user feel this?",
+   "What do I do when it rings?",
+   "Is 99.9% worth its cost?"
+  ],
+  "deliverable": "Targets and alerts",
+  "checklist": [
+   "targets",
+   "error budget",
+   "alerts",
+   "runbook links"
+  ],
+  "accepted": "Every alert has an action",
+  "example": "99.9% of booking requests succeed in 30 days.",
+  "work": [
+   "DevOps engineer (leads): Create alerts and link each to a runbook.",
+   "Tech lead: Agree the targets.",
+   "Product manager: Agree how much failure users can accept.",
+   "Developer: Help remove noisy alerts."
+  ],
+  "lead": "OPS",
+  "helps": [
+   "PM",
+   "TL",
+   "DEV"
+  ],
+  "plan": [
+   11,
+   12
+  ]
+ },
+ {
+  "n": 26,
+  "title": "Backups and restore drills",
+  "inputs": [
+   [
+    "data model",
+    "Tech lead"
+   ],
+   [
+    "how much loss is acceptable",
+    "Product manager"
+   ]
+  ],
+  "decides": [
+   [
+    "Product manager",
+    "acceptable loss and downtime"
+   ],
+   [
+    "DevOps engineer",
+    "method"
+   ]
+  ],
+  "think": [
+   "How many minutes of data may we lose?",
+   "Has a restore ever worked?",
+   "Can one mistake delete backups too?"
+  ],
+  "deliverable": "Backups and a restore record",
+  "checklist": [
+   "backup schedule",
+   "restore steps",
+   "drill record"
+  ],
+  "accepted": "A restore was tested recently",
+  "example": "Restore last night's backup to a test database each month.",
+  "work": [
+   "DevOps engineer (leads): Automate backups and run restore drills.",
+   "Developer: Check the restored data makes sense.",
+   "Security (shared): Check backups are encrypted and access is limited."
+  ],
+  "lead": "OPS",
+  "helps": [
+   "DEV",
+   "SEC"
+  ],
+  "plan": [
+   10,
+   12
+  ]
+ },
+ {
+  "n": 27,
+  "title": "Incident response",
+  "inputs": [
+   [
+    "alert or user report",
+    "Users"
+   ],
+   [
+    "dashboards",
+    "DevOps engineer"
+   ],
+   [
+    "runbooks",
+    "DevOps engineer"
+   ]
+  ],
+  "decides": [
+   [
+    "DevOps engineer",
+    "incident lead"
+   ],
+   [
+    "Product manager",
+    "what to tell users"
+   ],
+   [
+    "Security (shared)",
+    "data exposure"
+   ]
+  ],
+  "think": [
+   "What stops the harm fastest?",
+   "What changed recently?",
+   "Who must know now?"
+  ],
+  "deliverable": "Timeline and fixed service",
+  "checklist": [
+   "timeline",
+   "actions taken",
+   "user message",
+   "restored service"
+  ],
+  "accepted": "Users are served again and were told",
+  "example": "Double bookings appear after a release.",
+  "work": [
+   "DevOps engineer (leads): On-call person answers, leads and stops the damage.",
+   "Developer: Find the cause and fix it.",
+   "Tech lead: Decide the hard trade-offs.",
+   "Product manager: Tell users and the business.",
+   "QA engineer: Check the fix.",
+   "Security (shared): Lead if data may be exposed."
+  ],
+  "lead": "OPS",
+  "helps": [
+   "PM",
+   "TL",
+   "DEV",
+   "QA",
+   "SEC"
+  ],
+  "plan": [
+   13,
+   14
+  ]
+ },
+ {
+  "n": 28,
+  "title": "Postmortems",
+  "inputs": [
+   [
+    "incident timeline",
+    "DevOps engineer"
+   ],
+   [
+    "logs",
+    "DevOps engineer"
+   ],
+   [
+    "fix",
+    "Developer"
+   ]
+  ],
+  "decides": [
+   [
+    "Tech lead",
+    "actions"
+   ],
+   [
+    "Product manager",
+    "when they are done"
+   ]
+  ],
+  "think": [
+   "Why did the system allow it?",
+   "Why was it not noticed earlier?",
+   "Which action prevents the whole class of bug?"
+  ],
+  "deliverable": "Written review with actions",
+  "checklist": [
+   "what happened",
+   "causes",
+   "actions with owner and date"
+  ],
+  "accepted": "Actions have owners and dates; no blaming",
+  "example": "Why did no test catch the double booking?",
+  "work": [
+   "Tech lead (leads): Run a blame-free meeting.",
+   "Developer: Write the timeline and cause.",
+   "QA engineer: Add the missing test.",
+   "DevOps engineer: Add the missing alert.",
+   "Product manager: Plan time for the actions."
+  ],
+  "lead": "TL",
+  "helps": [
+   "PM",
+   "DEV",
+   "QA",
+   "OPS"
+  ],
+  "plan": [
+   14,
+   14
+  ]
+ },
+ {
+  "n": 29,
+  "title": "Maintenance",
+  "inputs": [
+   [
+    "bug list",
+    "QA engineer"
+   ],
+   [
+    "dependency alerts",
+    "Security (shared)"
+   ],
+   [
+    "cost report",
+    "DevOps engineer"
+   ],
+   [
+    "user feedback",
+    "Product manager"
+   ]
+  ],
+  "decides": [
+   [
+    "Product manager and Tech lead",
+    "repair versus features"
+   ]
+  ],
+  "think": [
+   "What is old and risky?",
+   "What is unused?",
+   "What costs more than it is worth?"
+  ],
+  "deliverable": "Updated, healthy system",
+  "checklist": [
+   "updated versions",
+   "fixed bugs",
+   "removed dead code",
+   "debt list"
+  ],
+  "accepted": "Dependencies are recent and bugs are triaged",
+  "example": "Monthly library updates.",
+  "work": [
+   "Developer (leads): Update libraries, fix bugs, delete old code and flags.",
+   "Tech lead: Keep a list of technical debt.",
+   "DevOps engineer: Patch servers and check cost.",
+   "QA engineer: Keep the regression suite clean.",
+   "Product manager: Balance new features against repair work.",
+   "Security (shared): Watch for new vulnerabilities."
+  ],
+  "lead": "DEV",
+  "helps": [
+   "PM",
+   "TL",
+   "QA",
+   "OPS",
+   "SEC"
+  ],
+  "plan": [
+   13,
+   14
+  ]
+ }
+]

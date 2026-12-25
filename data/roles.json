@@ -1,0 +1,254 @@
+{
+ "qa": [
+  {
+   "name": "Test plan",
+   "lead": "QA",
+   "helps": [
+    "PM",
+    "TL"
+   ],
+   "does": "Write what is tested, by whom, when, and what stops a release."
+  },
+  {
+   "name": "Test cases",
+   "lead": "QA",
+   "helps": [
+    "PM",
+    "DEV"
+   ],
+   "does": "Write steps and expected results for normal, edge and failure paths."
+  },
+  {
+   "name": "Unit tests",
+   "lead": "DEV",
+   "helps": [
+    "QA"
+   ],
+   "does": "Test one function, such as the night count."
+  },
+  {
+   "name": "Integration tests",
+   "lead": "DEV",
+   "helps": [
+    "QA"
+   ],
+   "does": "Test code with a real database, such as the double booking rule."
+  },
+  {
+   "name": "API and contract tests",
+   "lead": "DEV",
+   "helps": [
+    "QA"
+   ],
+   "does": "Check status codes and response fields so clients do not break."
+  },
+  {
+   "name": "End-to-end tests",
+   "lead": "QA",
+   "helps": [
+    "DEV"
+   ],
+   "does": "Automate the few most important journeys in a browser."
+  },
+  {
+   "name": "Smoke tests",
+   "lead": "OPS",
+   "helps": [
+    "QA"
+   ],
+   "does": "After each deploy, check the app is up and the main path works."
+  },
+  {
+   "name": "Sanity check",
+   "lead": "QA",
+   "helps": [
+    "DEV"
+   ],
+   "does": "Quickly check the one thing that was changed."
+  },
+  {
+   "name": "Regression tests",
+   "lead": "QA",
+   "helps": [
+    "DEV"
+   ],
+   "does": "Keep old features working. Add a test for every fixed bug."
+  },
+  {
+   "name": "Exploratory testing",
+   "lead": "QA",
+   "helps": [
+    "DEV",
+    "UX"
+   ],
+   "does": "Use the app freely and try to break it."
+  },
+  {
+   "name": "User acceptance testing",
+   "lead": "PM",
+   "helps": [
+    "QA"
+   ],
+   "does": "Confirm with real users or the owner that it does the job."
+  },
+  {
+   "name": "Performance tests",
+   "lead": "OPS",
+   "helps": [
+    "DEV",
+    "QA"
+   ],
+   "does": "Send heavy load to staging and compare with targets."
+  },
+  {
+   "name": "Security tests",
+   "lead": "SEC",
+   "helps": [
+    "DEV",
+    "QA"
+   ],
+   "does": "Scan and attack your own app before others do."
+  },
+  {
+   "name": "Accessibility tests",
+   "lead": "UX",
+   "helps": [
+    "QA",
+    "DEV"
+   ],
+   "does": "Check keyboard, screen reader and contrast."
+  },
+  {
+   "name": "Test data",
+   "lead": "QA",
+   "helps": [
+    "DEV",
+    "SEC"
+   ],
+   "does": "Make repeatable, strange and large data without real personal data."
+  },
+  {
+   "name": "Test environments",
+   "lead": "OPS",
+   "helps": [
+    "QA"
+   ],
+   "does": "Keep test and staging working and like production."
+  },
+  {
+   "name": "Bug reports",
+   "lead": "QA",
+   "helps": [
+    "PM",
+    "DEV"
+   ],
+   "does": "Record steps, expected, actual and severity; check the fix and close."
+  },
+  {
+   "name": "Release sign-off",
+   "lead": "QA",
+   "helps": [
+    "PM",
+    "TL"
+   ],
+   "does": "Say what was tested, what was not, and the open risks."
+  }
+ ],
+ "devops": [
+  {
+   "name": "Landing zone: accounts and access",
+   "lead": "OPS",
+   "helps": [
+    "SEC"
+   ],
+   "does": "Create separate accounts and give the least access needed."
+  },
+  {
+   "name": "Networking",
+   "lead": "OPS",
+   "helps": [
+    "SEC"
+   ],
+   "does": "Keep the database private; open only needed ports."
+  },
+  {
+   "name": "Configuration",
+   "lead": "OPS",
+   "helps": [
+    "DEV"
+   ],
+   "does": "Keep settings outside code and check them at start."
+  },
+  {
+   "name": "Orchestration",
+   "lead": "OPS",
+   "helps": [
+    "DEV"
+   ],
+   "does": "Run, restart and scale containers."
+  },
+  {
+   "name": "Security in the pipeline",
+   "lead": "SEC",
+   "helps": [
+    "OPS",
+    "DEV"
+   ],
+   "does": "Scan code, secrets and images on every change."
+  },
+  {
+   "name": "Release windows and approvals",
+   "lead": "OPS",
+   "helps": [
+    "PM",
+    "TL",
+    "QA"
+   ],
+   "does": "Decide when releases happen and who approves."
+  },
+  {
+   "name": "Jobs, on-call and runbooks",
+   "lead": "OPS",
+   "helps": [
+    "DEV"
+   ],
+   "does": "Monitor background jobs and write what to do when they fail."
+  },
+  {
+   "name": "Cost",
+   "lead": "OPS",
+   "helps": [
+    "TL",
+    "PM"
+   ],
+   "does": "Set a budget and alerts; remove unused things."
+  },
+  {
+   "name": "Shared starting point",
+   "lead": "OPS",
+   "helps": [
+    "TL",
+    "DEV"
+   ],
+   "does": "Give every app the same pipeline and templates."
+  }
+ ],
+ "teams": [
+  [
+   "1 person",
+   "You wear every hat. Go step by step and switch hat on purpose: after coding, test as QA. Ask someone else to try the app."
+  ],
+  [
+   "2 to 4",
+   "Person A: PM + UX. Others: developers who share QA and DevOps. The most experienced is tech lead. Nobody approves their own code."
+  ],
+  [
+   "5 to 9",
+   "1 PM, 1 designer, 1 tech lead, 2 to 4 developers, 1 QA, 0 to 1 DevOps. Security is shared with other teams."
+  ],
+  [
+   "10 or more",
+   "Split into small teams, each owning one part (booking, payments). One platform team can own DevOps."
+  ]
+ ]
+}
