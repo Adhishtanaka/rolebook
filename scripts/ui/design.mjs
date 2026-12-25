@@ -54,12 +54,11 @@ export function mount(slot) {
   const path = slot.dataset.path;
   const node = document.createElement('div');
   node.className = 'ed';
-  ed = { path, node, edits: [], undone: [], info: null, tree: [], screens: [], palette: [], shut: new Set(), all: false, idea: ed?.idea ?? true, notes: new Map(), start: slot.dataset.screenStart, zoom: 0, tab: 'design', count: 0, height: 0 };
-  node.classList.toggle('sn-idea', ed.idea);
+  ed = { path, node, edits: [], undone: [], info: null, tree: [], screens: [], palette: [], shut: new Set(), all: false, notes: new Map(), start: slot.dataset.screenStart, zoom: 0, tab: 'design', count: 0, height: 0 };
   const all = designs();
   node.innerHTML = `<header class="ed-bar"><div class="ed-tools"><a class="sn-back" href="#/screens">${icon('back')}Back to Screens</a>${all.length > 1 ? `<select data-file-pick aria-label="File">${all.map((f) => `<option value="${esc(f)}" ${f === path ? 'selected' : ''}>${esc(f.split('/').at(-1))}</option>`).join('')}</select>` : `<b title="${esc(path)}">${esc(path.split('/').at(-1))}</b>`}<span class="sn-now"></span></div>
 <div class="ed-tools"><span class="ed-set" role="group" aria-label="Mode">${tool('select', 'Select and change (V)', 'data-mode="select" aria-pressed="true"')}${tool('play', 'Try the prototype', 'data-mode="try" aria-pressed="false"')}</span><span class="ed-set" role="group" aria-label="Add">${[['heading', 'heading'], ['text', 'text (T)'], ['button', 'button'], ['field', 'field'], ['box', 'box']].map(([k, t]) => tool(k, `Add a ${t}`, `data-add="${k}"`)).join('')}</span></div>
-<div class="ed-tools"><span class="sn-modes" role="group" aria-label="How exact">${[['idea', 'Idea'], ['exact', 'Exact']].map(([v, t]) => `<button type="button" data-how="${v}" aria-pressed="${(v === 'idea') === ed.idea}">${t}</button>`).join('')}</span><a href="#/design/looks">Looks</a><span class="ed-set sn-sizes" role="group" aria-label="Screen size"></span><span class="ed-set">${tool('undo', 'Undo', 'data-undo')}${tool('redo', 'Redo', 'data-redo')}</span><span class="ed-set">${tool('minus', 'Zoom out', 'data-zoom-by="-1"')}<button type="button" class="t zoom" data-fit title="Fit the picture in the window">100%</button>${tool('plus', 'Zoom in', 'data-zoom-by="1"')}</span></div></header>
+<div class="ed-tools"><a href="#/design/looks">Looks</a><span class="ed-set sn-sizes" role="group" aria-label="Screen size"></span><span class="ed-set">${tool('undo', 'Undo', 'data-undo')}${tool('redo', 'Redo', 'data-redo')}</span><span class="ed-set">${tool('minus', 'Zoom out', 'data-zoom-by="-1"')}<button type="button" class="t zoom" data-fit title="Fit the picture in the window">100%</button>${tool('plus', 'Zoom in', 'data-zoom-by="1"')}</span></div></header>
 <nav class="ed-left" aria-label="Screens and layers"><section class="ed-screens"></section><section class="ed-layers"></section></nav>
 <div class="ed-canvas" tabindex="-1"><div class="d-note" role="status"></div><div class="ed-board"><p class="ed-name"></p><div class="sn-frame sn-ed-frame">${chrome('web')}<div class="ed-page"><iframe sandbox="allow-scripts" title="Prototype"></iframe></div></div></div></div>
 <aside class="ed-right"><div class="ed-tabs" role="tablist"><button type="button" role="tab" data-tab="design" aria-selected="true">Design</button><button type="button" role="tab" data-tab="changes" aria-selected="false">Changes <span class="n"></span></button></div><section class="d-props" role="tabpanel" aria-label="Design"></section><section class="d-list" role="tabpanel" aria-label="Changes" hidden></section></aside>`;
@@ -143,7 +142,7 @@ export function pending() {
   const part = ed.info && !ed.info.root ? ed.info : null;
   // Numbers and keys that only this page needs stay here.
   const edits = ed.edits.map((e) => ({ what: wordsOf(e), op: e.op, label: e.label, target: e.similar || e.copy || e.key, screen: e.screen ?? '', prop: e.prop ?? '', before: e.before ?? '', after: e.after ?? '', all: e.similar ? String(e.count) : '' }));
-  return { path: ed.path, idea: ed.idea, count: edits.length, edits, screen: S.items.has(screen) ? screen : '', part: part?.label ?? '', target: part?.key ?? '' };
+  return { path: ed.path, count: edits.length, edits, screen: S.items.has(screen) ? screen : '', part: part?.label ?? '', target: part?.key ?? '' };
 }
 export function sent() {
   ed.edits = []; ed.undone = []; keep(); list(); load();
@@ -155,29 +154,6 @@ const color = (p, v, text) => `<div class="p-color"><label for="d-${p}">${text}<
 const num = (p, v, sign, wide) => `<label class="p-in ${wide ? 'wide' : ''}" title="${WORDS[p]}"><span aria-hidden="true">${sign}</span><input id="d-${p}" data-prop="${p}" value="${esc(v.replace(/^(-?[\d.]+)px$/, '$1'))}" aria-label="${WORDS[p]}" autocomplete="off" spellcheck="false"></label>`;
 const set = (p, v, rows) => `<span class="ed-set" role="group" aria-label="${WORDS[p]}">${rows.map(([x, i, t]) => `<button type="button" class="t" data-prop="${p}" data-value="${x}" aria-pressed="${[x, x.replace('flex-', '')].includes(v)}" title="${t}" aria-label="${WORDS[p]}: ${t}">${icon(i)}</button>`).join('')}</span>`;
 const part = (title, body) => `<section class="p-part"><h3>${title}</h3>${body}</section>`;
-// Idea mode: a few big tools. The numbers are for Claude to decide.
-function ideaProps() {
-  const i = ed.info;
-  const lead = '<p>Show roughly what you want. Claude draws it well.</p>';
-  if (!i) return `<div class="sn-idea-panel">${lead}<p class="quiet">Click a part of the picture. Then you can move it, change it or write a note on it.</p></div>`;
-  const big = (text, attrs, off) => `<button type="button" id="sn-b-${text.split(' ').join('-')}" ${attrs} ${off || i.root ? 'disabled' : ''}>${text}</button>`;
-  return `<div class="sn-idea-panel">${lead}<b>${esc(i.label)}</b>
-<div class="sn-big">${big('Move before', 'data-do="earlier"', i.first)}${big('Move after', 'data-do="later"', i.last)}${big('Make it bigger', 'data-grow="1.2"')}${big('Make it smaller', `data-grow="${1 / 1.2}"`)}${big('Other color', 'data-other')}${big('Remove', 'data-do="remove"')}</div>
-${i.text === null ? '' : `<label>Change the words<textarea data-text rows="1">${esc(i.text)}</textarea></label>`}
-<label>Note: what do you want here?<textarea data-note rows="3" maxlength="500">${esc(ed.notes.get(i.key) ?? '')}</textarea></label><button type="button" class="sn-note-add">Add note</button></div>`;
-}
-const WORDY = /^(a|button|label|p|li|span|strong|em|input|textarea|select|h[1-6])$/;
-function grow(by) {
-  const i = ed.info;
-  for (const prop of i.text !== null || WORDY.test(i.tag) ? ['font-size'] : ['width', 'height']) style(prop, `${Math.round(parseFloat(i.style[prop]) * by)}px`);
-}
-// The next color of the design: the fill if the part has one, else the text.
-function otherColor() {
-  const i = ed.info; const prop = i.style['background-color'] ? 'background-color' : 'color';
-  const at = ed.palette.findIndex((c) => c.color === i.style[prop]);
-  const next = [...ed.palette.slice(at + 1), ...ed.palette.slice(0, at + 1)].find((c) => c.color !== i.style[prop]);
-  if (next) { style(prop, next.value); i.style[prop] = next.color; }
-}
 function note() {
   const i = ed.info; const box = $('[data-note]');
   if (!box.value.trim()) return box.focus();
@@ -188,12 +164,12 @@ function note() {
 }
 function props() {
   const i = ed.info;
-  if (ed.idea) { $('.d-props').innerHTML = ideaProps(); return; }
   if (!i) { $('.d-props').innerHTML = `<p class="hint">Click something in the picture, or choose a layer.</p>${ed.palette.length ? part('Colors of this design', `<div class="p-palette">${ed.palette.map((c) => `<span title="${esc(c.name)} ${esc(c.color)}" style="background:${esc(c.color)}"></span>`).join('')}</div>`) : ''}${part('Keys', '<dl class="p-keys"><dt>Double-click</dt><dd>Write</dd><dt>Esc</dt><dd>Select the box around it</dd><dt>Arrows</dt><dd>Move before or after</dd><dt>⌘ D</dt><dd>Copy</dd><dt>⌘ Z</dt><dd>Undo</dd><dt>⌘ scroll</dt><dd>Zoom</dd></dl>')}`; return; }
   const s = i.style;
   $('.d-props').innerHTML = `<header class="p-head"><b>${icon(iconOf(i.tag))}<span>${esc(i.label)}</span></b>${S.items.has(i.screen) ? ref(i.screen, { title: false }) : ''}</header>
 ${i.root ? '' : `<div class="p-acts">${tool('earlier', 'Move before', `data-do="earlier" ${i.first ? 'disabled' : ''}`)}${tool('later', 'Move after', `data-do="later" ${i.last ? 'disabled' : ''}`)}${i.up ? tool('up', 'Select the box around it (Esc)', 'data-do="up"') : ''}${tool('copy', 'Make a copy', 'data-do="copy"')}${tool('remove', 'Remove', 'data-do="remove"')}</div>`}
 ${i.similar ? `<label class="p-all"><input type="checkbox" data-all ${ed.all ? 'checked' : ''}><span>Change all ${Number(i.similar.count)} on this screen that look like this</span></label>` : ''}
+${part('Note for Claude', `<textarea data-note rows="2" maxlength="500" aria-label="Note for Claude" placeholder="What do you want here?">${esc(ed.notes.get(i.key) ?? '')}</textarea><button type="button" class="sn-note-add">Add note</button>`)}
 ${part('Size', `<div class="p-grid">${num('width', s.width, 'W')}${num('height', s.height, 'H')}</div>`)}
 ${part('Layout', `${i.flex ? `<div class="p-row">${set('flex-direction', s['flex-direction'], [['row', 'row', 'Side by side'], ['column', 'column', 'Below each other']])}${num('gap', s.gap, '↔')}</div><div class="p-row">${set('justify-content', s['justify-content'], [['flex-start', 'start', 'Start'], ['center', 'center', 'Center'], ['flex-end', 'end', 'End'], ['space-between', 'between', 'Spread out']])}</div><div class="p-row">${set('align-items', s['align-items'], [['stretch', 'stretch', 'Fill'], ['flex-start', 'left', 'Start'], ['center', 'middle', 'Center'], ['flex-end', 'right', 'End']])}</div>` : ''}<div class="p-grid">${num('padding', s.padding, 'In')}${num('margin', s.margin, 'Out')}</div>`)}
 ${part('Text', `${i.text === null ? '' : `<textarea data-text rows="1" aria-label="${['input', 'textarea'].includes(i.tag) ? 'Hint in the field' : 'Text'}">${esc(i.text)}</textarea>`}<div class="p-grid">${num('font-size', s['font-size'], 'Aa')}<select id="d-font-weight" data-prop="font-weight" aria-label="Text weight">${WEIGHTS.some(([x]) => x === s['font-weight']) ? '' : `<option selected>${esc(s['font-weight'])}</option>`}${WEIGHTS.map(([x, t]) => `<option value="${x}" ${x === s['font-weight'] ? 'selected' : ''}>${t}</option>`).join('')}</select></div><div class="p-row">${set('text-align', s['text-align'], [['start', 'left', 'Start'], ['center', 'middle', 'Center'], ['end', 'right', 'End']])}</div>${color('color', s.color, 'Color')}${i.contrast === null ? '' : `<p class="p-contrast ${i.contrast < 4.5 ? 'bad' : ''}"><b>${i.contrast.toFixed(1)}</b> ${i.contrast < 4.5 ? 'Hard to read. Normal text needs 4.5' : 'Easy to read'}</p>`}`)}
@@ -237,9 +213,6 @@ function click(e) {
   if (d.mode) mode(d.mode);
   if (d.add) { mode('select'); send('command', { what: 'add', kind: d.add }); }
   if (d.size) { for (const x of ed.node.querySelectorAll('[data-size]')) x.setAttribute('aria-pressed', String(x === b)); ed.size = d.size; ed.height = 0; fit(); setTimeout(() => send('measure'), 80); }
-  if (d.how) { ed.idea = d.how === 'idea'; ed.node.classList.toggle('sn-idea', ed.idea); for (const x of ed.node.querySelectorAll('[data-how]')) x.setAttribute('aria-pressed', String(x === b)); props(); dispatchEvent(new Event('edits')); }
-  if (d.grow) grow(Number(d.grow));
-  if ('other' in d) otherColor();
   if (b.matches('.sn-note-add')) note();
   if (d.zoomBy) zoomTo(scale() * (d.zoomBy > 0 ? 1.2 : 1 / 1.2));
   if ('fit' in d) { ed.zoom = 0; fit(); }

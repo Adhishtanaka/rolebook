@@ -137,10 +137,10 @@ function comment(dir, body) {
   if (!text || !ref) throw new UserError('Write what you want first.');
   // Changes made by hand on the Design page. They come from inside the prototype, so only short, plain text is kept.
   const plain = (v) => String(v ?? '').replace(/\s+/g, ' ').slice(0, 600);
-  const edits = (['design', 'idea'].includes(body.ask) && Array.isArray(body.edits) ? body.edits : []).slice(0, 300).map((e) => Object.fromEntries(['what', 'op', 'label', 'target', 'screen', 'prop', 'before', 'after', 'all'].map((k) => [k, plain(e?.[k])])));
+  const edits = (body.ask === 'design' && Array.isArray(body.edits) ? body.edits : []).slice(0, 300).map((e) => Object.fromEntries(['what', 'op', 'label', 'target', 'screen', 'prop', 'before', 'after', 'all'].map((k) => [k, plain(e?.[k])])));
   const names = (v, ok = () => true) => (Array.isArray(v) ? v : []).filter((x) => typeof x === 'string' && ok(x)).slice(0, 20).map((x) => plain(x).slice(0, 300));
   const extra = Object.fromEntries(Object.entries({ page: plain(body.page).slice(0, 100), file: plain(body.file).slice(0, 300), about: names(body.about), attached: names(body.attached, (x) => ATTACHED.test(x) && existsSync(join(dir, x))) }).filter(([, v]) => v.length));
-  if (!Object.hasOwn(ASKS, body.ask)) throw new UserError('Choose what Claude must do.');
+  if (!Object.hasOwn(ASKS, body.ask) || body.ask === 'idea') throw new UserError('Choose what Claude must do.');
   addEvent(dir, { kind: 'comment', id: `C${readEvents(dir).filter((e) => e.kind === 'comment').length + 1}`, run: activeRun(load(dir)).id, ref, ask: body.ask, text, ...(edits.length && { edits }), ...extra });
   // "Send now": closes the open question without an answer, so Claude wakes up. The step stays as it is.
   const gate = body.now && openGate(dir);

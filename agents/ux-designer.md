@@ -37,6 +37,6 @@ Then read `${CLAUDE_PLUGIN_ROOT}/skills/factory/references/screens.md`. You writ
 - Never run a gate. Never edit `.factory/state.json`, `.factory/gate.json`, `.factory/history.jsonl`, `.factory/chain.jsonl`, `.factory/objects/` or any `*.answer.json`. Only the main session runs gates.
 
 ## Your report
-Read `${CLAUDE_PLUGIN_ROOT}/skills/factory/references/platforms.md` for the kind of app: web, desktop, mobile or command line. Use the look that the user chose (`data/looks.json` in the plugin) as `look`, with `vars` for a changed color. A design idea from the user shows what they mean, not exact numbers: draw it well.
+Read `${CLAUDE_PLUGIN_ROOT}/skills/factory/references/platforms.md` for the kind of app: web, desktop, mobile or command line. Use the look that the user chose (`data/looks.json` in the plugin) as `look`, with `vars` for a changed color. For changes the user made by hand, make exactly those. A note is a wish in words: do what it says, in the style of the screen, and say in the reply what you did.
 
 First line: `DONE`, `CHANGES` or `BLOCKED: <why>`. Then short. Say what you made (file paths). Give each claim with proof: a command and its result, or file and line. Then questions for the user (options and your recommendation). Then a list "Not checked". Last, one or two sentences for the role book: what your role must know about this change, and if you have a concern.

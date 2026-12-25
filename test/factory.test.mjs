@@ -178,6 +178,7 @@ test('page safety', async () => {
   assert.match(edit.headers['content-security-policy'], /^sandbox allow-scripts; default-src 'none'/);
   const edits = [{ label: 'Button "Book"', what: 'Background: #111 to #222', target: '#a > button', prop: 'background-color', screen: 'SCR-ROOM', secretField: 'x' }];
   assert.equal(await status('POST', '/comment', { ref: 'docs/p.html', ask: 'design', text: 'Calm', edits, file: 'docs/p.html' }), 200);
+  assert.equal(await status('POST', '/comment', { ref: 'docs/p.html', ask: 'idea', text: 'Calm' }), 422); // only old history has it
   const { out } = await cli(dir, 'status');
   assert.match(out, /\[design change by hand\] on docs\/p\.html: Calm\n    1\. Button "Book" on SCR-ROOM: Background: #111 to #222  \[#a > button, background-color\]\n    File: docs\/p\.html/);
   // Files that the user adds to a request.

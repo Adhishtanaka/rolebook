@@ -14,7 +14,7 @@ export const VERBS = {
   ask: ['Ask', 'What do you want to know? For example: why do we need this part?'],
   feature: ['New feature', 'What must the app do that it cannot do today?'],
   design: ['Change the design', ''],
-  idea: ['Design idea', ''],
+  idea: ['Design idea', ''], // only in old history
   migrate: ['Migration', 'What must move or change shape? For example: money as whole cents.'],
 };
 const PRIORITY = ['Must have', 'Should have', 'Later'];
@@ -136,7 +136,7 @@ function read(form, now) {
   const data = new FormData(form);
   const { at } = dock;
   const d = at.design;
-  const ask = d ? (d.idea ? 'idea' : 'design') : data.get('ask');
+  const ask = d ? 'design' : data.get('ask');
   const extra = [...form.querySelectorAll('[data-extra]:not([hidden]) [name]')].filter((x) => x.value.trim()).map((x) => `- ${x.name.slice(2)} ${x.value.trim()}`);
   const item = ['fix', 'change', 'remove'].includes(ask) && !at.fixed && dock.about.find((id) => S.items.has(id));
   const target = ask === 'bug' ? 'new:issues' : ['feature', 'migrate'].includes(ask) ? 'new:work' : at.fixed || (ask === 'add' ? data.get('new') : '') || item || at.ref;

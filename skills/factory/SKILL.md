@@ -157,7 +157,7 @@ For each request:
    - `remove` (for example a load balancer): go through every connected item that the request lists. Take out the links, the text in the documents, the files (IaC, config), settings and tests that exist only for it. If it protected something (a second copy, a rate limit), say in the reply what is lost. If a "must" rule needs it, ask first.
    - `bug`: add it to `issues` (`BUG-1`, severity, status `open`) with steps, expected and actual, `affected` and `impact`. Then follow "Bugs" below.
    - `fix this bug`: go to "Bugs" below with that bug.
-   - `design idea by hand` or `design change by hand`: see "Design changes" below.
+   - `design change by hand` (or `design idea by hand` in an old request): see "Design changes" below.
    - `question`: answer it. Change nothing.
    - `new feature`, `migration`: `init feature "<title>"` or `init migrate "<title>"` when no other work is open. If work is open, say so in the reply, and write it down as a requirement with priority `later`.
 3. **Was the owning step already approved?** `reopen <step> "<reason>"`, so the user reviews the change and later steps are checked again. Is that step still to come? Write it into the model now if the section exists, and use it in that step.
@@ -165,11 +165,11 @@ For each request:
 
 ### Design changes
 
-Two kinds. **Idea**: the user showed roughly what they want, with moved parts and notes in their own words. Understand the goal, then let `ux-designer` draw it well: good spacing, the same style as the other screens, every state, the right frame for the kind of app. Do not copy the numbers. In the reply say what you understood and what you did differently, and put a before and an after picture in the review. If the idea can mean two things, ask first with `gate <step> ask`. **By hand**: exact, as follows.
+Make exactly the listed changes. A note in the list is a wish in words: do what it says, in the style of the screen, say in the reply what you did, and put a before and an after picture in the review. If a note can mean two things, ask first with `gate <step> ask`.
 
-The user changed the prototype by hand in the design editor (Screens page, a screen, "Edit this screen"). The request has a numbered list: the part, the change from old to new, the selector in the prototype file as it was, and the CSS property. The user already saw the result, so do exactly this.
+The user changed the prototype by hand in the design editor (Screens page, a screen, "Edit this screen"). The request has a numbered list: the part, the change from old to new, the selector in the prototype file as it was, and the CSS property. The user already saw the result of every change except the notes.
 
-- Send `ux-designer` with the list and the file. Change the prototype first: its JSON, then `draw`. In a drawn file the selector is the place in the JSON, `#SCR-ROOM\\/2\\/0` is part 0 inside part 2 of `SCR-ROOM` (see references/screens.md). Selectors belong to the file before any of these changes: find all parts first, then change them. A name such as `new abc1` is a part that an earlier line of the same list added.
+- Send `ux-designer` with the list and the file. Change the prototype first. When it is drawn from JSON, change `docs/ui/prototype.json`, then `draw`. In a drawn file the selector is the place in the JSON, `#SCR-ROOM\\/2\\/0` is part 0 inside part 2 of `SCR-ROOM` (see references/screens.md). Selectors belong to the file before any of these changes: find all parts first, then change them. A name such as `new abc1` is a part that an earlier line of the same list added.
 - "all N that match": change the shared class or the CSS variable (in the JSON: `style` or `vars`), not each part. If one value is changed the same way in many places, change the variable.
 - `Removed`: also remove what only this part needed, and check the use case still works. If a use case loses its only button, ask with `gate <step> ask` first.
 - Do not keep fixed pixel widths that break the phone size. Use a max width or the layout, and look at 360 px.

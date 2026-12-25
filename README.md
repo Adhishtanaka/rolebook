@@ -83,7 +83,7 @@ GitHub: the same page gets issues with the label `rolebook`, check results and r
 
 In the first step you choose what you build: website, desktop app, mobile app, command line tool or API, in any language. Screens are shown in the right frame, and tests and release follow the kind. Claude writes the screens as short JSON (`docs/ui/prototype.json`) and the plugin draws one HTML file from it, which uses fewer tokens. So for a native app it is a drawing.
 
-On the page Design you change a screen by hand. **Idea** (first): show roughly what you want and write notes, and Claude draws it well. **Exact**: Claude makes exactly your changes. **Looks** shows ready styles to choose from.
+On the page Design you change a screen by hand. Claude makes exactly your changes. You can also write a note on a part to say what you wish in words. **Looks** shows ready styles to choose from.
 
 The screens that Claude draws follow `skills/factory/references/design.md`: a look that fits the subject, buttons that say what happens, and search, pages and "nothing found" for each list that grows. In the drawing, search and pages really work. `draw` prints what is weak, for example a button "Submit".
 
