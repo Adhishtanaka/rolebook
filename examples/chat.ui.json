@@ -1,0 +1,199 @@
+{
+ "title": "Chat",
+ "look": "clear-blue",
+ "nav": [
+  [
+   "Chats",
+   "SCR-CHAT"
+  ],
+  [
+   "My account",
+   "SCR-ME"
+  ]
+ ],
+ "data": {
+  "messages": [
+   {
+    "from": "Sara",
+    "text": "Is the room free on Friday?"
+   },
+   {
+    "from": "Nimal",
+    "text": "Yes, from 2 o'clock."
+   }
+  ]
+ },
+ "screens": {
+  "SCR-IN": {
+   "nav": [],
+   "parts": [
+    {
+     "Title": "Sign in"
+    },
+    {
+     "Form": [
+      {
+       "Field": "Email",
+       "type": "email",
+       "hint": "you@example.com"
+      },
+      {
+       "Button": "Send me a link",
+       "tone": "main",
+       "go": "SCR-CHAT"
+      }
+     ]
+    },
+    {
+     "Text": "We send a link. There is no password.",
+     "tone": "soft"
+    }
+   ],
+   "states": {
+    "loading": [
+     {
+      "Title": "Sign in"
+     },
+     {
+      "Button": "Sending...",
+      "tone": "main",
+      "off": true
+     }
+    ],
+    "error": [
+     {
+      "Title": "Sign in"
+     },
+     {
+      "Form": [
+       {
+        "Field": "Email",
+        "type": "email",
+        "value": "you@",
+        "error": "Write the full email"
+       },
+       {
+        "Button": "Send me a link",
+        "tone": "main"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "SCR-CHAT": {
+   "parts": [
+    {
+     "Row": [
+      {
+       "Title": "Friday meeting"
+      },
+      {
+       "Button": "Start a chat"
+      },
+      {
+       "Link": "My account",
+       "go": "SCR-ME"
+      }
+     ]
+    },
+    {
+     "Table": [
+      "From",
+      "Message",
+      ""
+     ],
+     "each": "messages",
+     "cells": [
+      "{from}",
+      "{text}",
+      {
+       "Button": "Remove",
+       "tone": "danger"
+      }
+     ]
+    },
+    {
+     "Row": [
+      {
+       "Field": "Your message"
+      },
+      {
+       "Button": "Send",
+       "tone": "main"
+      }
+     ]
+    }
+   ],
+   "states": {
+    "loading": [
+     {
+      "Title": "Friday meeting"
+     },
+     {
+      "Loading": 3
+     }
+    ],
+    "empty": [
+     {
+      "Title": "No chats yet"
+     },
+     {
+      "Button": "Start a chat",
+      "tone": "main"
+     }
+    ],
+    "error": [
+     {
+      "Alert": "Offline. Your text is safe."
+     },
+     {
+      "Same": ""
+     }
+    ]
+   }
+  },
+  "SCR-ME": {
+   "parts": [
+    {
+     "Title": "My account"
+    },
+    {
+     "Form": [
+      {
+       "Field": "Name",
+       "value": "Nimal"
+      },
+      {
+       "Button": "Save my name",
+       "tone": "main"
+      }
+     ]
+    },
+    {
+     "Button": "Delete my account",
+     "tone": "danger",
+     "go": "SCR-IN"
+    }
+   ],
+   "states": {
+    "loading": [
+     {
+      "Title": "My account"
+     },
+     {
+      "Loading": 2
+     }
+    ],
+    "error": [
+     {
+      "Alert": "Your name was not saved. Try again."
+     },
+     {
+      "Same": ""
+     }
+    ]
+   }
+  }
+ }
+}

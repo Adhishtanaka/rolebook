@@ -1,0 +1,85 @@
+{
+  "title": "RoomBook", "look": "clear-blue",
+  "vars": { "ground": "#f6f8f7", "ink": "#1d2b2a", "soft": "#526663", "line": "#cfd9d6", "accent": "#0f6b63", "radius": "8px" },
+  "style": { "Picture": { "background": "linear-gradient(160deg, #0f6b63 35%, #ffb238)" } },
+  "nav": [["Search", "SCR-SEARCH"], ["My bookings", "SCR-LIST"], ["My account", "SCR-ACCOUNT"], ["List a room", "SCR-HOST"]],
+  "data": {
+    "rooms": [
+      { "name": "Lake view room", "place": "Kandy, for 2 guests", "price": "$42" },
+      { "name": "Hill house", "place": "Ella, for 4 guests", "price": "$58" },
+      { "name": "Garden studio", "place": "Galle, for 2 guests", "price": "$35" }
+    ],
+    "bookings": [
+      { "room": "Lake view room", "dates": "12 to 14 June", "status": "Confirmed", "tone": "good" },
+      { "room": "Garden studio", "dates": "2 to 3 March", "status": "Cancelled", "tone": "soft" }
+    ],
+    "accounts": [{ "name": "Nimal P.", "email": "nimal@example.com" }, { "name": "Sara K.", "email": "sara@example.com" }]
+  },
+  "parts": {
+    "RoomCard": { "Card": [{ "Picture": "{name}" }, { "Heading": "{name}" }, { "Text": "{place}", "tone": "soft" }, "{price} a night", { "Button": "Open the room", "go": "SCR-ROOM" }] },
+    "SearchBar": { "Row": [{ "Field": "City", "value": "{value}" }, { "Field": "Check-in", "type": "date", "value": "2026-06-12" }, { "Field": "Check-out", "type": "date", "value": "2026-06-14" }, { "Button": "Search", "tone": "main", "go": "SCR-SEARCH" }] },
+    "Refund": { "Card": [{ "Heading": "If you cancel" }, "7 or more days before: 100% back.", "1 to 6 days before: 50% back.", "On the day: nothing back."] }
+  },
+  "screens": {
+    "SCR-SEARCH": {
+      "parts": [{ "Title": "Find a room for your dates" }, { "SearchBar": "Kandy" }, { "Grid": [{ "Each": "rooms", "show": { "RoomCard": "", "name": "{name}", "place": "{place}", "price": "{price}" } }] }],
+      "states": {
+        "loading": [{ "Title": "Find a room for your dates" }, { "SearchBar": "Kandy" }, { "Loading": 3 }],
+        "empty": [{ "Title": "Find a room for your dates" }, { "SearchBar": "Jaffna" }, { "Heading": "No free rooms for these dates" }, "Try other dates or another city."],
+        "error": [{ "Title": "Find a room for your dates" }, { "SearchBar": "Kandy" }, { "Alert": "Search does not work now. Your dates are still here." }, { "Button": "Try again", "go": "SCR-SEARCH" }]
+      }
+    },
+    "SCR-ROOM": {
+      "parts": [{ "Link": "Back to the rooms", "go": "back" }, { "Title": "Lake view room" }, { "Split": [
+        { "Stack": [{ "Picture": "Lake view room" }, "A quiet room over the lake, for 2 guests. Breakfast is included.", { "Refund": "" }] },
+        { "Card": [{ "Heading": "$84 for 2 nights" }, { "Field": "Check-in", "type": "date", "value": "2026-06-12" }, { "Field": "Check-out", "type": "date", "value": "2026-06-14" }, { "Button": "Book and pay $84", "tone": "main", "go": "SCR-BOOKING" }] }] }],
+      "states": {
+        "loading": [{ "Title": "Lake view room" }, { "Card": [{ "Heading": "$84 for 2 nights" }, { "Button": "Booking...", "tone": "main", "off": true }] }],
+        "error": [{ "Alert": "Your card was refused. No money was taken. We keep the room for you for 10 minutes." }, { "Same": "" }]
+      }
+    },
+    "SCR-LIST": {
+      "parts": [{ "Title": "My bookings" }, { "Table": ["Room", "Dates", "Status", ""], "each": "bookings", "cells": ["{room}", "{dates}", { "Badge": "{status}", "tone": "{tone}" }, { "Link": "Open", "go": "SCR-BOOKING" }] }],
+      "states": {
+        "loading": [{ "Title": "My bookings" }, { "Loading": 2 }],
+        "empty": [{ "Title": "My bookings" }, "You have no bookings yet.", { "Button": "Find a room", "tone": "main", "go": "SCR-SEARCH" }],
+        "error": [{ "Title": "My bookings" }, { "Alert": "Your bookings could not be loaded. They are safe." }, { "Button": "Try again", "go": "SCR-LIST" }]
+      }
+    },
+    "SCR-BOOKING": {
+      "parts": [{ "Link": "All my bookings", "go": "SCR-LIST" }, { "Title": "Lake view room, 12 to 14 June" }, { "Badge": "Confirmed", "tone": "good" }, { "Split": [
+        { "Stack": ["2 nights for 2 guests. You paid $84.", { "Button": "Cancel this booking", "tone": "danger", "open": "cancel" }] }, { "Refund": "" }] },
+        { "Dialog": ["Today you get $84 back. The room is free for others at once.", { "Field": "Reason (optional)", "type": "textarea" }, { "Row": [{ "Button": "Cancel booking", "tone": "danger", "go": "SCR-LIST" }, { "Button": "Keep it", "close": true }] }], "name": "cancel", "title": "Cancel this booking?" }],
+      "states": {
+        "loading": [{ "Title": "Lake view room, 12 to 14 June" }, { "Button": "Cancelling...", "tone": "danger", "off": true }],
+        "error": [{ "Alert": "It is too late to cancel: check-in is today. No money moved." }, { "Same": "" }]
+      }
+    },
+    "SCR-HOST": {
+      "parts": [{ "Title": "List a room" }, { "Form": [{ "Field": "Name", "hint": "Lake view room" }, { "Field": "City", "options": ["Kandy", "Ella", "Galle"] }, { "Field": "Price a night, in dollars", "type": "number" }, { "Field": "What guests should know", "type": "textarea" }, { "Button": "Save the room", "tone": "main", "go": "SCR-SEARCH" }] }],
+      "states": {
+        "loading": [{ "Title": "List a room" }, { "Button": "Saving...", "tone": "main", "off": true }],
+        "error": [{ "Title": "List a room" }, { "Form": [{ "Field": "Name", "value": "Lake view room" }, { "Field": "Price a night, in dollars", "type": "number", "value": "0", "error": "The price must be more than 0" }, { "Button": "Save the room", "tone": "main" }] }]
+      }
+    },
+    "SCR-LOGIN": {
+      "parts": [{ "Title": "Sign in" }, { "Form": [{ "Field": "Email", "type": "email", "hint": "you@example.com" }, { "Field": "Password", "type": "password" }, { "Button": "Sign in", "tone": "main", "go": "SCR-SEARCH" }] }, { "Row": [{ "Link": "Create an account", "go": "SCR-LOGIN/new" }, { "Link": "I forgot my password", "go": "SCR-LOGIN/forgot" }] }],
+      "states": {
+        "new": [{ "Title": "Create an account" }, { "Form": [{ "Field": "Name" }, { "Field": "Email", "type": "email" }, { "Field": "Password", "type": "password", "hint": "12 or more characters" }, { "Button": "Create account", "tone": "main", "go": "SCR-SEARCH" }] }, { "Link": "I have an account", "go": "SCR-LOGIN" }],
+        "forgot": [{ "Title": "Set a new password" }, { "Form": [{ "Field": "Email", "type": "email" }, { "Button": "Send me a link", "tone": "main" }] }, { "Text": "We send a link if this email has an account.", "tone": "soft" }],
+        "loading": [{ "Title": "Sign in" }, { "Button": "Signing in...", "tone": "main", "off": true }],
+        "error": [{ "Title": "Sign in" }, { "Form": [{ "Field": "Email", "type": "email", "value": "you@example" , "error": "Write the full email, for example you@example.com" }, { "Field": "Password", "type": "password" }, { "Button": "Sign in", "tone": "main" }] }]
+      }
+    },
+    "SCR-ACCOUNT": {
+      "parts": [{ "Title": "My account" }, { "Form": [{ "Field": "Name", "value": "Nimal P." }, { "Field": "Email", "type": "email", "value": "nimal@example.com" }, { "Button": "Save changes", "tone": "main" }] }, { "Line": "" }, { "Row": [{ "Button": "Get a copy of my data" }, { "Button": "Sign out", "go": "SCR-LOGIN" }, { "Button": "Delete my account", "tone": "danger", "open": "delete" }] },
+        { "Dialog": ["Your name and email are removed. This cannot be undone.", { "Row": [{ "Button": "Delete my account", "tone": "danger", "go": "SCR-LOGIN" }, { "Button": "Keep it", "close": true }] }], "name": "delete", "title": "Delete your account?" }],
+      "states": { "loading": [{ "Title": "My account" }, { "Loading": 3 }], "error": [{ "Alert": "Your name was saved. Your email was not: another account uses it." }, { "Same": "" }] }
+    },
+    "SCR-STAFF": {
+      "nav": [["Accounts", "SCR-STAFF"]],
+      "parts": [{ "Title": "Accounts" }, { "Row": [{ "Field": "Name or email", "type": "search" }, { "Button": "Find" }] }, { "Table": ["Name", "Email", ""], "each": "accounts", "cells": ["{name}", "{email}", { "Button": "Block", "tone": "danger" }] }],
+      "states": { "loading": [{ "Title": "Accounts" }, { "Loading": 3 }], "empty": [{ "Title": "Accounts" }, "Nobody found. Try a part of the email."], "error": [{ "Alert": "The account was not blocked. Nothing changed." }, { "Same": "" }] }
+    }
+  }
+}
