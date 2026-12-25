@@ -79,6 +79,11 @@ This works with a hook of the plugin, only inside Role Book projects. It reads t
 
 GitHub: the same page gets issues with the label `rolebook`, check results and review comments, when you press the button. It can send a draft pull request, only after you saw the exact text and pressed the button. It uses your own `gh` login, and never merges.
 
+## Tokens and money
+
+The top bar shows what today's tokens of this project cost at API prices, an estimate. The tab Usage on the page Tools has the last 14 days, each role and model, and your own daily limit, which only warns. It reads only the numbers from the session files of Claude Code, never the text.
+To see the 5 hour and 7 day limits of a Pro or Max plan, add `scripts/statusline.mjs` as your status line: the tab shows the text to copy.
+
 ## Any kind of app
 
 In the first step you choose what you build: website, desktop app, mobile app, command line tool or API, in any language. Screens are shown in the right frame, and tests and release follow the kind. Claude writes the screens as short JSON (`docs/ui/prototype.json`) and the plugin draws one HTML file from it, which uses fewer tokens. So for a native app it is a drawing.

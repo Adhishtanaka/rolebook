@@ -29,3 +29,13 @@
   .tl-table tbody th { border: 0; padding: 2px 0 6px; font-size: 15px; } .tl-table td { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 36px; border: 0; padding: 2px 0; } .tl-table td::before { content: attr(data-who); font-weight: 600; }
   .tl-rows summary { grid-template-columns: auto auto auto minmax(0, 1fr); } .tl-rows summary code { grid-column: 1 / -1; grid-row: 1; }
 }
+/* usage */
+.us-link { flex: none; margin-right: 6px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; text-decoration: none; color: var(--soft); }
+.us-link.us-1, p.us-1 { color: var(--you); font-weight: 600; } .us-link.us-2, p.us-2 { color: var(--bad); font-weight: 600; } .us-link.us-1, .us-link.us-2 { border-color: currentColor; }
+.us-big { font: 600 28px/1.2 var(--display); font-variant-numeric: tabular-nums; }
+.us-bar { display: block; height: 8px; border-radius: 4px; background: var(--sunk); overflow: hidden; } .us-bar > span { display: block; height: 100%; background: var(--work); } .us-bar.us-1 > span { background: var(--you); } .us-bar.us-2 > span { background: var(--bad); }
+.us-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0 4px; } .us-form input { width: 110px; padding: 6px 10px; border: 1px solid var(--soft); border-radius: 8px; background: var(--panel); }
+.us-days, .us-plan { list-style: none; padding: 0; max-width: 84ch; } .us-days li { display: grid; grid-template-columns: 56px minmax(60px, 1fr) minmax(0, 250px); align-items: center; gap: 12px; padding: 3px 0; }
+.us-plan li { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 2px 12px; padding: 6px 0; } .us-plan .us-bar { grid-column: 2; }
+.us-pre { margin: 8px 0; padding: 10px 12px; border-radius: 8px; background: var(--sunk); white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .us-more { display: none; } .us-link { margin-right: 0; padding: 5px 6px; } #top { padding: 0 6px; gap: 4px; } #top .live { margin-right: 0; padding: 0 6px; } #top #menu { padding: 0 8px; }  #tl-page .tabs { gap: 0; } #tl-page .tabs a { padding-inline: 8px; } .us-days li { grid-template-columns: 50px minmax(40px, 1fr) minmax(0, 150px); gap: 8px; } }

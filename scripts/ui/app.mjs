@@ -12,6 +12,7 @@ import { lookPicture, refreshScreens, screensPage, startScreens } from '/ui/scre
 import { sequencesPage } from '/ui/sequence.mjs';
 import { startTools, toolsPage } from '/ui/tools.mjs';
 import { startCve } from '/ui/cve.mjs';
+import { startUsage, usageLink } from '/ui/usage.mjs';
 import { longLists } from '/ui/lists.mjs';
 import { processPage } from '/ui/process.mjs';
 import * as product from '/ui/product.mjs';
@@ -46,7 +47,7 @@ function frame() {
   document.title = `${view.gate ? '(1) Your turn: ' : ''}${at ? at.title : 'Done'}, ${view.app}`;
   const [name = '', arg] = route();
   $('#top').innerHTML = `<button type="button" id="menu" aria-expanded="${document.body.classList.contains('menu')}" aria-controls="nav">Menu</button><a class="app" href="#/" title="Role Book, project ${esc(view.app)}"><b>Role Book</b><span>${esc(view.app)}</span></a><button type="button" id="open-find"><span>Find<span class="wide"> anything</span></span> <kbd>${/Mac/.test(navigator.platform) ? '⌘' : 'Ctrl '}K</kbd></button>
-<div class="top-right">${at ? `<a class="live s-${laneOf(at)}" href="${stepHref(at.id)}">${stepMark(at)}<span>${view.gate ? 'Your turn' : wordOf(at)}: ${esc(at.title)}</span></a>` : '<span class="live s-done">All steps are done</span>'}<button type="button" id="open-tree" aria-controls="tree" aria-expanded="${treeIsOpen()}" aria-label="Files of the project" title="Files of the project">${icon('file')}</button><button type="button" id="theme" aria-label="Colors: ${THEMES[view.theme ?? '']}" title="Change the colors: system, light or dark">${icon('theme')}</button></div>`;
+<div class="top-right">${at ? `<a class="live s-${laneOf(at)}" href="${stepHref(at.id)}">${stepMark(at)}<span>${view.gate ? 'Your turn' : wordOf(at)}: ${esc(at.title)}</span></a>` : '<span class="live s-done">All steps are done</span>'}${usageLink()}<button type="button" id="open-tree" aria-controls="tree" aria-expanded="${treeIsOpen()}" aria-label="Files of the project" title="Files of the project">${icon('file')}</button><button type="button" id="theme" aria-label="Colors: ${THEMES[view.theme ?? '']}" title="Change the colors: system, light or dark">${icon('theme')}</button></div>`;
   const here = name === 'item' ? product.HOME[S.items.get(arg)?.type]?.slice(2).split('/')[0] : name === 'step' ? 'board' : ['inbox', 'overview'].includes(name) ? '' : name === 'design' ? 'screens' : name; // the editor opens from a screen
   const wrong = new Set(view.problems.map((p) => S.items.get(p.id)?.type));
   const shut = new Set($$('#nav details:not([open]) > summary').map((x) => x.textContent)); // what the user closed stays closed
@@ -231,6 +232,7 @@ startProof(document);
 startScreens(document, () => refresh(true));
 startTools(document, () => refresh(true));
 startCve(document, () => refresh(true));
+startUsage(document, () => { if (!S.view) return; if (route().join('/') === 'tools/usage' && !typing()) show(); else frame(); });
 startDock(async (path, body) => { const wrong = await post(path, body); if (!wrong) tell('Sent to Claude.'); return wrong; }, () => refresh(true));
 
 // ---------- find ----------

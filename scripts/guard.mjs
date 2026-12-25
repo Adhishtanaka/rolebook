@@ -40,6 +40,16 @@ function write(dir, row, name = 'commands.jsonl') {
   renameSync(`${file}.tmp`, file);
 }
 
+// Which session files belong to this project, for the token counter. Also for a session that started in a parent folder.
+function remember(dir, path) {
+  try {
+    if (typeof path !== 'string' || !path.endsWith('.jsonl')) return;
+    const file = join(dir, '.factory/sessions.jsonl');
+    if (existsSync(file) && readFileSync(file, 'utf8').includes(JSON.stringify(path))) return;
+    write(dir, { path }, 'sessions.jsonl');
+  } catch { /* the counter never changes a decision */ }
+}
+
 const stepNow = async (dir) => {
   try {
     const { activeRun, currentStep, load } = await import('./core.mjs');
@@ -69,13 +79,16 @@ async function agent(input, dir) {
 async function main(input) {
   if (['Agent', 'Task'].includes(input.tool_name) || input.hook_event_name === 'SubagentStop') {
     const dir = projectOf(input.cwd) ?? projectOf(process.env.CLAUDE_PROJECT_DIR);
-    return dir ? agent(input, dir) : undefined;
+    if (!dir) return undefined;
+    remember(dir, input.transcript_path);
+    return agent(input, dir);
   }
   const command = input.tool_input?.command;
   if (input.tool_name !== 'Bash' || typeof command !== 'string') return undefined;
   // CLAUDE_PROJECT_DIR: a "cd" out of the project must not switch the rules off.
   const dir = projectOf(input.cwd) ?? projectOf(process.env.CLAUDE_PROJECT_DIR);
   if (!dir) return undefined;
+  remember(dir, input.transcript_path);
   const before = input.hook_event_name === 'PreToolUse';
   let rules, decided;
   try {

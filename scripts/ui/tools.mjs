@@ -2,6 +2,7 @@
 import { prompt } from '/ui/ask.mjs';
 import { face } from '/ui/faces.mjs';
 import { esc } from '/ui/text.mjs';
+import { usageTab } from '/ui/usage.mjs';
 import { ROLES, S, block, call, empty, list, page, plural, tabs, time, token } from '/ui/store.mjs';
 
 const TOOLS = ['git', 'gh', 'gcloud', 'aws', 'az', 'docker', 'kubectl', 'terraform', 'packages', 'other'];
@@ -139,8 +140,8 @@ const githubTab = () => block('Get from GitHub', `<p class="form-error" role="al
 // ---------- page ----------
 export function toolsPage(name = '') {
   tab = name;
-  const body = name === 'team' ? teamTab() : name === 'commands' ? commandsTab() : name === 'github' ? githubTab() : rulesTab();
-  return `<div id="tl-page">${page('Tools', 'What Claude and the roles may use in this project, and with which model they work.', tabs([['#/tools', 'Rules'], ['#/tools/team', 'Team'], ['#/tools/commands', 'Commands', list(S.view.commands).length], ['#/tools/github', 'GitHub']], `#/tools${name ? `/${name}` : ''}`) + body)}</div>`;
+  const body = name === 'team' ? teamTab() : name === 'commands' ? commandsTab() : name === 'github' ? githubTab() : name === 'usage' ? usageTab() : rulesTab();
+  return `<div id="tl-page">${page('Tools', 'What Claude and the roles may use in this project, and with which model they work.', tabs([['#/tools', 'Rules'], ['#/tools/team', 'Team'], ['#/tools/commands', 'Commands', list(S.view.commands).length], ['#/tools/github', 'GitHub'], ['#/tools/usage', 'Usage']], `#/tools${name ? `/${name}` : ''}`) + body)}</div>`;
 }
 function redraw() {
   const at = document.querySelector('#tl-page');

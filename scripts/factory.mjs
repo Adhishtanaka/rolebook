@@ -28,7 +28,7 @@ function init(track, title) {
   const id = `${String(state.runs.length + 1).padStart(3, '0')}-${track}`;
   state.runs.push({ id, v: 3, track, title, started: new Date().toISOString(), steps: {} });
   save(dir, state);
-  writeFileSync(join(dir, '.factory/.gitignore'), 'local.json\ngate.json\nui.json\ngithub.json\ncves.json\ncommands.jsonl\nagents.jsonl\n*.tmp\n');
+  writeFileSync(join(dir, '.factory/.gitignore'), 'local.json\ngate.json\nui.json\ngithub.json\ncves.json\ncommands.jsonl\nagents.jsonl\nsessions.jsonl\n*.tmp\n');
   addEvent(dir, { kind: 'started', run: id, text: title });
   console.log(`Started ${id} in ${dir}`);
   status(dir);

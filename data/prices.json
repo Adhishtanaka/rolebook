@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-25",
+  "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "unit": "dollars per million tokens",
+  "models": {
+    "claude-opus-5-6": { "input": 4, "write5m": 5, "write1h": 8, "read": 0.2, "output": 20, "fast": { "input": 8, "output": 40 } },
+    "claude-sonnet-5-6": { "input": 2, "write5m": 2.5, "write1h": 4, "read": 0.1, "output": 10 },
+    "claude-haiku-5-5": { "input": 0.1, "write5m": 0.125, "write1h": 0.2, "read": 0.01, "output": 0.5, "over": 100000, "long": { "input": 0.5, "write5m": 0.625, "write1h": 1, "read": 0.05, "output": 2.5 } },
+    "claude-fable-5-2": { "input": 8, "write5m": 10, "write1h": 16, "read": 0.2, "output": 40, "fast": { "input": 16, "output": 80 } }
+  }
+}

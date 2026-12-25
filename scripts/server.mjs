@@ -17,6 +17,7 @@ import { readCommands, readRules, saveRules } from './rules.mjs';
 import { openFile, readTree, realFile } from './tree.mjs';
 import { readAgents, readTeam, saveTeam } from './team.mjs';
 import { SECRET_VALUE, checkModel } from './model.mjs';
+import { readLimits, readUsage } from './usage.mjs';
 
 const UI = join(PLUGIN, 'scripts/ui');
 const IDLE_MS = 45 * 60_000;
@@ -43,6 +44,10 @@ function modelView(dir, run, current) {
 const envNames = (dir) => ['.env', '.env.local'].flatMap((f) => {
   try { return [...readFileSync(join(dir, f), 'utf8').matchAll(/^\s*(?:export\s+)?([A-Za-z_]\w*)[ \t]*=[ \t]*\S/gm)].map((m) => m[1]); } catch { return []; }
 });
+
+// The choices of this page: the colors and the daily limit.
+const readUi = (dir) => { try { return readJson(join(dir, '.factory/ui.json')); } catch { return {}; } };
+const saveUi = (dir, more) => writeJson(join(dir, '.factory/ui.json'), { ...readUi(dir), ...more });
 
 // Read from the diffs once for each version of them: the page asks every second.
 let lastDiff = {};
@@ -74,7 +79,7 @@ function view(dir) {
   });
   const current = currentStep(run)?.id;
   return {
-    theme: read(join(dir, '.factory/ui.json'))?.theme, app: state.app, run: { id: run.id, title: run.title, track: TRACKS[run.track].title, unit: TRACKS[run.track].unit, started: run.started },
+    theme: readUi(dir).theme, app: state.app, run: { id: run.id, title: run.title, track: TRACKS[run.track].title, unit: TRACKS[run.track].unit, started: run.started },
     runs: state.runs.map((r) => ({ id: r.id, title: r.title, track: TRACKS[r.track].title, done: !currentStep(r) })),
     current, steps, gate: gate && { id: gate.id, step: gate.step, kind: gate.kind, at: gate.at, input: gate.input, hashes: gate.hashes, needsReason: gate.kind === 'review' && needsReason(gate.input),
       ...(gate.kind === 'review' && { proof: readProof(dir, run, gate.input, model), ...diffView(dir, gate) }) },
@@ -232,6 +237,8 @@ function serve(dir) {
         const data = (name) => readJson(join(PLUGIN, 'data', name));
         return json(200, { phases: data('phases.json'), feeds: data('feeds.json'), roles: data('roles.json'), flows: data('flows.json'), looks: data('looks.json'), services: data('services.json'), guides: Object.fromEntries(readdirSync(join(PLUGIN, 'guide')).filter((f) => f.endsWith('.md')).map((f) => [f.slice(0, -3), /^#+ (.+)/m.exec(readFileSync(join(PLUGIN, 'guide', f), 'utf8'))?.[1] ?? f])) });
       }
+      // Not part of /state: it changes often and the page asks for it less often.
+      if (req.method === 'GET' && url.pathname === '/usage') return json(200, { ...readUsage(dir), limit: readUi(dir).limit, limits: readLimits(), statusline: join(PLUGIN, 'scripts/statusline.mjs') });
       if (req.method === 'GET' && url.pathname === '/command') return json(200, readCommands(dir).find((c) => c.id === url.searchParams.get('id')) ?? {});
       if (req.method === 'GET' && url.pathname === '/change') return json(200, change(dir, openGate(dir), { hash: url.searchParams.get('hash'), since: url.searchParams.get('since') }));
       if (req.method === 'GET' && url.pathname === '/guide') {
@@ -261,7 +268,7 @@ function serve(dir) {
         if (IMAGES[type]) return send(200, IMAGES[type], readFileSync(real), { 'content-security-policy': "sandbox; default-src 'none'; style-src 'unsafe-inline'" });
         return send(200, 'text/plain; charset=utf-8', readFileSync(real));
       }
-      if (req.method === 'POST' && ['/submit', '/comment', '/upload', '/theme', '/tools', '/team', '/github', '/cves', '/quit'].includes(url.pathname)) {
+      if (req.method === 'POST' && ['/submit', '/comment', '/upload', '/theme', '/limit', '/tools', '/team', '/github', '/cves', '/quit'].includes(url.pathname)) {
         if (req.headers.origin !== `http://${host}`) return json(403, { error: 'wrong origin' });
         const chunks = [];
         let size = 0;
@@ -281,7 +288,8 @@ function serve(dir) {
             // The history goes into Git, so a key must not get into it.
             if (SECRET_VALUE.test(raw)) throw new UserError('This looks like a real key or password. It was not saved. Write only the name of the secret.');
             const body = JSON.parse(raw);
-            if (url.pathname === '/theme') { if (!['', 'light', 'dark'].includes(body.theme)) throw new UserError('Choose system, light or dark.'); writeJson(join(dir, '.factory/ui.json'), { theme: body.theme || undefined }); return json(200, { ok: true }); }
+            if (url.pathname === '/theme') { if (!['', 'light', 'dark'].includes(body.theme)) throw new UserError('Choose system, light or dark.'); saveUi(dir, { theme: body.theme || undefined }); return json(200, { ok: true }); }
+            if (url.pathname === '/limit') { if (body.limit !== '' && !(typeof body.limit === 'number' && body.limit > 0 && body.limit <= 1e6)) throw new UserError('Write the limit in dollars, more than 0.'); saveUi(dir, { limit: body.limit || undefined }); return json(200, { ok: true }); }
             if (url.pathname === '/tools') { if (body.do === 'ready') return json(200, { tools: await toolsReady() }); saveRules(dir, body); return json(200, { ok: true }); }
             if (url.pathname === '/team') { saveTeam(dir, body); return json(200, { ok: true }); }
             if (url.pathname === '/cves') { await checkCves(dir); return json(200, { ok: true }); }
