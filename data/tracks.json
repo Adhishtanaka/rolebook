@@ -212,6 +212,10 @@
       "look",
       "Which look fits this app? One option for each look in data/looks.json that fits the kind of app, with \"look\": \"<its id>\""
      ]
+    ],
+    "read": [
+     "design",
+     "screens"
     ]
    },
    {
@@ -359,7 +363,8 @@
     "read": [
      "code",
      "data",
-     "apis"
+     "apis",
+     "design"
     ]
    },
    {
@@ -882,6 +887,10 @@
     "plan": [
      2,
      4
+    ],
+    "read": [
+     "design",
+     "screens"
     ]
    },
    {
@@ -1066,7 +1075,8 @@
      "tests"
     ],
     "read": [
-     "code"
+     "code",
+     "design"
     ]
    },
    {

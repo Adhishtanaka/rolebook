@@ -38,6 +38,8 @@ Feeds: nothing
 - [ ] loading, empty, error states
 - [ ] texts
 - [ ] prototype
+- [ ] a look made for this app
+- [ ] search and pages for lists that grow
 
 Accepted when: Loading, empty and error states are drawn
 
@@ -47,6 +49,8 @@ Usual files: `docs/ui.md`, `docs/ui/prototype.json`, `docs/ui/prototype.html`
 Add to `.factory/model.json`: screens (format: `${CLAUDE_PLUGIN_ROOT}/skills/factory/references/model.md`)
 
 ## Read
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/design.md
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/screens.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/s7.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/qa-a11y.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/ai-ui.md

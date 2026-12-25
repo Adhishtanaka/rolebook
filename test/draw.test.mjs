@@ -4,8 +4,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import vm from 'node:vm';
 import { checkReview } from '../scripts/core.mjs';
-import { PARTS, draw, notDrawn } from '../scripts/draw.mjs';
+import { PARTS, draw, notDrawn, weak } from '../scripts/draw.mjs';
 
 const root = join(import.meta.dirname, '..');
 const read = (f) => readFileSync(join(root, f), 'utf8');
@@ -29,6 +30,25 @@ test('The guide shows a right example and names every part', () => {
   const spec = JSON.parse(/```json\n([\s\S]+?)```/.exec(guide)[1]);
   assert.match(draw(spec).errors.join(), /^SCR-SEARCH.*go leads to nothing: SCR-ROOM$/, 'only the screen that the short example leaves out');
   for (const name of Object.keys(PARTS)) assert.ok(guide.includes(`\`${name}\``), name);
+});
+
+test('Search and Pages belong to the rows of a list, and shapes are only shapes', () => {
+  const data = { d: [{ n: 'a' }, { n: 'b' }] };
+  const { html, errors } = draw({ data, screens: { A: [{ Search: 'Find', of: 'd' }, { List: [{ Each: 'd', show: '{n}' }] }, { Table: ['n'], each: 'd', cells: ['{n}'] }, { Pages: 1, of: 'd' }] } });
+  assert.deepEqual(errors, []);
+  assert.equal(html.match(/ data-row="d"/g).length, 4);
+  assert.equal(html.match(/<li>/g).length, 2, 'each row is its own item');
+  new vm.Script(/<script>([\s\S]*)<\/script>/.exec(html)[1]);
+  assert.match(one({ Search: 'Find', of: 'none' }).errors.join(), /needs "of"/);
+  const shape = (...s) => one({ Picture: 'x', shapes: [s] });
+  assert.match(shape('path', 'M0 0 L9 9', 'ink', 4).html, /<path d="M0 0 L9 9" fill="none" stroke="var\(--ink\)" stroke-width="4"/);
+  for (const s of [['script', 'x', 'ink'], ['path', 'M0 0"><script>', 'ink'], ['rect', 0, 0, 5, 'ink'], ['circle', 1, 1, 1, 'url(x)'], ['toString', 'ink']]) assert.match(shape(...s).errors.join(), /is not right/, String(s));
+});
+
+test('A weak drawing is told what to make better', () => {
+  assert.deepEqual(weak(example), []);
+  const bad = weak({ data: { d: [{ n: 'a' }] }, screens: { A: [{ Each: 'd', show: { Picture: '{n}' } }, { Button: 'Submit' }] } }).join('\n');
+  for (const say of [/look is not changed/, /only "Submit"/, /no shapes/, /A shows "d" without Search/]) assert.match(bad, say);
 });
 
 test('Text cannot become code', () => {

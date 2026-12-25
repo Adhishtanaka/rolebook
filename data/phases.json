@@ -408,7 +408,9 @@
    "all screens",
    "loading, empty, error states",
    "texts",
-   "prototype"
+   "prototype",
+   "a look made for this app",
+   "search and pages for lists that grow"
   ],
   "accepted": "Loading, empty and error states are drawn",
   "example": "Search screen, room screen, \"room just taken\" message.",

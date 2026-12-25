@@ -6,7 +6,7 @@ Every call has `part` (the program that answers), `takes` and `gives` (the DTOs)
 
 ## REST
 
-A list has pages with a limit. A change that costs money or makes something needs a key against double sending. An error has one shape everywhere: code, text for people, field.
+A list has `limit` (with a highest value), a fixed order and `cursor` or `page`. A search is a parameter with a longest length, an index and a limit of requests per person. The app waits 250 to 300 ms after the last key and cancels the older request. A change that costs money or makes something needs a key against double sending. An error has one shape everywhere: code, text for people, field.
 
 ## GraphQL
 

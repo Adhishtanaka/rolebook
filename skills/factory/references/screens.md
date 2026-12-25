@@ -23,14 +23,19 @@ A part is `{"Name": value, "setting": ...}`: the name comes first. Plain text is
 | Parts | Value | Settings |
 |---|---|---|
 | `Row` `Stack` `Grid` `Split` `Card` `Form` `List` | a list of parts. `Split`: a wide and a narrow side | |
+| `Band` | a list of parts, on a color from side to side | `tone`: `main` for dark with light text |
 | `Dialog` | a list of parts | `name`, `title`. Opened with `"open": "<name>"` |
-| `Title` `Heading` `Picture` `Terminal` | text. `Terminal` keeps line breaks | |
+| `Title` `Heading` `Terminal` | text. `Terminal` keeps line breaks | |
+| `Picture` | what the picture shows | `shapes`, `size` (`"320 180"`) |
+| `Search` | the label | `of`: a list in `data`. `hint`. It filters the rows while you type |
+| `Pages` | how many rows on one page | `of`: the same list |
+| `Choose` | the label | `options`, `value`, `off` (a list of options that cannot be chosen): for times, sizes, days |
 | `Text` `Badge` `Alert` | text | `tone` |
 | `Button` | text | `tone`, `go`, `open`, `close`, `off` |
 | `Link` | text | `go`, `open` |
 | `Field` | the label | `type`, `value`, `hint`, `error`, `options` (a list to choose from) |
 | `Table` | a list of column names | `rows`, or `each` (a data list) with `cells`. A cell is text or a part |
-| `Loading` | how many grey lines | |
+| `Loading` | how many grey blocks | |
 | `Line` | `""` | |
 | `Each` | the name of a list in `data` | `show`: one part, `{field}` is filled in |
 | `Same` | `""`, only in a state: all parts of the normal screen | |
@@ -38,8 +43,10 @@ A part is `{"Name": value, "setting": ...}`: the name comes first. Plain text is
 - `tone`: main, plain, danger, good, warn, soft. `type`: text, email, password, date, time, number, tel, search, textarea, check.
 - `go`: a screen, a state (`"SCR-ROOM/error"`) or `"back"`.
 - A screen is a list of parts, or `{parts, states, nav, kind}`. Draw `loading`, `empty` and `error` for every screen where the model says what they show. `nav`: another menu, or `false`.
+- `shapes` draw the thing itself, simple and flat: `[["rect", x, y, width, height, "line"], ["circle", cx, cy, r, "accent"], ["path", "M20 90 L160 30", "ink", 6]]`. The last text is a color of the look (ground, panel, ink, soft, line, accent, accentInk), a number after it draws a line and not a filled shape. Rows of `data` can hold their own `shapes`: `{"Picture": "{name}", "shapes": "{art}"}`.
+- `Search` and `Pages` belong to `Each`, and to a `Table` with `each`, on the same screen. Put `Search` above the list, `Pages` below it, and 8 or more rows in `data`.
 - `parts` at the top are your own parts. Make one as soon as the same group is there twice. Its settings, and `{value}`, are filled in.
-- Look: `look` is an id in `data/looks.json`, `vars` changes it, `style` changes one kind of part everywhere (`{"Button": {"border-radius": "99px"}}`), `css` changes one part (`"css": {"background": "var(--accent)"}`). Use these to give the app its own character: a drawing with only the defaults looks like every other app.
+- Look: `look` is an id in `data/looks.json`, `vars` changes it, `style` changes one kind of part everywhere (`{"Button": {"border-radius": "99px"}}`), `css` changes one part (`"css": {"background": "var(--accent)"}`). Use these to give the app its own character: a drawing with only the defaults looks like every other app. `title` in `vars` is the size of the big title. How to decide all this: `design.md` in this folder.
 
 ## Small changes
 

@@ -46,6 +46,7 @@ Example: Add cancelled_at first; use it later.
 Usual files: `docs/migrations.md`
 
 ## Read
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/data.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/s21.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/mig.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/m1.md

@@ -49,6 +49,10 @@ Usual files: `docs/test-plan.md`, `docs/traceability.md`, `docs/test-report.md`
 Add to `.factory/model.json`: slices, tests (format: `${CLAUDE_PLUGIN_ROOT}/skills/factory/references/model.md`)
 
 ## Read
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/code.md
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/data.md
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/apis.md
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/design.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/s12.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/s13.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/ai-coding.md

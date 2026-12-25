@@ -86,6 +86,8 @@ const phases = articles(read('deliverable.html')).map(([n, h]) => {
     work: work.get(n), ...roleTable.get(n), plan: weeks.get(n),
   };
 });
+// What the guides do not ask for, and Role Book does.
+phases.find((p) => p.n === 7)?.checklist.push('a look made for this app', 'search and pages for lists that grow');
 for (const p of phases) {
   for (const k of ['inputs', 'decides', 'think', 'checklist', 'accepted', 'deliverable', 'work', 'lead', 'helps', 'plan']) {
     if (!p[k]?.length) throw new Error(`phase ${p.n}: "${k}" is empty. Did the HTML layout change?`);
@@ -230,7 +232,7 @@ Accepted when: ${p.accepted}
 Example: ${p.example || 'see the guide'}
 ${step.files ? `\nUsual files: ${step.files.map((f) => `\`${f}\``).join(', ')}\n` : ''}${step.model ? `Add to \`.factory/model.json\`: ${step.model.join(', ')} (format: \`\${CLAUDE_PLUGIN_ROOT}/skills/factory/references/model.md\`)\n` : ''}
 ## Read
-${refs.map((r) => `- \${CLAUDE_PLUGIN_ROOT}/guide/${r}.md`).join('\n')}
+${(step.read ?? []).map((r) => `- \${CLAUDE_PLUGIN_ROOT}/skills/factory/references/${r}.md\n`).join('')}${refs.map((r) => `- \${CLAUDE_PLUGIN_ROOT}/guide/${r}.md`).join('\n')}
 
 ## In a factory run
 The step id is \`${step.id}\`${step.phases.length > 1 ? ` (it covers phases ${step.phases.join(' and ')}; the checklist of the step is both lists together)` : ''}.

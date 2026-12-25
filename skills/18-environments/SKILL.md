@@ -42,6 +42,7 @@ Example: Staging uses anonymised booking data.
 Usual files: `docs/environments.md`
 
 ## Read
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/running.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/s18.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/d-land.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/qa-env.md

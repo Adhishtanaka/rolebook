@@ -23,8 +23,8 @@ test('each screen gets the frame of its kind', () => {
   assert.doesNotMatch(ui.frame('web', { title: '<img>', w: 1, h: 1, k: 1 }), /<img>/);
 });
 
-test('six looks, each readable, also with any main color', () => {
-  assert.equal(looks.length, 6);
+test('every look is readable, also with any main color', () => {
+  assert.equal(new Set(looks.map((l) => l.id)).size, looks.length);
   for (const kind of ['web', 'desktop', 'mobile', 'cli']) assert.ok(looks.some((l) => l.kinds.includes(kind)), kind);
   for (const { id, vars: v } of looks) {
     for (const [a, b] of [['ink', 'ground'], ['ink', 'panel'], ['soft', 'ground'], ['soft', 'panel'], ['accentInk', 'accent']]) assert.ok(ui.contrast(v[a], v[b]) >= 4.5, `${id}: ${a} on ${b}`);

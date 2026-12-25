@@ -10,7 +10,7 @@ import {
   CHECKS_FILE, insideProject, gateFile, getStep, guideText, inputFile, isDone, load, openComments, openGate, readEvents, readJson, readModel, readySections, save, shownFiles, stepsOf, writeJson,
 } from './core.mjs';
 import { drift, hashFiles, isWhole, readChain } from './chain.mjs';
-import { draw, notDrawn } from './draw.mjs';
+import { draw, notDrawn, weak } from './draw.mjs';
 import { KINDS, RUNS, STORES, STYLES, TYPES, checkModel, itemsOf, neighbours } from './model.mjs';
 import { version } from './server.mjs';
 import { checkCves, cveText, readCves } from './cve.mjs';
@@ -189,7 +189,8 @@ function drawFile(file = 'docs/ui/prototype.json') {
   if (existsSync(out) && !/ data-to-state|class="Screen"/.test(readFileSync(out, 'utf8'))) fail(`${relative(dir, out)} was written by hand. Move it to another name first, so it is not lost.`);
   writeFileSync(out, html);
   const open = notDrawn(spec, readModel(dir));
-  console.log(`Drawn: ${file.replace(/\.json$/i, '.html')}, ${Object.keys(spec.screens).length} screens.${open.length ? `\nNot there yet:\n- ${open.join('\n- ')}` : ''}`);
+  const better = weak(spec);
+  console.log(`Drawn: ${file.replace(/\.json$/i, '.html')}, ${Object.keys(spec.screens).length} screens.${open.length ? `\nNot there yet:\n- ${open.join('\n- ')}` : ''}${better.length ? `\nMake it better (skills/factory/references/design.md):\n- ${better.join('\n- ')}` : ''}`);
 }
 
 // ---------- workspace server ----------

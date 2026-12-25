@@ -85,6 +85,8 @@ In the first step you choose what you build: website, desktop app, mobile app, c
 
 On the page Design you change a screen by hand. **Idea** (first): show roughly what you want and write notes, and Claude draws it well. **Exact**: Claude makes exactly your changes. **Looks** shows ready styles to choose from.
 
+The screens that Claude draws follow `skills/factory/references/design.md`: a look that fits the subject, buttons that say what happens, and search, pages and "nothing found" for each list that grows. In the drawing, search and pages really work. `draw` prints what is weak, for example a button "Submit".
+
 ## Policies
 
 The page Policies shows the policies of your app and their links, the official rules of the services you use, and the rules of the project. Launch waits until each needed policy has a link. Drafts by Claude are not legal advice.

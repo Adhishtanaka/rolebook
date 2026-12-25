@@ -40,6 +40,7 @@ Example: ESLint and a formatter run on every push.
 Usual files: `docs/standards.md`
 
 ## Read
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/code.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/s11.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/ai-setup.md
 

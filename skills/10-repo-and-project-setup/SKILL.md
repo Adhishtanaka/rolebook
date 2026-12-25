@@ -45,6 +45,7 @@ Example: git, TypeScript strict, one command to start.
 Usual files: `README.md`, `CLAUDE.md`, `.env.example`
 
 ## Read
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/code.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/s10.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/d-conf.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/d-plat.md

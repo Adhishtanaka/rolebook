@@ -41,6 +41,7 @@ Example: Put back the last good image, or turn the flag off.
 Usual files: `docs/runbooks/rollback.md`
 
 ## Read
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/running.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/s23.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/ai-cicd.md
 

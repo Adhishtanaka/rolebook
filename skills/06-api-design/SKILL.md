@@ -48,6 +48,8 @@ Usual files: `docs/api.md`, `openapi.yaml`
 Add to `.factory/model.json`: endpoints, flows (format: `${CLAUDE_PLUGIN_ROOT}/skills/factory/references/model.md`)
 
 ## Read
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/apis.md
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/code.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/s6.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/ai-design.md
 

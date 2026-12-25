@@ -42,6 +42,7 @@ Example: Restore last night's backup to a test database each month.
 Usual files: `docs/runbooks/restore.md`
 
 ## Read
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/data.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/s26.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/ai-infra.md
 

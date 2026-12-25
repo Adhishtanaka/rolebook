@@ -1,28 +1,53 @@
 {
-  "title": "RoomBook", "look": "clear-blue",
-  "vars": { "ground": "#f6f8f7", "ink": "#1d2b2a", "soft": "#526663", "line": "#cfd9d6", "accent": "#0f6b63", "radius": "8px" },
-  "style": { "Picture": { "background": "linear-gradient(160deg, #0f6b63 35%, #ffb238)" } },
+  "title": "RoomBook", "look": "guesthouse",
+  "vars": { "gap": "20px" },
+  "style": { "Heading": { "font-size": "22px" } },
   "nav": [["Search", "SCR-SEARCH"], ["My bookings", "SCR-LIST"], ["My account", "SCR-ACCOUNT"], ["List a room", "SCR-HOST"]],
   "data": {
     "rooms": [
-      { "name": "Lake view room", "place": "Kandy, for 2 guests", "price": "$42" },
-      { "name": "Hill house", "place": "Ella, for 4 guests", "price": "$58" },
-      { "name": "Garden studio", "place": "Galle, for 2 guests", "price": "$35" }
+      { "name": "Lake view room", "place": "Kandy, for 2 guests", "price": "$42",
+        "art": [["rect", 0, 0, 320, 180, "line"], ["circle", 248, 46, 20, "panel"], ["path", "M0 96 L58 48 L104 86 L160 34 L228 92 L320 58 V120 H0Z", "soft"], ["rect", 0, 112, 320, 68, "accent"], ["line", 40, 134, 130, 134, "panel", 3], ["line", 176, 150, 286, 150, "panel", 3]] },
+      { "name": "Hill house", "place": "Ella, for 4 guests", "price": "$58",
+        "art": [["rect", 0, 0, 320, 180, "line"], ["path", "M0 180 V128 Q90 50 190 96 T320 84 V180Z", "accent"], ["rect", 128, 58, 64, 44, "panel"], ["path", "M118 62 L160 28 L202 62Z", "ink"], ["rect", 152, 78, 16, 24, "soft"]] },
+      { "name": "Garden studio", "place": "Galle, for 2 guests", "price": "$35",
+        "art": [["rect", 0, 0, 320, 180, "line"], ["rect", 0, 132, 320, 48, "accent"], ["path", "M60 132 V74 M60 100 L36 80 M60 92 L84 70", "ink", 5], ["circle", 60, 58, 30, "soft"], ["path", "M240 132 V84 M240 112 L262 94", "ink", 5], ["circle", 240, 70, 24, "soft"], ["rect", 122, 72, 76, 60, "panel"], ["rect", 150, 96, 20, 36, "ink"]] },
+      { "name": "Room in the old fort", "place": "Galle, for 2 guests", "price": "$49",
+        "art": [["rect", 0, 0, 320, 180, "line"], ["rect", 0, 120, 320, 60, "soft"], ["path", "M40 120 V64 H60 V76 H80 V64 H100 V76 H120 V64 H140 V120Z", "ink"], ["rect", 196, 34, 22, 86, "panel"], ["path", "M190 36 L207 14 L224 36Z", "accent"], ["line", 0, 150, 320, 150, "panel", 3]] },
+      { "name": "Tea worker's cottage with a long balcony", "place": "Haputale, for 5 guests", "price": "$63",
+        "art": [["rect", 0, 0, 320, 180, "line"], ["path", "M0 70 Q80 40 160 72 T320 60 V180 H0Z", "soft"], ["path", "M0 104 Q80 78 160 106 T320 96", "panel", 5], ["path", "M0 130 Q80 104 160 132 T320 122", "panel", 5], ["path", "M0 156 Q80 130 160 158 T320 148", "panel", 5]] },
+      { "name": "Palm beach hut", "place": "Mirissa, for 2 guests", "price": "$38",
+        "art": [["rect", 0, 0, 320, 180, "line"], ["circle", 70, 50, 24, "accent"], ["rect", 0, 100, 320, 34, "soft"], ["rect", 0, 134, 320, 46, "panel"], ["path", "M232 160 Q236 100 216 56", "ink", 7], ["path", "M216 56 Q186 40 164 62 M216 56 Q236 26 264 44 M216 56 Q250 58 262 84 M216 56 Q196 68 192 92", "accent", 8]] },
+      { "name": "Family room by the lake", "place": "Kandy, for 6 guests", "price": "$71",
+        "art": [["rect", 0, 0, 320, 180, "line"], ["circle", 248, 46, 20, "panel"], ["path", "M0 96 L58 48 L104 86 L160 34 L228 92 L320 58 V120 H0Z", "soft"], ["rect", 0, 112, 320, 68, "accent"], ["line", 40, 134, 130, 134, "panel", 3], ["line", 176, 150, 286, 150, "panel", 3]] },
+      { "name": "Quiet garden room", "place": "Ella, for 1 guest", "price": "$27",
+        "art": [["rect", 0, 0, 320, 180, "line"], ["rect", 0, 132, 320, 48, "accent"], ["path", "M60 132 V74 M60 100 L36 80 M60 92 L84 70", "ink", 5], ["circle", 60, 58, 30, "soft"], ["path", "M240 132 V84 M240 112 L262 94", "ink", 5], ["circle", 240, 70, 24, "soft"], ["rect", 122, 72, 76, 60, "panel"], ["rect", 150, 96, 20, 36, "ink"]] }
     ],
     "bookings": [
       { "room": "Lake view room", "dates": "12 to 14 June", "status": "Confirmed", "tone": "good" },
       { "room": "Garden studio", "dates": "2 to 3 March", "status": "Cancelled", "tone": "soft" }
     ],
-    "accounts": [{ "name": "Nimal P.", "email": "nimal@example.com" }, { "name": "Sara K.", "email": "sara@example.com" }]
+    "accounts": [
+      { "name": "Nimal P.", "email": "nimal@example.com" },
+      { "name": "Sara K.", "email": "sara@example.com" },
+      { "name": "Amara D.", "email": "amara@example.com" },
+      { "name": "Ben O.", "email": "ben@example.com" },
+      { "name": "Chathura W.", "email": "chathura.long.name@example.com" },
+      { "name": "Dilani R.", "email": "dilani@example.com" },
+      { "name": "Eva M.", "email": "eva@example.com" },
+      { "name": "Farid A.", "email": "farid@example.com" },
+      { "name": "Grace T.", "email": "grace@example.com" },
+      { "name": "Hiro S.", "email": "hiro@example.com" }
+    ]
   },
   "parts": {
-    "RoomCard": { "Card": [{ "Picture": "{name}" }, { "Heading": "{name}" }, { "Text": "{place}", "tone": "soft" }, "{price} a night", { "Button": "Open the room", "go": "SCR-ROOM" }] },
+    "RoomCard": { "Stack": [{ "Picture": "{name}", "shapes": "{art}" }, { "Heading": "{name}" }, { "Text": "{place}", "tone": "soft" }, { "Row": ["{price} a night", { "Link": "See the room", "go": "SCR-ROOM" }], "css": { "align-items": "baseline" } }], "css": { "gap": "6px" } },
     "SearchBar": { "Row": [{ "Field": "City", "value": "{value}" }, { "Field": "Check-in", "type": "date", "value": "2026-06-12" }, { "Field": "Check-out", "type": "date", "value": "2026-06-14" }, { "Button": "Search", "tone": "main", "go": "SCR-SEARCH" }] },
     "Refund": { "Card": [{ "Heading": "If you cancel" }, "7 or more days before: 100% back.", "1 to 6 days before: 50% back.", "On the day: nothing back."] }
   },
   "screens": {
     "SCR-SEARCH": {
-      "parts": [{ "Title": "Find a room for your dates" }, { "SearchBar": "Kandy" }, { "Grid": [{ "Each": "rooms", "show": { "RoomCard": "", "name": "{name}", "place": "{place}", "price": "{price}" } }] }],
+      "parts": [{ "Title": "Find a room for your dates" }, { "SearchBar": "Kandy" }, { "Search": "Search these rooms", "of": "rooms", "hint": "A name or a town" },
+        { "Grid": [{ "Each": "rooms", "show": { "RoomCard": "", "name": "{name}", "place": "{place}", "price": "{price}", "art": "{art}" } }] }, { "Pages": 4, "of": "rooms" }],
       "states": {
         "loading": [{ "Title": "Find a room for your dates" }, { "SearchBar": "Kandy" }, { "Loading": 3 }],
         "empty": [{ "Title": "Find a room for your dates" }, { "SearchBar": "Jaffna" }, { "Heading": "No free rooms for these dates" }, "Try other dates or another city."],
@@ -31,7 +56,7 @@
     },
     "SCR-ROOM": {
       "parts": [{ "Link": "Back to the rooms", "go": "back" }, { "Title": "Lake view room" }, { "Split": [
-        { "Stack": [{ "Picture": "Lake view room" }, "A quiet room over the lake, for 2 guests. Breakfast is included.", { "Refund": "" }] },
+        { "Stack": [{ "Picture": "Lake view room", "shapes": [["rect", 0, 0, 320, 180, "line"], ["circle", 248, 46, 20, "panel"], ["path", "M0 96 L58 48 L104 86 L160 34 L228 92 L320 58 V120 H0Z", "soft"], ["rect", 0, 112, 320, 68, "accent"], ["line", 40, 134, 130, 134, "panel", 3], ["line", 176, 150, 286, 150, "panel", 3]] }, "A quiet room over the lake, for 2 guests. Breakfast is included.", { "Refund": "" }] },
         { "Card": [{ "Heading": "$84 for 2 nights" }, { "Field": "Check-in", "type": "date", "value": "2026-06-12" }, { "Field": "Check-out", "type": "date", "value": "2026-06-14" }, { "Button": "Book and pay $84", "tone": "main", "go": "SCR-BOOKING" }] }] }],
       "states": {
         "loading": [{ "Title": "Lake view room" }, { "Card": [{ "Heading": "$84 for 2 nights" }, { "Button": "Booking...", "tone": "main", "off": true }] }],
@@ -39,7 +64,7 @@
       }
     },
     "SCR-LIST": {
-      "parts": [{ "Title": "My bookings" }, { "Table": ["Room", "Dates", "Status", ""], "each": "bookings", "cells": ["{room}", "{dates}", { "Badge": "{status}", "tone": "{tone}" }, { "Link": "Open", "go": "SCR-BOOKING" }] }],
+      "parts": [{ "Title": "My bookings" }, { "Search": "Search your bookings", "of": "bookings", "hint": "A room or a month" }, { "Table": ["Room", "Dates", "Status", ""], "each": "bookings", "cells": ["{room}", "{dates}", { "Badge": "{status}", "tone": "{tone}" }, { "Link": "Open", "go": "SCR-BOOKING" }] }, { "Pages": 10, "of": "bookings" }],
       "states": {
         "loading": [{ "Title": "My bookings" }, { "Loading": 2 }],
         "empty": [{ "Title": "My bookings" }, "You have no bookings yet.", { "Button": "Find a room", "tone": "main", "go": "SCR-SEARCH" }],
@@ -78,7 +103,7 @@
     },
     "SCR-STAFF": {
       "nav": [["Accounts", "SCR-STAFF"]],
-      "parts": [{ "Title": "Accounts" }, { "Row": [{ "Field": "Name or email", "type": "search" }, { "Button": "Find" }] }, { "Table": ["Name", "Email", ""], "each": "accounts", "cells": ["{name}", "{email}", { "Button": "Block", "tone": "danger" }] }],
+      "parts": [{ "Title": "Accounts" }, { "Search": "Name or email", "of": "accounts" }, { "Table": ["Name", "Email", ""], "each": "accounts", "cells": ["{name}", "{email}", { "Button": "Block" }] }, { "Pages": 8, "of": "accounts" }],
       "states": { "loading": [{ "Title": "Accounts" }, { "Loading": 3 }], "empty": [{ "Title": "Accounts" }, "Nobody found. Try a part of the email."], "error": [{ "Alert": "The account was not blocked. Nothing changed." }, { "Same": "" }] }
     }
   }

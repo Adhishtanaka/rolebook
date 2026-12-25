@@ -46,6 +46,7 @@ Example: Release to 5% of users, then 100%.
 Usual files: `.github/workflows/deploy.yml`, `scripts/deploy.sh`, `scripts/smoke.sh`
 
 ## Read
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/running.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/s22.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/qa-smoke.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/d-rel.md

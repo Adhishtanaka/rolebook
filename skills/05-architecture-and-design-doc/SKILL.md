@@ -49,6 +49,10 @@ Usual files: `docs/design/overview.md`
 Add to `.factory/model.json`: parts (format: `${CLAUDE_PLUGIN_ROOT}/skills/factory/references/model.md`)
 
 ## Read
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/data.md
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/apis.md
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/code.md
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/running.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/s5.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/ai-design.md
 

@@ -42,6 +42,7 @@ Example: Terraform creates the database and servers.
 Usual files: `docs/infrastructure.md`
 
 ## Read
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/running.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/s19.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/d-net.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/d-land.md

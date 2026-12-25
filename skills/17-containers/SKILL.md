@@ -42,6 +42,7 @@ Example: A small Node image for the API.
 Usual files: `Dockerfile`
 
 ## Read
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/running.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/s17.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/d-k8s.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/ai-infra.md

@@ -51,6 +51,7 @@ Usual files: `docs/data-model.md`, `db/001_init.sql`
 Add to `.factory/model.json`: tables, states (format: `${CLAUDE_PLUGIN_ROOT}/skills/factory/references/model.md`)
 
 ## Read
+- ${CLAUDE_PLUGIN_ROOT}/skills/factory/references/data.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/s4.md
 - ${CLAUDE_PLUGIN_ROOT}/guide/ai-data.md
 
