@@ -152,7 +152,7 @@ export const git = (cwd, args) => execFileSync('git', args, { cwd, encoding: 'ut
 const tryGit = (cwd, args) => { try { return git(cwd, args); } catch { return null; } };
 
 // The model slice that a review is about. The page finds it the same way, by id or title.
-export function sliceIdOf(input, model) {
+function sliceIdOf(input, model) {
   const said = String(input?.slice ?? '');
   const slices = (model?.slices ?? []).filter((s) => isText(s?.id));
   const word = (id) => new RegExp(`\\b${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(said);
@@ -193,7 +193,7 @@ export function parseDiff(text) {
   }
   return files;
 }
-export const changedPaths = (diff) => [...new Set(diff.flatMap((f) => [f.old, f.path]).filter(Boolean))];
+const changedPaths = (diff) => [...new Set(diff.flatMap((f) => [f.old, f.path]).filter(Boolean))];
 export const savedDiff = (dir, input) => (input.files ?? []).filter((f) => isText(f) && DIFF_FILE.test(f)).flatMap((f) => { const real = insideProject(dir, f); return real ? parseDiff(readFileSync(real, 'utf8')) : []; });
 
 // Changes to these files can make the checks weaker, so the page points at them.
@@ -330,7 +330,7 @@ export function checkDecide(step, run, input, kind = 'decide') {
 }
 
 // "docs/ui/prototype.html" is drawn from "docs/ui/prototype.json". Null: this file was written by hand.
-export const drawingOf = (dir, file) => {
+const drawingOf = (dir, file) => {
   const source = /\.html$/i.test(String(file)) && insideProject(dir, file.replace(/\.html$/i, '.json'));
   const spec = source && readJson(source);
   return spec?.screens ? spec : null;

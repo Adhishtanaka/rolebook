@@ -1,7 +1,7 @@
 // Policies: what the app must publish, the rules of the services it uses, and the rules of the project.
 import { prompt } from '/ui/ask.mjs';
 import { esc } from '/ui/text.mjs';
-import { S, block, fileLink, list, page, refs, say, time } from '/ui/store.mjs';
+import { S, block, fileLink, list, page, refs, say } from '/ui/store.mjs';
 import { give } from '/ui/tools.mjs';
 
 const TOPICS = { privacy: 'Privacy policy', terms: 'Terms of use', cookies: 'Cookie rules', delete: 'Delete my account and data', support: 'Support and contact' };

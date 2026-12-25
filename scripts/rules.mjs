@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { addRecord, hashFile, isWhole, readChain } from './chain.mjs';
-import { UserError, fail, writeJson } from './core.mjs';
+import { fail, writeJson } from './core.mjs';
 import { SECRET_VALUE } from './model.mjs';
 
 const FILE = '.factory/tools.json';

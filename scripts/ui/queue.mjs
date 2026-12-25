@@ -5,7 +5,7 @@ const safe = (id) => String(id).replace(/[^\w.-]+/g, '-');
 const sliceName = (s) => String(s).replace(/^\d+ of \d+:\s*/, '');
 
 // The first sentence, with no markdown: a row has room for one quiet line.
-export const firstLine = (text) => {
+const firstLine = (text) => {
   const plain = String(text ?? '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^\s*(#+|[-*>])\s+/gm, '').replace(/\*\*|__|`/g, '').replace(/\s+/g, ' ').trim();
   return /^.*?[.!?](?=\s|$)/.exec(plain)?.[0] ?? plain;
 };

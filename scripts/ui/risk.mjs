@@ -6,14 +6,14 @@ import { S, chain, greenFor, itemHref, list, mark, ref, say } from '/ui/store.mj
 
 const model = (section) => list(S.view.model[section]);
 const NAME = { high: 'High', medium: 'Medium', low: 'Low' };
-export const meter = (level) => `<span class="meter l-${LEVELS.includes(level) ? level : 'none'}" role="img" aria-label="${NAME[level] ?? 'Not hurt'}"><i></i><i></i><i></i></span>`;
-export const SEV = { SEV1: ['high', 'Users cannot use the app, or data is lost'], SEV2: ['high', 'An important part is wrong'], SEV3: ['medium', 'A small part is wrong'], SEV4: ['low', 'It only looks wrong'] };
+const meter = (level) => `<span class="meter l-${LEVELS.includes(level) ? level : 'none'}" role="img" aria-label="${NAME[level] ?? 'Not hurt'}"><i></i><i></i><i></i></span>`;
+const SEV = { SEV1: ['high', 'Users cannot use the app, or data is lost'], SEV2: ['high', 'An important part is wrong'], SEV3: ['medium', 'A small part is wrong'], SEV4: ['low', 'It only looks wrong'] };
 const levelOf = (x) => { const level = SEV[x.severity]?.[0] ?? x.severity; return LEVELS.includes(level) ? level : 'none'; };
 const testsOf = (id) => model('tests').filter((t) => list(t.covers).includes(id));
 const sorted = (rows) => [...rows].sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level));
 
 // What it hurts. The areas that are not hurt are named too, so nobody has to wonder.
-export function harm(x) {
+function harm(x) {
   const rows = sorted(list(x.impact));
   const safe = Object.keys(HARM).filter((k) => !rows.some((r) => r.area === k));
   if (!rows.length) return '<p class="missing">Nobody wrote down what this hurts.</p>';
@@ -21,7 +21,7 @@ export function harm(x) {
 }
 // How far it reaches: counted from the links in the project model.
 const REACH = [['usecases', 'What people do'], ['screens', 'What they see'], ['endpoints', 'Calls to the server'], ['tables', 'What is stored']];
-export function reach(id) {
+function reach(id) {
   const near = chain(id);
   return `<div class="reach">${REACH.map(([type, text]) => `<div class="r-${TYPES[type].role}"><b>${near[type].length}</b><span>${text}</span><p class="ids">${near[type].slice(0, 5).map((i) => ref(i, { title: false })).join(' ')}${near[type].length > 5 ? ` <span class="quiet">and ${near[type].length - 5} more</span>` : ''}</p></div>`).join('')}</div>`;
 }
@@ -48,12 +48,12 @@ export function attackPath(t) {
   const safe = greenFor(t.id);
   return `<div class="path-box"><ol class="path-row">${node('bad', 'The attack', say(t.attack))}${node('', 'It enters at', list(t.touches).map((i) => ref(i)).join(''))}${node(safe ? 'good' : 'open', 'What stops it', say(t.defence))}${node(safe ? 'good' : 'open', safe ? 'Proven by' : 'Not proven', proof(t.id))}</ol></div>`;
 }
-export function bugPath(b) {
+function bugPath(b) {
   const safe = greenFor(b.id);
   return `<div class="path-box"><ol class="path-row">${node(b.cause ? '' : 'open', 'Why it happens', b.cause ? say(b.cause) : 'Not found yet')}${node('bad', 'Who is hit', say(b.affected ?? 'Not written'))}${node(b.fix ? 'good' : 'open', 'The fix', b.fix ? say(b.fix) : 'Not made yet')}${node(safe ? 'good' : 'open', safe ? 'Proven by' : 'Not proven', proof(b.id))}</ol></div>`;
 }
 const STAGES = ['Written down', 'A test repeats it', 'The test passes', 'Closed'];
-export function track(b) {
+function track(b) {
   const at = b.status === 'closed' ? 3 : greenFor(b.id) ? 2 : testsOf(b.id).length ? 1 : 0;
   return `<ol class="track" aria-label="Progress">${STAGES.map((t, i) => `<li class="${i <= at ? 'on' : ''}" ${i === at ? 'aria-current="step"' : ''}>${t}</li>`).join('')}</ol>`;
 }

@@ -98,7 +98,7 @@ function heading() {
 }
 
 // ---------- the list of changes ----------
-export const wordsOf = (e) => (e.op === 'style' ? `${WORDS[e.prop] ?? e.prop}: ${e.before || 'none'} to ${e.after}` : e.op === 'text' ? `Text: "${e.before}" to "${e.after}"` : e.op === 'move' ? `Moved. Before: ${e.before}. Now: ${e.after}` : e.op === 'remove' ? 'Removed' : e.op === 'note' ? e.after : `Added ${e.before || ''} ${e.after}`.replace(/ +/g, ' '));
+const wordsOf = (e) => (e.op === 'style' ? `${WORDS[e.prop] ?? e.prop}: ${e.before || 'none'} to ${e.after}` : e.op === 'text' ? `Text: "${e.before}" to "${e.after}"` : e.op === 'move' ? `Moved. Before: ${e.before}. Now: ${e.after}` : e.op === 'remove' ? 'Removed' : e.op === 'note' ? e.after : `Added ${e.before || ''} ${e.after}`.replace(/ +/g, ' '));
 // The prototype is not trusted: only the changes that canvas.mjs makes are taken, and only as text. A note comes from our own page.
 const EDIT_FIELDS = ['key', 'label', 'tag', 'screen', 'prop', 'before', 'after', 'kind', 'copy', 'into', 'next', 'fromInto', 'fromNext'];
 export function cleanEdit(m) {

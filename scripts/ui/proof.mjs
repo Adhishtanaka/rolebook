@@ -1,6 +1,6 @@
 // The evidence of a review: pictures, questions about lines of code, and the real check results.
 import { esc } from '/ui/text.mjs';
-import { ROLES, S, list, mark, md, plural, say, time, token } from '/ui/store.mjs';
+import { ROLES, list, mark, md, plural, say, time, token } from '/ui/store.mjs';
 import { face } from '/ui/faces.mjs';
 
 const url = (path) => `/file?path=${encodeURIComponent(path)}&t=${encodeURIComponent(token)}`;

@@ -1,12 +1,12 @@
 // The team: which model works for each role, and the agents that ran.
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { addRecord } from './chain.mjs';
 import { fail, writeJson } from './core.mjs';
 import { readLog, savedInPage } from './rules.mjs';
 
 const FILE = '.factory/team.json';
-export const MODELS = ['haiku', 'sonnet', 'opus'];
+const MODELS = ['haiku', 'sonnet', 'opus'];
 // Opus plans, Sonnet writes code, Haiku sorts. The agent files have the same models: a test checks it.
 const START = { PM: 'opus', UX: 'opus', TL: 'opus', SEC: 'opus', DEV: 'sonnet', QA: 'sonnet', OPS: 'sonnet', ROUTE: 'haiku' };
 export const AGENTS = { 'product-manager': 'PM', 'ux-designer': 'UX', 'tech-lead': 'TL', security: 'SEC', developer: 'DEV', 'qa-engineer': 'QA', 'devops-engineer': 'OPS', router: 'ROUTE' };

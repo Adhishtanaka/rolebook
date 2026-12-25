@@ -6,7 +6,7 @@ import { ROLES, S, block, empty, fileHref, files, fold, itemHref, list, mark, md
 
 // ---------- data: loaded once for each version ----------
 const loaded = new Map();
-export function changeData(hash, since = '') {
+function changeData(hash, since = '') {
   const { gate, chain } = S.view;
   const key = hash ?? `${gate.id}:${JSON.stringify(gate.hashes)}:${chain.length}`;
   const id = `${key}:${since}`;
@@ -19,7 +19,7 @@ export function changeData(hash, since = '') {
 }
 
 // ---------- lines: compare two texts, or read a saved diff ----------
-export function compare(before, after) {
+function compare(before, after) {
   const [a, b] = [before, after].map((t) => t.replace(/\r/g, '').replace(/\n$/, '').split('\n'));
   let start = 0; while (start < a.length && start < b.length && a[start] === b[start]) start++;
   let end = 0; while (end < a.length - start && end < b.length - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
@@ -39,7 +39,7 @@ export function compare(before, after) {
   return rows;
 }
 // Only the changed lines, with 3 lines around them.
-export function hunks(rows, around = 3) {
+function hunks(rows, around = 3) {
   const out = [];
   let last = -Infinity;
   rows.forEach((r, i) => {
@@ -51,7 +51,7 @@ export function hunks(rows, around = 3) {
   });
   return out;
 }
-export function readPatch(text) {
+function readPatch(text) {
   const out = [];
   let left = 0; let right = 0; let [a, b] = [0, 0];
   for (const line of text.replace(/\r/g, '').split('\n')) {
@@ -75,7 +75,7 @@ const amount = (groups) => `<span class="amount"><span class="plus">+${count(gro
 const lines = (groups) => `<div class="lines" tabindex="0" role="group" aria-label="Changed lines">${groups.map((g) => `<div class="hunk">${g.title ? `<p class="d-at">${esc(g.title)}</p>` : ''}${g.map((r) => `<div class="${r.t === '+' ? 'd-add' : r.t === '-' ? 'd-del' : ''}"><i>${r.a ?? ''}</i><i>${r.b ?? ''}</i><b>${r.t === ' ' ? '' : r.t === '+' ? '+' : '&minus;'}</b><code>${esc(r.text) || ' '}</code></div>`).join('')}</div>`).join('')}</div>`;
 
 // ---------- code change ----------
-export const short = (hash) => (hash ? `<code class="hash" title="${esc(hash)}">${esc(hash.slice(0, 8))}</code>` : '');
+const short = (hash) => (hash ? `<code class="hash" title="${esc(hash)}">${esc(hash.slice(0, 8))}</code>` : '');
 const isPatch = (path) => /\.(diff|patch)$/i.test(path);
 // Every file of the change with its lines. A saved diff counts as the files that are inside it.
 function filesOf(data) {
@@ -127,7 +127,7 @@ function touchGraph(changes, now, before) {
 }
 
 // ---------- role book ----------
-export function roleBook(rows, s) {
+function roleBook(rows, s) {
   const word = (r) => ROLES[r].toLowerCase();
   const strip = (t) => t.replace(/^[^:]+: /, '');
   return `<div class="rolebook">${list(rows).filter((r) => ROLES[r.role]).map((r) => {

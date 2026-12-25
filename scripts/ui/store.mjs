@@ -36,7 +36,7 @@ export function files() {
 }
 // A prototype can read its own address, so it gets a key that opens only this one file.
 export const frameHref = (path, more = '') => `/file?path=${encodeURIComponent(path)}&frame${more}&t=${S.view.frames?.[path] ?? ''}`;
-export const link = (word) => (S.items.has(word) ? itemHref(word) : files().has(word) ? fileHref(word) : undefined);
+const link = (word) => (S.items.has(word) ? itemHref(word) : files().has(word) ? fileHref(word) : undefined);
 export const md = (text) => markdown(text, link);
 // Plain text with ids turned into links. No other markup.
 export const say = (text) => md(text).replace(/^<p>|<\/p>$/g, '');
@@ -77,7 +77,7 @@ export const stepMark = (s) => mark(s.status === 'skipped' ? 'skipped' : laneOf(
 export const testMark = (t) => `<span class="pill t-${esc(t.status)}">${{ green: 'Passes', red: 'Fails', planned: 'Not written yet' }[t.status] ?? esc(t.status)}</span>`;
 
 // ---------- time ----------
-export function ago(at) {
+function ago(at) {
   const m = Math.round((Date.now() - new Date(at)) / 60_000);
   if (!Number.isFinite(m)) return '';
   if (m < 1) return 'just now';

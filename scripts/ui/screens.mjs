@@ -38,11 +38,11 @@ export async function fileFor(id) {
   return all[has.indexOf(true)] ?? all[0];
 }
 export const source = (file, id) => frameHref(file, `&screen=${encodeURIComponent(id)}`);
-export const editHref = (file, id) => `#/design/${encodeURIComponent(file)}/${encodeURIComponent(id)}`;
+const editHref = (file, id) => `#/design/${encodeURIComponent(file)}/${encodeURIComponent(id)}`;
 
 // ---------- the map ----------
 const CARD = { w: 250, h: 232 };
-export function placeMap(screens) {
+function placeMap(screens) {
   const edges = screens.flatMap((s) => list(s.goesTo).map((g) => ({ from: s.id, to: g.to, label: g.on ? makeLabel(g.on, 20) : undefined })));
   const g = layout(screens.map((s) => ({ id: s.id, ...CARD })), edges, { gapX: 56, down: true });
   return {
@@ -175,7 +175,7 @@ export function looksSection() {
 <p class="sn-acts"><label>Main color <input type="color" data-sn-accent value="${accent || '#1d4ed8'}"></label><button type="button" class="button small" data-sn-own>Use each look's own color</button></p>
 <ul>${looks().length ? [...looks()].sort((a, b) => fits(a) - fits(b)).map((l) => `<li><h3>${esc(l.name)}</h3>${sample(l, accent)}<p>${esc(l.note)} <span class="quiet">For: ${l.kinds.map((k) => esc(KIND_NAME[k]?.toLowerCase() ?? k)).join(', ')}.</span></p><button type="button" class="button small" data-sn-use="${esc(l.id)}">Use this look</button></li>`).join('') : '<li data-sn-wait>Loading.</li>'}</ul></section>`;
 }
-export function lookRequest(look, color = '') {
+function lookRequest(look, color = '') {
   const v = { ...look.vars, ...(color && { accent: color, accentInk: inkOn(color) }) };
   return `Use the look "${look.name}" for the prototype. ${look.note} Colors: ground ${v.ground}, panel ${v.panel}, text ${v.ink}, soft text ${v.soft}, lines ${v.line}, main color ${v.accent} with ${v.accentInk} text. Corners ${v.radius}. Font ${v.font}. ${v.density === 'compact' ? 'Dense layout.' : 'Roomy layout.'}`;
 }

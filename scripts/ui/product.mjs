@@ -102,7 +102,7 @@ export const screenStates = () => table(['Screen', 'While loading', 'When empty'
 
 // ---------- threats and tests ----------
 const RISK = { high: 'High', medium: 'Medium', low: 'Low' };
-export const threatTable = () => table(['Threat', 'Risk', 'The attack', 'Our defence', 'Attacks', 'Proof'], ['high', 'medium', 'low'].flatMap((x) => model('threats').filter((t) => t.severity === x)).map((t) => [
+const threatTable = () => table(['Threat', 'Risk', 'The attack', 'Our defence', 'Attacks', 'Proof'], ['high', 'medium', 'low'].flatMap((x) => model('threats').filter((t) => t.severity === x)).map((t) => [
   `${ref(t.id)}${t.stride ? `<div class="quiet">${esc(t.stride)}</div>` : ''}`, `<span class="pill risk-${esc(t.severity)}">${RISK[t.severity]}</span>`, say(t.attack), say(t.defence), refs(t.touches, { title: false }),
   greenFor(t.id) ? '<span class="pill t-green">Test passes</span>' : t.severity === 'high' ? '<span class="missing">No passing test</span>' : '<span class="quiet">No test</span>']), 'matrix');
 export const threats = () => page('Threats', 'How somebody could attack the app, what stops them, and the test that proves it.', acts('Add a threat') + (model('threats').length ? `${counts([[model('threats').filter((t) => t.severity === 'high' && !greenFor(t.id)).length, 'very bad and not proven', 'high'], [model('threats').filter((t) => t.severity !== 'high' && !greenFor(t.id)).length, 'less bad, not proven', 'medium'], [model('threats').filter((t) => greenFor(t.id)).length, 'stopped, proven by a test', 'ok']])}<div class="risk-top">${riskMap()}<p class="key"><span>Up: it hurts more.</span><span>Right: it is easier to do.</span><span>${mark('done', '')} Stopped, a test proves it</span><span>${mark('you', '')} Not proven yet</span></p></div>`
