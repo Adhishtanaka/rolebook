@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+// Runs the checks that the user approved, on a clean commit of a slice, and writes the proof for its review.
+// Not a command of factory.mjs on purpose: running project commands must ask the user for permission.
+import { spawn } from 'node:child_process';
+import { closeSync, openSync, readSync, realpathSync, statSync } from 'node:fs';
+import { join, resolve, sep } from 'node:path';
+import { hashFile } from './chain.mjs';
+import { CHECKS_FILE, SLICE_ID, UserError, activeRun, approvedChecks, fail, findProject, git, load, proofFile, readChecks, readJson, writeJson } from './core.mjs';
+import { SECRET_VALUE } from './model.mjs';
+import { hide } from './rules.mjs';
+
+const HIDDEN = 'Output hidden: it looked like it holds a key.';
+
+function workTree(dir, given) {
+  let trees, path;
+  try {
+    trees = git(dir, ['worktree', 'list', '--porcelain', '-z']).split('\0').filter((l) => l.startsWith('worktree ')).map((l) => l.slice(9));
+    path = realpathSync(resolve(given ?? dir));
+  } catch { trees = []; }
+  const real = (p) => { try { return realpathSync(p); } catch { return null; } };
+  if (!path || !trees.some((t) => real(t) === path)) fail(`${given ?? dir} is not a work tree of the git repo of this project. See: git worktree list`);
+  return path;
+}
+
+function stateOf(path) {
+  const read = (...args) => { try { return git(path, args).trim(); } catch { return ''; } };
+  const commit = read('rev-parse', '--verify', 'HEAD') || fail(`${path} has no commit yet. Commit the work first.`);
+  return { commit, branch: read('rev-parse', '--abbrev-ref', 'HEAD'), dirty: git(path, ['status', '--porcelain', '--untracked-files=normal']).trim() !== '' };
+}
+
+let running; // the process group of the check that runs now
+const killGroup = () => { try { process.kill(-running.pid, 'SIGKILL'); } catch { running?.kill('SIGKILL'); } };
+
+// shortcut: process groups are POSIX; on Windows only the shell itself is stopped. Use taskkill if Windows matters.
+function run({ name, command, timeout }, cwd) {
+  return new Promise((done) => {
+    const start = Date.now();
+    let out = '';
+    let timedOut = false;
+    let grace;
+    const child = running = spawn(command, { cwd, shell: true, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', (c) => { out = (out + c).slice(-20_000); });
+    const timer = setTimeout(() => { timedOut = true; killGroup(); }, timeout * 1000);
+    child.on('exit', () => {
+      killGroup(); // nothing that the check started stays alive
+      grace = setTimeout(() => { child.stdout.destroy(); child.stderr.destroy(); }, 1000); // a process that left the group can hold the pipe
+    });
+    child.on('error', (err) => { out += err.message; });
+    child.on('close', (code) => {
+      clearTimeout(timer); clearTimeout(grace);
+      const tail = SECRET_VALUE.test(out) ? HIDDEN : out.replace(/\n$/, '').split('\n').slice(-40).join('\n').slice(-4000);
+      done({ name, command, exit: timedOut ? code || 1 : code ?? 1, ms: Date.now() - start, tail, timedOut });
+    });
+  });
+}
+
+// Log files that the app writes while the checks run. Errors in them are shown, they do not fail the run.
+function readLogs(dir) {
+  const logs = readJson(join(dir, CHECKS_FILE)).logs ?? [];
+  const good = (l) => [l?.name, l?.file].every((v) => typeof v === 'string' && v.trim()) && ['browser', 'server', 'app'].includes(l.kind);
+  if (!Array.isArray(logs) || logs.length > 10 || !logs.every(good)) fail(`${CHECKS_FILE} has bad logs. Use "logs": [{"name": "Server", "file": "logs/server.log", "kind": "browser|server|app"}], at most 10.`);
+  return logs;
+}
+// Size of a log file, or null if it is not a file inside the work tree (a link must not lead outside).
+function logSize(tree, file) {
+  try {
+    const real = realpathSync(resolve(tree, file));
+    const info = statSync(real);
+    return real.startsWith(realpathSync(tree) + sep) && info.isFile() ? { real, size: info.size } : null;
+  } catch { return null; }
+}
+function newLines(tree, { name, kind, file }, before) {
+  const now = logSize(tree, file);
+  if (!now) return { name, kind, file, missing: true, lines: 0, errors: [], tail: [] };
+  const from = Math.max(now.size < before ? 0 : before, now.size - 1e6); // smaller: the file was started again
+  const data = Buffer.alloc(now.size - from);
+  const fd = openSync(now.real, 'r');
+  try { readSync(fd, data, 0, data.length, from); } finally { closeSync(fd); }
+  const lines = data.toString('utf8').replace(/-----BEGIN[\s\S]*?(-----END[^\n]*|$)/g, '[hidden]').split('\n').filter((l) => l.trim());
+  const safe = (list) => list.map((l) => hide(l).slice(0, 400));
+  const errors = lines.filter((l) => /error|exception|fatal|panic|unhandled|uncaught|traceback|\bfail(ed|ure)?\b|\bERR\b/i.test(l));
+  return { name, kind, file, lines: lines.length, errors: safe(errors.slice(-30)), tail: safe(lines.slice(-60)) };
+}
+
+async function main(id, given) {
+  if (!SLICE_ID.test(id ?? '')) fail('Use: check.mjs <slice id> [worktree path]. A slice id has only letters, digits and "-", at most 40.');
+  const dir = findProject();
+  const checks = readChecks(dir);
+  const approved = approvedChecks(dir);
+  if (!approved.whole) fail('.factory/chain.jsonl was edited, so no approval can be trusted. Tell the user.');
+  if (approved.hash !== hashFile(dir, CHECKS_FILE)) fail(`The user has not approved this version of ${CHECKS_FILE}. Put it in the files of a review first.`);
+  const path = workTree(dir, given);
+  const file = proofFile(dir, activeRun(load(dir)), id);
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => { if (running) killGroup(); process.exit(1); });
+  const logs = readLogs(dir).map((log) => ({ log, size: logSize(path, log.file)?.size ?? 0 }));
+  const before = stateOf(path);
+  const results = [];
+  for (const check of checks) {
+    const result = await run(check, path);
+    results.push(result);
+    console.log(`${result.exit === 0 ? 'PASS' : 'FAIL'}  ${result.name}  (${result.timedOut ? `stopped after ${check.timeout} s` : `exit ${result.exit}`}, ${(result.ms / 1000).toFixed(1)} s)`);
+  }
+  const after = stateOf(path);
+  const clean = !before.dirty && !after.dirty && before.commit === after.commit;
+  const ok = clean && results.every((r) => r.exit === 0);
+  writeJson(file, { slice: id, branch: after.branch, commit: after.commit, clean, at: new Date().toISOString(), checks: results, ...(logs.length && { logs: logs.map(({ log, size }) => newLines(path, log, size)) }), ok });
+  if (!clean) console.log('NOT CLEAN: there are changes that are not committed (before or after the checks), or the commit moved. Commit, or ignore the files that the checks make. A log file must be ignored by Git too.');
+  console.log(`${ok ? 'OK' : 'NOT OK'}  ${id} at ${after.commit.slice(0, 8)}. Proof: ${file}`);
+  if (!ok) process.exitCode = 1;
+}
+
+try {
+  await main(...process.argv.slice(2));
+} catch (err) {
+  if (!(err instanceof UserError)) throw err;
+  console.error(err.message);
+  process.exitCode = 1;
+}
