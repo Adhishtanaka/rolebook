@@ -1,0 +1,18 @@
+/* sequence diagrams. The fill behind a text must match what is around it, so it is never see-through. */
+.drawing { --fail: color-mix(in srgb, var(--bad) 7%, var(--ground)); }
+.sq-life { stroke: color-mix(in srgb, var(--soft) 45%, transparent); stroke-width: 1.5; stroke-dasharray: 3 4; fill: none; }
+.sq-frame { fill: var(--fail); } .sq-side { stroke: var(--bad); stroke-width: 3; } .sq-band { fill: color-mix(in srgb, var(--bad) 15%, var(--ground)); }
+.sq-out { fill: var(--ground); } .sq-in { fill: var(--fail); }
+.sq-arrow { fill: none; stroke: var(--work); stroke-width: 2; } .sq-back { stroke-dasharray: 5 4; } .sq-bad .sq-arrow { stroke: var(--bad); } .sq-tip { fill: none; stroke: var(--work); stroke-width: 1.5; } .sq-tip.bad { stroke: var(--bad); }
+.sq-msg text { fill: var(--ink); font: 13.5px var(--body); text-anchor: middle; } .sq-self text { text-anchor: start; }
+.sq-title text { fill: var(--ink); font: 700 13.5px var(--display); } .sq-stop text { fill: var(--bad); font: 700 12.5px var(--display); }
+.sq-link { cursor: pointer; } .sq-link text { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 2px; }
+.sq-link:hover .sq-arrow, .sq-link:focus-visible .sq-arrow { stroke: var(--ink); stroke-width: 2.5; }
+.sq-link:focus-visible { outline: none; } .sq-link:focus-visible rect { stroke: var(--you); stroke-width: 2; }
+.sq-head { height: 100%; overflow-wrap: anywhere; text-align: center; padding: 0 6px; }
+.sq-head small { padding: 0; }
+/* an attack: who attacks, what is really sent, and where it is stopped */
+.sq-head.sq-attacker { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+.sq-msg text.sq-sends { fill: var(--soft); font: 12.5px var(--code); }
+.sq-halt-box { fill: var(--bad-bg); stroke: var(--bad); stroke-width: 1.5; } .sq-halt-sign { fill: var(--bad); } .sq-halt-bar { stroke: var(--bad-bg); stroke-width: 3; fill: none; }
+.sq-halt text { fill: var(--ink); font: 13px var(--body); } .sq-halt text.sq-halt-word { fill: var(--bad); font: 700 13.5px var(--display); }
