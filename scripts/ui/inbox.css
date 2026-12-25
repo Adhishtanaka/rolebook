@@ -1,4 +1,5 @@
 /* The inbox (ib-) and the questions one at a time (q-). Loaded after app.css. */
+.ib-about { max-width: 82ch; margin: 0 0 24px; } .ib-about h2 { margin: 0 0 6px; font-size: 17px; } .ib-about p { line-height: 1.6; overflow-wrap: anywhere; }
 .ib { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 24px; align-items: start; }
 .ib-group { margin-bottom: 10px; }
 .ib-group > summary { padding: 8px 12px; border-radius: 8px; background: var(--ground); color: var(--soft); font-weight: 600; cursor: pointer; }
@@ -32,6 +33,7 @@
   .ib { grid-template-columns: minmax(0, 1fr); }
   .ib-item { position: static; max-height: none; overflow: visible; padding: 0 0 20px; border: 0; }
   .ib-one .ib-list, .ib:not(.ib-one, .ib-none) .ib-item { display: none; }
+  .ib-about:has(+ .ib-one) { display: none; }
   .ib-back { display: inline-block; padding: 8px 0; }
   .ib-body { margin-top: 12px; }
 }

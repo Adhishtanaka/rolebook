@@ -105,7 +105,7 @@ Team of real people: 1 person wears every hat, one at a time. 2 to 4: one is PM 
 
 1. `context <step>`. Read all of it, and the approved files you need.
 2. Write `.factory/<run id>/<step>.decide.json`. Open the decide gate. The run id is in the first line of `status`, for example `001-new`.
-3. Make the deliverable. Follow the user's answers. If `context` lists model sections, update `.factory/model.json` and run `model` until it passes. See [references/model.md](references/model.md).
+3. Make the deliverable. Follow the user's answers. If `context` lists model sections, update `.factory/model.json` and run `model` until it passes. See [references/model.md](references/model.md). In the step `problem`, write `notes.about` there: 3 to 5 sentences on what we build.
 4. If `context` says the step needs a reviewer, run a new review agent (see above). Give it the requirement files, the user's decisions and the files or diff to check. Fix what is real.
 5. Write `.factory/<run id>/<step>.review.json`. Open the review gate.
 6. After approval, commit. Then start the next step.

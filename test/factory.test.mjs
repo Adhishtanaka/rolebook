@@ -214,6 +214,7 @@ test('the model check finds each kind of gap', () => {
   broken((m) => { m.threats[0].impact = []; }, /needs "impact"/);
   broken((m) => { m.issues[0].impact[0].level = 'huge'; }, /each row of impact needs/);
   broken((m) => { delete m.issues[0].affected; }, /needs "affected"/);
+  broken((m) => { m.notes.about = 'A site for rooms. It costs $1.50 a night.'; }, /3 sentences/);
   broken((m) => { delete m.notes.accounts.delete; }, /no use case for "Delete my account"/);
   broken((m) => { delete m.tables.find((t) => t.id === 'rooms').life.change; }, /rooms: no use case for "is changed"/);
   broken((m) => { delete m.settings[0].rotate; }, /SET-1: needs "rotate"/);

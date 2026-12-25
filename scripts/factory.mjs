@@ -70,6 +70,7 @@ function context(id) {
   const run = activeRun(state);
   const step = getStep(run, id);
   const out = [`# ${step.title}  (step: ${id}, status: ${step.status}, size: ${step.size})`, `App: ${state.app}. Work: ${run.title}`];
+  try { const about = readModel(dir)?.notes?.about; if (about) out.push(`What we are building: ${about}`); } catch { /* the check of the model says what is wrong */ }
   const kinds = run.kinds ?? state.runs.findLast((r) => r.kinds)?.kinds;
   if (kinds) out.push(`What the user builds: ${kinds.map((k) => KINDS[k]).join(', ')}. Read ${join(PLUGIN, 'skills/factory/references/platforms.md')} for what this means in each step.`);
   if (step.slices_done) out.push(`Slices already approved: ${step.slices_done.join('; ')}`);

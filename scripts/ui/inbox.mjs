@@ -85,6 +85,12 @@ function calm() {
   return `<div class="ib-body"><h1>Nothing waits for you</h1><p>${doing}</p></div>`;
 }
 
+// What we build, in the words of the product manager. Always on top, so nobody starts work without it.
+function about() {
+  const text = S.view.model.notes?.about;
+  return `<section class="ib-about" aria-label="What we are building"><h2>What we are building</h2>${text ? `<p>${say(text)}</p>` : `<p class="quiet">Nobody has described ${esc(S.view.app)} yet. ${prompt('ask', 'Ask Claude to describe it')}</p>`}</section>`;
+}
+
 export function inboxPage(id) {
   const all = items();
   const asked = id ? all.find((x) => x.id === id) : undefined;
@@ -94,7 +100,7 @@ export function inboxPage(id) {
     return rows.length ? `<details class="ib-group" data-ib-group="${g}" ${shown[g] || current?.group === g ? 'open' : ''}><summary>${title} <span class="ib-n">${rows.length}</span></summary><ul>${rows.map((x) => row(x, current)).join('')}</ul></details>` : '';
   }).join('');
   const gone = id && !asked ? '<div class="ib-body"><h1>This is not waiting any more</h1><p><a href="#/">Go to the inbox</a></p></div>' : '';
-  return `<div class="ib ${id ? 'ib-one' : ''} ${all.some(waits) ? '' : 'ib-none'}"><nav class="ib-list" aria-label="Inbox">${groups}</nav><section class="ib-item" aria-label="Open item">${id ? '<a class="ib-back" href="#/">Back to the list</a>' : ''}${current ? detail(current, all) : gone || calm()}</section></div>`;
+  return `${about()}<div class="ib ${id ? 'ib-one' : ''} ${all.some(waits) ? '' : 'ib-none'}"><nav class="ib-list" aria-label="Inbox">${groups}</nav><section class="ib-item" aria-label="Open item">${id ? '<a class="ib-back" href="#/">Back to the list</a>' : ''}${current ? detail(current, all) : gone || calm()}</section></div>`;
 }
 
 const isTyping = (el) => Boolean(el?.closest?.('input, textarea, select, [contenteditable]'));

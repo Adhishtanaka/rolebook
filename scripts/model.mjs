@@ -99,17 +99,6 @@ export function neighbours(items) {
   for (const item of items.values()) for (const to of linksOf(item)) if (items.has(to)) { near.get(item.id).add(to); near.get(to).add(item.id); }
   return near;
 }
-// Items reached from one item, per type. It never walks through an actor or a system part, because those connect everything.
-export function trace(items, near, id, depth = 2) {
-  const seen = new Set([id]);
-  let edge = [id];
-  for (let i = 0; i < depth; i++) {
-    edge = edge.flatMap((x) => (x !== id && ['actors', 'parts', 'tables', 'flows', 'policies'].includes(items.get(x).type) ? [] : [...near.get(x)])).filter((x) => !seen.has(x) && seen.add(x));
-  }
-  seen.delete(id);
-  return [...seen].map((x) => items.get(x));
-}
-
 // Shapes of real keys. Names and descriptions never look like this.
 export const SECRET_VALUE = /sk_(live|test)_\w{8}|AKIA[0-9A-Z]{12}|gh[pousr]_\w{20}|xox[abp]-\w{8}|-----BEGIN|:\/\/[^\s:/"]+:[^\s@"]+@/;
 const isMust = (r) => r.priority === 'must';
@@ -138,6 +127,7 @@ export function checkModel(model, ready = Object.keys(TYPES), v = 3) {
   // A service may have no screens, a command line tool may have no API: the reason is written in notes.
   const without = { screens: text(model.notes?.noScreens), endpoints: text(model.notes?.noEndpoints) };
   const need = (section) => { if (on(section) && !without[section] && !list(model[section]).length) say('model', `there is no ${TYPES[section].label.toLowerCase()} yet`); };
+  if (v >= 3 && on('requirements') && (String(model.notes?.about ?? '').match(/[^.!?。！？।]{8,}(?:[.!?](?=\s|$)|[。！？।])/g) ?? []).length < 3) say('model', 'notes.about must say in 3 sentences or more what we build: what it is and for whom, what people do with it, and what we do not build');
   for (const s of ['requirements', 'actors', 'usecases', 'parts', 'endpoints', 'screens', 'threats', 'tests', 'slices', 'issues']) need(s);
 
   for (const r of list(model.requirements)) {
@@ -427,7 +417,7 @@ function checkFlows(model, { items, typeIs, say, on }) {
   const drawn = new Set(list(model.flows).map((f) => f.usecase));
   for (const u of cases.values()) if (list(u.reqs).some((r) => must.has(r)) && !drawn.has(u.id) && !text(u.noFlow)) say(u.id, 'no sequence shows this use case. Add one, or write noFlow with the reason');
 }
-export const APP_POLICIES = { privacy: 'Privacy policy', terms: 'Terms of use', cookies: 'Cookies', delete: 'Delete your account and data', support: 'Support and contact' };
+const APP_POLICIES = { privacy: 'Privacy policy', terms: 'Terms of use', cookies: 'Cookies', delete: 'Delete your account and data', support: 'Support and contact' };
 const webUrl = (v) => text(v) && /^https?:\/\/\S+$/.test(v);
 // Rules of the app (public pages), of the services it uses, and inside the project.
 function checkPolicies(model, { say, on }) {

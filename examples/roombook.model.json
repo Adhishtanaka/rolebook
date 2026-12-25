@@ -168,5 +168,5 @@
     {"id": "POL-MONEY", "kind": "rule", "title": "Money is whole cents", "covers": ["bookings", "payments"], "note": "Never a float. Keep the currency next to the amount", "checked": "2026-12-20"},
     {"id": "POL-LOGS", "kind": "rule", "title": "No personal data in logs", "covers": ["P-OBS", "P-API"], "note": "Log ids, never names or email addresses", "checked": "2026-12-20"}
   ],
-  "notes": {"accounts": {"create": "UC-7", "confirm": "UC-7", "signIn": "UC-8", "signOut": "UC-8", "forgot": "UC-9", "change": "UC-10", "copy": "UC-11", "delete": "UC-12", "block": "UC-14"}}
+  "notes": {"about": "RoomBook is a website where guests find and book rooms from small hosts. Guests search free rooms by date and number of people, pay online, and can cancel and get their money back by clear rules. Hosts add their rooms and change them or take them down. Most important: one room never has two bookings for the same night, and a refund is never paid twice.", "accounts": {"create": "UC-7", "confirm": "UC-7", "signIn": "UC-8", "signOut": "UC-8", "forgot": "UC-9", "change": "UC-10", "copy": "UC-11", "delete": "UC-12", "block": "UC-14"}}
 }

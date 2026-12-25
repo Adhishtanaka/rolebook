@@ -59,7 +59,7 @@ The file is one object. Each section is a list. `notes` is the only other key.
   "slices": [{"id": "S-1", "title": "Book a room", "covers": ["UC-2"], "needs": [], "status": "done"}],
   "issues": [{"id": "BUG-142", "title": "One night too low", "severity": "SEV2", "status": "open", "covers": ["REQ-3"], "affected": "37 of 1,204 bookings", "cause": "Nights were counted in hours", "impact": [{"area": "money", "level": "high", "text": "37 guests paid one night too little"}], "note": "Steps, expected and actual"}],
   "settings": [{"id": "SET-1", "name": "DATABASE_URL", "title": "Database address and password", "secret": true, "purpose": "The API opens the database", "usedBy": ["P-API"], "owner": "DevOps engineer", "where": "Secret manager of the host", "readers": "API server only", "rotate": "Second user, restart, remove the old user", "environments": {"local": "Local database", "staging": "Staging database", "production": "Production database"}}],
-  "notes": {"noAccounts": "Only an example of the format"}
+  "notes": {"about": "RoomBook is a website where guests book rooms from small hotels. Guests search by date, pay online and can cancel. Version 1 has no mobile app.", "noAccounts": "Only an example of the format"}
 }
 ```
 
@@ -88,6 +88,7 @@ You write a few short fields. The page draws the picture, the risk map, and how 
 - `flows`: one for each use case that has a must-have. Who calls whom, in order. `from` and `to` are actors or parts, and two parts must be connected in `parts`. `back: true` is an answer. `paths` are the ways it goes wrong: `id` is the failure id of the use case, `after` the number of the step where it starts, `ends` if nothing follows. `ref` is the screen or endpoint of the arrow. The page draws it. If a use case has no sequence, write `noFlow` with the reason on the use case.
 - `policies`: `app` is a page of our own (topic `privacy`, `terms`, `cookies`, `delete`, `support`; status `missing`, `draft`, `ready`), `service` is an official rule page of a service that we use, `rule` is a rule that items must follow (`covers`). Open each link before you write it, and put the date in `checked`. Before launch each app topic is `ready` with its link, or `notes.policies.<topic>` says `n/a: reason`. You write drafts. It is not legal advice, so tell the user to let a professional read them.
 - A screen may have `kind`: `web`, `desktop`, `mobile` or `cli`.
+- `notes.about` is due with `requirements`, but write it already in the step `problem`. 3 to 5 full sentences in simple words: what the app is and for whom, what people do with it, what matters most, and what we do not build. It is on top of the inbox, and `context` gives it to every agent. Update it when the product changes.
 - `notes.noScreens` and `notes.noEndpoints` hold the reason when the product has none.
 
 ## No forgotten use cases
