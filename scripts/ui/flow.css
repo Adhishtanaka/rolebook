@@ -1,0 +1,66 @@
+/* The flow page: cards on one vertical line. */
+.fl-line, .fl-rows, .fl-side ul { list-style: none; }
+.fl-line { max-width: 520px; margin: 0 auto; padding: 0; }
+.fl-item, .fl-side, .fl-group { position: relative; }
+.fl-item { padding-top: 30px; }
+/* The line into a card, and its arrow head. */
+.fl-item::before, .fl-side::before, .fl-group::before { content: ""; position: absolute; left: 50%; top: 0; width: 2px; margin-left: -1px; background: var(--line); }
+.fl-item::before { height: 30px; }
+.fl-item::after { content: ""; position: absolute; left: 50%; top: 23px; border: 5px solid transparent; border-top: 7px solid var(--soft); border-bottom: 0; margin-left: -5px; }
+.fl-side::before, .fl-group::before { bottom: 0; }
+.fl-group:first-child::before { display: none; }
+.fl-group { padding: 22px 0 0; min-height: 44px; }
+.fl-group span { display: block; width: calc(50% - 14px); text-align: right; font-size: 13px; color: var(--soft); }
+.fl-card, .fl-split, .fl-slice { background: var(--raise); border: 1px solid var(--line); border-radius: 12px; }
+.fl-card { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; text-decoration: none; scroll-margin: 70px 0 150px; }
+.fl-card:hover, .fl-slice:hover { border-color: var(--soft); }
+.fl-card[aria-current] { background: var(--sunk); border-color: var(--ink); }
+.fl-now { border-width: 2px; }
+.fl-claude { border-color: var(--work); }
+.fl-you { border-color: var(--you); }
+.fl-again { border-color: var(--bad); }
+.fl-top, .fl-foot, .fl-who, .fl-state, .fl-split p, .fl-acts { display: flex; align-items: center; gap: 8px; }
+.fl-top, .fl-foot { justify-content: space-between; flex-wrap: wrap; }
+.fl-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 8px; background: var(--sunk); border: 1px solid var(--line); }
+.fl-who { padding: 3px 10px 3px 4px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; }
+.fl-who small { color: var(--soft); }
+.fl-title { font: 700 17px var(--display); }
+.fl-text { color: var(--soft); }
+.fl-state { font-size: 13px; }
+.fl-helps { display: flex; align-items: center; gap: 3px; }
+.fl-split { overflow: hidden; }
+.fl-split p { padding: 12px 16px; }
+.fl-split dl { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); text-align: center; }
+.fl-split dl div { padding: 8px; }
+.fl-split dl div + div { border-left: 1px solid var(--line); }
+.fl-split dd { font-size: 13px; color: var(--soft); }
+/* Skipped steps: the main line goes on, the chips hang beside it. */
+.fl-side { padding: 14px 0 0 calc(50% + 34px); }
+.fl-side ul { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 0; }
+.fl-side ul li { position: relative; }
+.fl-side ul li::before { content: ""; position: absolute; right: 100%; top: 50%; width: 34px; border-top: 2px dashed var(--line); }
+.fl-chip { display: inline-block; padding: 2px 10px; border: 1px dashed var(--line); border-radius: 999px; font-size: 13px; color: var(--soft); text-decoration: none; scroll-margin: 70px 0 150px; }
+.fl-chip[aria-current] { border-color: var(--ink); color: var(--ink); }
+.fl-rows { display: flex; flex-direction: column; gap: 18px; padding: 0; }
+.fl-rows li { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.fl-rows li + li::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 2px; height: 18px; margin-left: -1px; background: var(--line); }
+.fl-slice { position: relative; flex: 1 1 140px; max-width: 250px; display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; font-size: 13px; text-decoration: none; }
+.fl-slice.fl-done, .fl-slice.fl-later { border-color: var(--line); }
+.fl-slice small { color: var(--soft); }
+.fl-panel { position: relative; margin-top: 10px; padding: 16px; font-size: 13.5px; border: 1px solid var(--soft); border-radius: 12px; background: var(--panel); overflow-wrap: anywhere; }
+.fl-side:has(.fl-panel) { padding-left: 0; }
+.fl-side:has(.fl-panel) ul { padding-left: calc(50% + 34px); }
+.fl-panel h2 { margin: 6px 0; }
+.fl-panel h3 { margin-top: 14px; font-size: 13px; color: var(--soft); }
+.fl-panel ul { padding-left: 18px; }
+.fl-acts { flex-wrap: wrap; margin-top: 16px; }
+@media (min-width: 1180px) {
+  .fl-open { padding-right: 350px; }
+  .fl-panel { position: fixed; z-index: 3; right: 24px; top: 68px; width: 330px; max-height: calc(100vh - 170px); overflow: auto; margin: 0; }
+}
+@media (max-width: 760px) {
+  .fl-side { padding-left: calc(50% + 18px); }
+  .fl-side ul li::before { width: 18px; }
+  .fl-side:has(.fl-panel) { padding-left: 0; }
+  .fl-side:has(.fl-panel) ul { padding-left: calc(50% + 18px); }
+}

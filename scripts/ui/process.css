@@ -1,0 +1,19 @@
+/* The Process page (pr-). Loaded after app.css. */
+.pr-top { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start; }
+.pr-top .sheet { max-height: none; }
+.pr-rest h2 { margin-bottom: 4px; }
+.pr-rest ul { display: grid; gap: 6px; margin-top: 14px; list-style: none; }
+.pr-rest .phase { min-height: 40px; }
+.pr-flows { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 32px; align-items: start; }
+.pr-flow h3 { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.pr-flow ol { list-style: none; }
+.pr-flow li { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding-top: 14px; }
+.pr-flow li:not(:last-child)::before { content: ""; position: absolute; left: 13px; top: 42px; bottom: -14px; width: 2px; background: var(--line); }
+.pr-n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--c, var(--soft)) 18%, var(--panel)); color: var(--c, var(--ink)); font: 600 13px var(--display); }
+.pr-ask .pr-n { position: relative; z-index: 1; background: none; color: var(--you); }
+.pr-ask .pr-n::before { content: ""; position: absolute; z-index: -1; inset: 3px; border: 1.5px solid var(--you); border-radius: 4px; background: var(--panel); transform: rotate(45deg); }
+.pr-flow small { color: var(--c); font-weight: 600; }
+.pr-ask p:first-child { padding-top: 3px; font-weight: 600; }
+.pr-back { color: var(--you); font-size: 13px; }
+.pr-also { margin-top: 3px; color: var(--bad); font-size: 13px; }
+@media (max-width: 1000px) { .pr-top { grid-template-columns: minmax(0, 1fr); } }
