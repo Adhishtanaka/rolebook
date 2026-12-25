@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="250" viewBox="0 0 760 250" role="img" aria-label="Test pyramid"><style>:root{--bg:#fbfcfd;--fg:#1b2530;--mut:#55636f;--line:#cfd8df;--ln2:#6d7c89;--card:#fff;--soft:#eef3f6;--ac:#0b6475;--acs:#d9eef2;--ok:#1d6b3c;--oks:#dcf0e2;--bad:#a32a22;--bads:#fae3e0;--warn:#7d5200;--warns:#fbeccb;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#11171c;--fg:#dfe6eb;--mut:#9cabb7;--line:#33414c;--ln2:#8597a5;--card:#182027;--soft:#1c262e;--ac:#74cbdc;--acs:#173e47;--ok:#86d5a0;--oks:#193d28;--bad:#f4a097;--bads:#4b2320;--warn:#ecc471;--warns:#46360f}}
+.dia{border:1px solid var(--line);border-radius:6px;background:var(--card);overflow:hidden}
+figcaption{padding:9px 16px;font-size:15px;color:var(--mut);border-top:1px solid var(--line)}
+
+text{font:14px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.hd{font-weight:700}.lb{fill:var(--mut);font-size:13px}.mo{font:13px var(--mono)}
+.bx{fill:var(--soft);stroke:var(--ln2);stroke-width:1.3}
+.bx.a{fill:var(--acs);stroke:var(--ac)}.bx.ok{fill:var(--oks);stroke:var(--ok)}.bx.bad{fill:var(--bads);stroke:var(--bad)}.bx.w{fill:var(--warns);stroke:var(--warn)}
+.bx.zone{fill:none;stroke-dasharray:6 5}
+.ln{fill:none;stroke:var(--ln2);stroke-width:1.5}.ln.bad{stroke:var(--bad)}.dash{stroke-dasharray:6 5}
+.ah{fill:var(--ln2)}</style><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs><path class="bx bad" d="M380 10L440 70H320Z"/><path class="bx w" d="M314 76H446L506 136H254Z"/><path class="bx a" d="M248 142H512L590 220H170Z"/><text class="hd" x="380" y="58" text-anchor="middle">E2E</text><text class="hd" x="380" y="112" text-anchor="middle">Integration</text><text class="hd" x="380" y="188" text-anchor="middle">Unit</text><text class="lb" x="530" y="45" text-anchor="start">few, slow: 5 to 10 main user paths</text><text class="lb" x="530" y="112" text-anchor="start">some: API + real database</text><text class="lb" x="605" y="188" text-anchor="start">many, fast: rules</text><text class="lb" x="10" y="45" text-anchor="start">Slower, closer to real use</text><text class="lb" x="10" y="188" text-anchor="start">Faster, easy to debug</text><text class="lb" x="380" y="243" text-anchor="middle">Load and security tests sit beside the pyramid and run on a schedule or before a big release.</text></svg>
