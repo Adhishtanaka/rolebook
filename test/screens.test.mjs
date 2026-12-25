@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const ROOT = join(import.meta.dirname, '..');
 const read = (file) => readFileSync(join(ROOT, file), 'utf8');
 // Browser modules import '/ui/...'. Only the pure helpers are used here, so the imports are replaced by stubs.
-const stubs = 'const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", \'"\': "&quot;" })[c]); const list = (v) => (Array.isArray(v) ? v : []); const S = { process: null, view: { kinds: [] } };';
+const stubs = 'const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", \'"\': "&quot;" })[c]); const list = (v) => (Array.isArray(v) ? v : []); const S = { process: null, view: { kinds: [], app: "Corner <Cut>" }, items: new Map([["UC-1", { type: "usecases", title: "Book a visit" }]]) };';
 const ui = await import(`data:text/javascript,${encodeURIComponent(stubs + read('scripts/ui/screens.mjs').replace(/^import .*$/gm, ''))}`);
 const looks = JSON.parse(read('data/looks.json'));
 
@@ -65,4 +65,12 @@ test('a screen that is not drawn is reported, and nothing is hidden', () => {
   const { all, sent } = run([['A', false]], 'Z');
   assert.equal(all[0].hidden, false);
   assert.deepEqual(sent, [{ from: 'only', id: 'Z', found: false }]);
+});
+
+test('the pictures of the looks use the words of the project', () => {
+  for (const look of looks) {
+    const html = ui.sample(look);
+    assert.doesNotMatch(html, /RoomBook|Find a room|Lake view|Hill house|undefined/, look.id);
+    assert.match(html, /Corner &lt;Cut&gt;.*Book a visit.*First thing/s, look.id);
+  }
 });

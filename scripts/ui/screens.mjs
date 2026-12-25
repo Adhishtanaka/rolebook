@@ -158,9 +158,13 @@ export function sample(look, color = '') {
   const v = { ...look.vars, ...(/^#[0-9a-f]{6}$/i.test(color) && { accent: color, accentInk: inkOn(color) }) };
   const style = VARS.map((k) => `--lk-${k}:${v[k]}`).join(';');
   const cli = list(look.kinds).join() === 'cli';
+  // Words of this project, so the picture is about your app.
+  const app = S.view?.app || 'Your app';
+  const own = [...S.items.values()].filter((i) => ['screens', 'usecases'].includes(i.type)).map((i) => String(i.title)).filter((t, i, all) => all.indexOf(t) === i);
+  const [one, two] = [...own, 'First thing', 'Second thing'].map((t) => esc(t.length > 24 ? `${t.slice(0, 23)}…` : t));
   const body = cli
-    ? '<span class="sn-s-head">RoomBook</span><span class="sn-s-text">$ roombook search --city Kandy</span><span class="sn-s-card"><span class="sn-s-row sn-s-on"><span>&gt; Lake view room</span><span>$42</span></span><span class="sn-s-row"><span>  Hill house</span><span>$58</span></span></span><span class="sn-s-text sn-s-soft">2 rooms. Enter to book, q to quit.</span>'
-    : '<span class="sn-s-head">Find a room</span><span class="sn-s-text">Free rooms in Kandy for tonight.</span><span class="sn-s-line"><span class="sn-s-field">City</span><span class="sn-s-button">Search</span></span><span class="sn-s-card"><span class="sn-s-row"><span>Lake view room</span><span>$42</span></span><span class="sn-s-row sn-s-soft"><span>Hill house</span><span>$58</span></span></span>';
+    ? `<span class="sn-s-head">${esc(app)}</span><span class="sn-s-text">$ ${esc(app.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'app')} list</span><span class="sn-s-card"><span class="sn-s-row sn-s-on"><span>&gt; ${one}</span></span><span class="sn-s-row"><span>  ${two}</span></span></span><span class="sn-s-text sn-s-soft">Enter to open, q to quit.</span>`
+    : `<span class="sn-s-head">${esc(app)}</span><span class="sn-s-text">This is how your text looks.</span><span class="sn-s-line"><span class="sn-s-field">Search</span><span class="sn-s-button">Find</span></span><span class="sn-s-card"><span class="sn-s-row"><span>${one}</span></span><span class="sn-s-row sn-s-soft"><span>${two}</span></span></span>`;
   return `<span class="sn-look sn-s-${v.density === 'compact' ? 'compact' : 'roomy'}" data-look="${esc(look.id)}" style="${esc(style)}" aria-hidden="true">${body}</span>`;
 }
 export function lookPicture(id, color = '') {
