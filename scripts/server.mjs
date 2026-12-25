@@ -13,7 +13,7 @@ import {
 } from './core.mjs';
 import { getGithub, makePr, previewPr, readGithub, toolsReady } from './github.mjs';
 import { readCommands, readRules, saveRules } from './rules.mjs';
-import { openFile, readTree } from './tree.mjs';
+import { openFile, readTree, realFile } from './tree.mjs';
 import { readAgents, readTeam, saveTeam } from './team.mjs';
 import { SECRET_VALUE, checkModel } from './model.mjs';
 
@@ -244,7 +244,7 @@ function serve(dir) {
         const path = url.searchParams.get('path') ?? '';
         const type = extname(path).toLowerCase();
         if (!url.searchParams.has('image')) return json(200, openFile(dir, path, { diff: url.searchParams.has('diff') }));
-        const real = IMAGES[type] && readTree(dir).files.some((f) => f.path === path && !f.locked) && insideProject(dir, path);
+        const real = IMAGES[type] && readTree(dir).files.some((f) => f.path === path && !f.locked) && realFile(dir, path);
         return real && extname(real).toLowerCase() === type ? send(200, IMAGES[type], readFileSync(real), { 'content-security-policy': "sandbox; default-src 'none'; style-src 'unsafe-inline'" }) : json(404, { error: 'not found' });
       }
       if (req.method === 'GET' && url.pathname === '/file') {

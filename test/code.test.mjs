@@ -19,7 +19,7 @@ function project(t, git = true) {
   const run = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, stdio: 'ignore' });
   put('src/a b.mjs', 'one\n'); put('src/gone.mjs', 'x'); put('.gitignore', 'build/\nprivate.txt\n'); put('private.txt', 'no'); put('build/x.js', 'x'); put('certs/server.pem', 'x'); put('.env.example', 'KEY=\n'); put('.factory/local.json', '{"token":"t"}');
   if (git) { run('init', '-q'); run('add', '-A'); run('commit', '-qm', 'one'); }
-  return { dir, put };
+  return { dir, put, run };
 }
 
 test('the tree follows Git, and shows what is new, changed and deleted', (t) => {
@@ -35,14 +35,26 @@ test('the tree follows Git, and shows what is new, changed and deleted', (t) => 
 
 test('only files of the tree open, and no keys leave the server', (t) => {
   const { dir, put } = project(t);
-  symlinkSync('/etc/hosts', join(dir, 'link.txt')); symlinkSync(join(dir, 'certs/server.pem'), join(dir, 'cert.txt'));
-  for (const path of ['private.txt', 'build/x.js', '../../etc/hosts', '/etc/hosts', '.factory/local.json', '.git/config', 'certs/server.pem', 'link.txt', 'cert.txt', 'src', '', 'src/../private.txt']) assert.throws(() => openFile(dir, path), undefined, path);
+  symlinkSync('/etc/hosts', join(dir, 'link.txt')); symlinkSync(join(dir, 'certs/server.pem'), join(dir, 'cert.txt')); symlinkSync(join(dir, 'private.txt'), join(dir, 'open.txt')); symlinkSync(join(dir, '.factory/local.json'), join(dir, 'state.txt'));
+  for (const path of ['private.txt', 'build/x.js', '../../etc/hosts', '/etc/hosts', '.factory/local.json', '.git/config', 'certs/server.pem', 'link.txt', 'cert.txt', 'open.txt', 'state.txt', 'src', '', 'src/../private.txt']) assert.throws(() => openFile(dir, path), undefined, path);
   put('conf.txt', `a\nx = ${'AKIA'}1234567890ABCDEF\n-----BEGIN PRIVATE KEY-----\nMIIsecret\n-----END PRIVATE KEY-----\nb`);
   const { text } = openFile(dir, 'conf.txt');
   assert.doesNotMatch(text, /AKIA|MIIsecret/); assert.equal(text.split('\n').length, 6); assert.match(text, /^a\n[\s\S]*\nb$/);
   assert.equal(safeText('const token = make();'), 'const token = make();');
   put('big.txt', 'x'.repeat(6e5)); put('bin.dat', 'a\0b');
   assert.ok(openFile(dir, 'big.txt').why); assert.ok(openFile(dir, 'bin.dat').why);
+});
+
+test('a change inside a private key is not shown, and an error of Git opens nothing', (t) => {
+  const { dir, put, run } = project(t);
+  const key = (last) => `-----BEGIN PRIVATE KEY-----\n${Array.from({ length: 12 }, (_, i) => `MIIline${i}`).join('\n')}\n${last}\n-----END PRIVATE KEY-----\n`;
+  put('conf.txt', key('MIIold')); run('add', 'conf.txt'); run('commit', '-qm', 'two'); put('conf.txt', key('MIInew'));
+  assert.doesNotMatch(openFile(dir, 'conf.txt', { diff: true }).text, /MII/);
+  put('conf.txt', 'no key now\n');
+  assert.doesNotMatch(openFile(dir, 'conf.txt', { diff: true }).text, /MII/);
+  put('.git/index', 'broken');
+  assert.throws(() => readTree(dir), /Git cannot list/);
+  assert.throws(() => openFile(dir, 'private.txt'), /Git cannot list/);
 });
 
 test('without Git the folder is read, without the heavy folders and our own', (t) => {

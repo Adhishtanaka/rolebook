@@ -1,6 +1,6 @@
 // The Code page: which files the project has, and the text of one of them. It only reads. Keys are never sent to the page.
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
 import { UserError, git, insideProject } from './core.mjs';
 import { SECRET_VALUE } from './model.mjs';
 
@@ -20,18 +20,23 @@ function walk(dir, at = '', out = []) {
   }
   return out;
 }
+const inGit = (dir) => existsSync(join(dir, '.git')) || (dirname(dir) !== dir && inGit(dirname(dir)));
 const split = (text) => text.split('\0').filter(Boolean);
 
 // With Git: what Git knows, and new files that it does not ignore. Without Git: the folder, without the usual heavy ones.
 export function readTree(dir) {
   let paths; let state = null;
-  try {
-    paths = split(git(dir, ['ls-files', '-z', '--cached', '--others', '--exclude-standard']));
-    const prefix = git(dir, ['rev-parse', '--show-prefix']).trim();
+  if (!inGit(resolve(dir))) paths = walk(dir);
+  else {
+    // An error of Git must not open what Git ignores, so there is no way back to the plain folder here.
+    try { paths = split(git(dir, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])); } catch { throw new UserError('Git cannot list the files of this project. Run "git status" in the folder to see why.'); }
     state = new Map();
-    const rows = split(git(dir, ['status', '--porcelain', '-z', '--untracked-files=all', '--no-renames', '--', '.']));
-    for (const r of rows) state.set(r.slice(3 + prefix.length), /[?A]/.test(r.slice(0, 2)) ? 'new' : r.slice(0, 2).includes('D') ? 'gone' : 'changed');
-  } catch { state = null; paths = walk(dir); }
+    try {
+      const prefix = git(dir, ['rev-parse', '--show-prefix']).trim();
+      const rows = split(git(dir, ['status', '--porcelain', '-z', '--untracked-files=all', '--no-renames', '--', '.']));
+      for (const r of rows) state.set(r.slice(3 + prefix.length), /[?A]/.test(r.slice(0, 2)) ? 'new' : r.slice(0, 2).includes('D') ? 'gone' : 'changed');
+    } catch { /* the files are known, only their marks are missing */ }
+  }
   const all = [...new Set(paths)].filter((p) => !own(p) && !p.endsWith('/')).sort();
   const files = all.slice(0, MAX_FILES).map((path) => ({ path, ...(state?.has(path) && { state: state.get(path) }), ...(locked(path) && { locked: true }) }));
   return { root: dir, git: Boolean(state), files, more: all.length - files.length };
@@ -48,17 +53,26 @@ export function safeText(text) {
   }).join('\n');
 }
 
+// The file itself, never a link: a link could lead to a file that is closed.
+export function realFile(dir, path) {
+  const real = insideProject(dir, path);
+  return real?.normalize() === join(realpathSync(dir), path).normalize() ? real : null;
+}
+
 // Only a file of the tree can be opened, so what Git ignores stays closed.
 export function openFile(dir, path, { diff = false } = {}) {
   const file = readTree(dir).files.find((f) => f.path === path);
   if (!file) throw new UserError('This file is not in the project, or Git ignores it.');
   if (file.locked) throw new UserError('This file can hold keys, so the page does not open it.');
   if (diff) {
-    const text = file.state === 'new' ? '' : git(dir, ['diff', '--no-ext-diff', '--no-textconv', '--no-color', '--relative', 'HEAD', '--', `:(literal)${path}`]);
+    const changed = (...more) => (file.state === 'new' ? '' : git(dir, ['diff', '--no-ext-diff', '--no-textconv', '--no-color', '--relative', ...more, 'HEAD', '--', `:(literal)${path}`]));
+    // A short diff can start in the middle of a private key, so the whole old and new file are checked.
+    if (/-----(BEGIN|END)/.test(changed('-U9999999'))) return { text: '[hidden: this file holds or held a key, so its change is not shown]' };
+    const text = changed();
     return { text: safeText(text.length > MAX_SIZE ? `${text.slice(0, MAX_SIZE)}\n[cut: the change is too long]` : text) };
   }
-  const real = insideProject(dir, path);
-  if (!real || locked(real)) throw new UserError(file.state === 'gone' ? 'This file was deleted.' : 'This file cannot be opened.');
+  const real = realFile(dir, path);
+  if (!real) throw new UserError(file.state === 'gone' ? 'This file was deleted.' : 'This file cannot be opened.');
   const { size } = statSync(real);
   if (size > MAX_SIZE) return { size, why: 'This file is too long for the page. Open it in your editor.' };
   const data = readFileSync(real);
