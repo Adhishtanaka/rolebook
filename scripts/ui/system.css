@@ -67,6 +67,9 @@ a.sy-call:hover { text-decoration: underline; }
 .sy-talk { list-style: none; }
 .sy-talk li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .sy-talk p { font-size: 13.5px; }
+.sy-keeps { list-style: none; }
+.sy-keeps li { padding: 7px 0; } .sy-keeps li + li { border-top: 1px solid var(--line); }
+.sy-keeps small { display: block; color: var(--soft); font-size: 13px; }
 /* data picture: fields inside fields, copies, and the kind of store */
 .entity .sy-in, td .sy-in { padding-left: calc(var(--d) * 14px); }
 td .sy-in { display: inline-block; white-space: nowrap; }

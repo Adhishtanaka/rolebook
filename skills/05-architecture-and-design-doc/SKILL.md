@@ -40,6 +40,7 @@ Feeds: 9. Design review, 8. Security and threat modelling
 - [ ] options rejected
 - [ ] risks
 - [ ] deploy and rollback plan
+- [ ] what is stored in the browser or on the device
 
 Accepted when: Another developer can build from it
 

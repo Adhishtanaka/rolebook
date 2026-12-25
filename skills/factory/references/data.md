@@ -75,6 +75,22 @@ An index is a sorted copy of some fields. Reads get fast, each write gets slower
 
 **A cache comes last.** First the right index, then fewer queries. A cache needs an answer to: who clears it, and what happens when it is old?
 
+## What stays in the browser or on the device
+
+Write it in `keeps` (references/model.md). The user can read, change and delete all of it, so the server never trusts it.
+
+| Place | Good for | Take care |
+|---|---|---|
+| Cookie | the sign-in | small, and sent with each request. `HttpOnly`, `Secure`, `SameSite`. Other websites can cause requests: CSRF check for changes |
+| `sessionStorage` | a half filled form, the last search | only this tab |
+| `localStorage` | a choice, like the language | every script on the page can read it: no sign-in token, no private data |
+| IndexedDB | much data, work without a network | it has versions: plan the change. The browser may delete it when space is low |
+| Cache of the service worker | files, so the app opens offline | an old version can stay: name it by version and delete the old one |
+| Keychain (phone, desktop, command line) | tokens and keys | never in a settings file or a log |
+| Settings, files, a database on the device | the work of the user | old versions must still open it. Say where it is and how it is removed |
+
+For each one: what happens on sign out, on a shared computer, with two tabs, and when it is empty? Cookies and other things that are not strictly needed can need consent: ask in the step for policies.
+
 ## Deleting: soft, hard, or never
 
 Decide it for each table and write `onDelete`. It starts with one of these words, then how long and why: `"soft: 30 days, then a job removes it"`.

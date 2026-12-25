@@ -5,9 +5,10 @@ import { prompt } from '/ui/ask.mjs';
 import { sequenceDrawing, stepsTable } from '/ui/sequence.mjs';
 import { byRisk, counts, facts, riskMap, riskRow } from '/ui/risk.mjs';
 import { esc } from '/ui/text.mjs';
-import { endpointBody, partBody, screenActions } from '/ui/system.mjs';
+import { endpointBody, partBody, placesOf, screenActions } from '/ui/system.mjs';
 import { caseDetail, caseMap } from '/ui/usecase.mjs';
 import { cveBlock } from '/ui/cve.mjs';
+import { give } from '/ui/tools.mjs';
 import { S, block, chain, empty, fileLink, fold, greenFor, itemHref, linked, list, mark, md, notYet, page, plural, ref, refs, role, say, table, testMark, wire } from '/ui/store.mjs';
 
 const acts = (text, more = '') => `<p class="page-acts">${prompt('add', text)}${more}</p>`;
@@ -79,19 +80,23 @@ export const states = () => page('States', 'Every status in the database, how it
   : notYet('states')));
 
 // ---------- system ----------
-const KIND = { person: 'Person', app: 'Our program', store: 'Storage', job: 'Background job', outside: 'Outside service' };
+const KIND = { person: 'Person', browser: 'Browser of the user', app: 'Our program', store: 'Storage', job: 'Background job', outside: 'Outside service' };
 export function systemDrawing(parts = model('parts')) {
   if (!parts.length) return '';
   const ids = new Set(parts.map((p) => p.id));
-  const nodes = parts.map((p) => ({ id: p.id, raw: p, w: Math.max(128, wide(p.title, 7.6, 30), Math.min(210, wide(p.tech ?? '', 6.4, 22))), h: 38 + makeLabel(p.tech ?? '', 26).lines.length * 18 }));
+  // A browser has no language of ours: its box says what is stored in it.
+  const under = (p) => p.tech ?? (p.kind === 'browser' ? placesOf(p).join(', ') : '');
+  const nodes = parts.map((p) => ({ id: p.id, raw: p, w: Math.max(128, wide(p.title, 7.6, 30), Math.min(210, wide(under(p), 6.4, 22))), h: 38 + makeLabel(under(p), 26).lines.length * 18 }));
   const edges = parts.flatMap((p) => list(p.connects).filter((c) => ids.has(c.to)).map((c) => ({ from: p.id, to: c.to, label: makeLabel(c.how, 20), title: c.ifDown ? `If it is down: ${c.ifDown}` : c.how })));
-  return drawing('Architecture', nodes, edges, ({ raw }) => `<a class="part k-${esc(raw.kind)}" href="${itemHref(raw.id)}"><b>${esc(raw.title)}</b><small>${esc(raw.tech ?? KIND[raw.kind] ?? '')}</small></a>`, { gapX: 36 });
+  return drawing('Architecture', nodes, edges, ({ raw }) => `<a class="part k-${esc(raw.kind)}" href="${itemHref(raw.id)}"><b>${esc(raw.title)}</b><small>${esc(under(raw) || KIND[raw.kind] || '')}</small></a>`, { gapX: 36 });
 }
+// A project from before browsers were a part of their own.
+const noBrowser = () => (list(S.view.kinds).includes('web') && !model('parts').some((p) => p.kind === 'browser') ? `<p class="quiet">The browser is not in this picture yet. ${give('Add the browser as a part of kind "browser" to the system: who uses it, which app it opens, and everything that is stored in it (cookies, localStorage, sessionStorage, IndexedDB, cache), with what it is for and until when.', 'Ask Claude to add it')}</p>` : '');
 export const languages = () => table(['Part', 'Language or product', 'What it is', 'What it does', ''], model('parts').filter((p) => p.kind !== 'person').map((p) => [ref(p.id), p.tech ? `<b>${esc(p.tech)}</b>` : '<span class="quiet">Not ours</span>', KIND[p.kind] ?? '', say(p.note ?? ''), `<button type="button" class="button small" data-prompt="change" data-about="${esc(p.id)}">Change or remove</button>`]));
 export const ifDown = () => table(['When this fails', 'It hurts', 'What the app does'], model('parts').flatMap((p) => list(p.connects).filter((c) => c.ifDown).map((c) => [ref(c.to), ref(p.id), say(c.ifDown)])));
 export const api = () => table(['Call', 'What it does', 'Who may call it', 'Errors', 'Tables'], model('endpoints').map((e) => [`<a class="call" href="${itemHref(e.id)}"><b class="v-${esc(e.method)}">${esc(e.method)}</b> ${esc(e.path)}</a>`, esc(e.title ?? ''), say(e.who), list(e.errors).map((x) => `<code title="${esc(x.when)}">${esc(x.code)}</code>`).join(' '), refs(e.tables, { title: false })]));
 export const system = () => page('System and API', 'The parts of the app, how they talk, and what happens when one of them stops. Click a part or a call to open its page.', acts('Add a part') + (model('parts').length
-  ? systemDrawing() + block('Languages and products', languages()) + block('When something is down', ifDown()) + (model('endpoints').length ? block('API', api()) : '') : notYet('parts')));
+  ? systemDrawing() + noBrowser() + block('Languages and products', languages()) + block('When something is down', ifDown()) + (model('endpoints').length ? block('API', api()) : '') : notYet('parts')));
 // ---------- screens ----------
 export function screenFlow() {
   const nodes = model('screens').map((s) => ({ id: s.id, w: Math.max(130, wide(s.title, 7.6, 30)), h: 52 }));
@@ -160,7 +165,7 @@ const DETAIL = {
   settings: (s) => block('Where and who', `<dl class="facts">${[['Name in the code', `<code>${esc(s.name)}</code>`], ['Secret', s.secret ? 'Yes. The value is never in Git, on this page or in the chat' : 'No'], ['Kept in', say(s.where ?? '')], ['Who can read it', say(s.readers ?? '')], ['Looked after by', say(s.owner ?? '')], ['Used by', refs(s.usedBy)], ['How to change it', say(s.rotate ?? '')], ...Object.entries(s.environments ?? {}).map(([k, v]) => [words(k), say(v)])].filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>`),
   tests: () => '', slices: () => '', issues: (b) => facts(b, 'issues'),
 };
-const DRAWN = new Set(['onDelete', 'usecase', 'paths', 'topic', 'url', 'note', 'id', 'title', 'name', 'file', 'links', 'covers', 'status', 'priority', 'severity', 'kind', 'type', 'check', 'actor', 'others', 'reqs', 'before', 'after', 'steps', 'stop', 'without', 'failures', 'whatIf', 'noEndpoint', 'purpose', 'fields', 'rules', 'indexes', 'table', 'field', 'start', 'states', 'moves', 'connects', 'method', 'path', 'who', 'errors', 'usecases', 'tables', 'endpoints', 'shows', 'goesTo', 'attack', 'defence', 'touches', 'stride', 'tech', 'secret', 'usedBy', 'owner', 'where', 'readers', 'rotate', 'environments', 'life', 'impact', 'likelihood', 'affected', 'cause', 'fix', 'part', 'takes', 'gives', 'through', 'style', 'actions', 'layers', 'fewerLayers', 'runs', 'holds', 'backup', 'store', 'reads', 'stop', 'without', ...Object.values(STYLES).flatMap((x) => Object.keys(x.asks))]);
+const DRAWN = new Set(['onDelete', 'usecase', 'paths', 'topic', 'url', 'note', 'id', 'title', 'name', 'file', 'links', 'covers', 'status', 'priority', 'severity', 'kind', 'type', 'check', 'actor', 'others', 'reqs', 'before', 'after', 'steps', 'stop', 'without', 'failures', 'whatIf', 'noEndpoint', 'purpose', 'fields', 'rules', 'indexes', 'table', 'field', 'start', 'states', 'moves', 'connects', 'method', 'path', 'who', 'errors', 'usecases', 'tables', 'endpoints', 'shows', 'goesTo', 'attack', 'defence', 'touches', 'stride', 'tech', 'secret', 'usedBy', 'owner', 'where', 'readers', 'rotate', 'environments', 'life', 'impact', 'likelihood', 'affected', 'cause', 'fix', 'part', 'takes', 'gives', 'through', 'style', 'actions', 'layers', 'fewerLayers', 'runs', 'holds', 'keeps', 'backup', 'store', 'reads', 'stop', 'without', ...Object.values(STYLES).flatMap((x) => Object.keys(x.asks))]);
 const words = (key) => key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
 
 export function item(id, talk) {

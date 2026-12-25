@@ -47,6 +47,11 @@ export const STYLES = {
 };
 // The stops of a request inside a program, in order.
 export const LAYERS = { middleware: 'Middleware', controller: 'Controller', service: 'Service', repository: 'Repository' };
+// Where a program keeps things on the side of the user. A browser has its own places, a phone, desktop or command line app has others.
+export const KEEPS = {
+  cookie: { name: 'Cookies', browser: true }, local: { name: 'localStorage', browser: true }, session: { name: 'sessionStorage', browser: true }, indexeddb: { name: 'IndexedDB', browser: true }, cache: { name: 'Cache of the service worker', browser: true },
+  keychain: { name: 'Keychain of the system' }, settings: { name: 'Settings of the app' }, database: { name: 'Database on the device' }, files: { name: 'Files' },
+};
 export const RUNS = { device: "On the user's device", computer: 'On one computer', docker: 'Docker', compose: 'Docker Compose', kubernetes: 'Kubernetes', serverless: 'Serverless', managed: 'Run by a provider' };
 const list = (v) => (Array.isArray(v) ? v : []);
 const text = (v) => typeof v === 'string' && v.trim() !== '';
@@ -104,7 +109,7 @@ export const SECRET_VALUE = /sk_(live|test)_\w{8}|AKIA[0-9A-Z]{12}|gh[pousr]_\w{
 const isMust = (r) => r.priority === 'must';
 
 // ready: the sections that must be complete now. Broken links are wrong at any time. v: the format of the run, older runs need less.
-export function checkModel(model, ready = Object.keys(TYPES), v = 3) {
+export function checkModel(model, ready = Object.keys(TYPES), v = 4) {
   const errors = [];
   const on = (section) => ready.includes(section);
   const say = (id, message) => errors.push({ id, message });
@@ -210,14 +215,14 @@ export function checkModel(model, ready = Object.keys(TYPES), v = 3) {
       if (out && s.end) say(d.id, `state "${s.name}" is an end, but it has a way out`);
     }
   }
-  const kinds = ['person', 'app', 'store', 'job', 'outside'];
+  const kinds = ['person', 'browser', 'app', 'store', 'job', 'outside'];
   for (const p of list(model.parts)) {
     if (!kinds.includes(p.kind)) say(p.id, `kind must be one of ${kinds.join(', ')}`);
     if (['app', 'job', 'store'].includes(p.kind) && !text(p.tech)) say(p.id, 'needs "tech": the language, framework or product, for example "TypeScript, Node 22"');
     for (const c of list(p.connects)) {
       expect(p.id, [c.to], 'parts');
       if (!text(c.how)) say(p.id, `the connection to "${c.to}" needs "how"`);
-      if (p.kind !== 'person' && !text(c.ifDown)) say(p.id, `the connection to "${c.to}" needs "ifDown": what happens when it is down?`);
+      if (!['person', 'browser'].includes(p.kind) && !text(c.ifDown)) say(p.id, `the connection to "${c.to}" needs "ifDown": what happens when it is down?`);
     }
   }
   for (const e of list(model.endpoints)) {
@@ -321,6 +326,19 @@ function checkInside(model, { items, typeIs, say, expect, on, tables, v }) {
       if (fresh && !text(p.backup)) say(p.id, 'needs "backup": how often, how long it is kept, and when a restore was tried, or "n/a: reason"');
       expect(p.id, p.holds, 'tables');
     }
+    // Version 4: what stays in the browser or on the device.
+    const browser = p.kind === 'browser';
+    if (v >= 4 && p.kind === 'app' && p.runs?.on === 'device' && !p.keeps && !list(model.parts).some((b) => b.kind === 'browser' && list(b.connects).some((c) => c.to === p.id))) say(p.id, 'runs on the device of the user. A web app needs a part of kind "browser" that connects to it. Any other app needs "keeps": what stays on the device, or "n/a: reason"');
+    if (browser && !p.keeps) say(p.id, 'needs "keeps": what is stored in the browser, or "n/a: reason"');
+    if (p.keeps !== undefined && !notNeeded(p.keeps)) {
+      const places = Object.keys(KEEPS).filter((k) => Boolean(KEEPS[k].browser) === browser);
+      if (!list(p.keeps).length) say(p.id, '"keeps" is a list, or "n/a: reason"');
+      for (const k of list(p.keeps)) {
+        if (!places.includes(k?.in)) say(p.id, `each thing in "keeps" needs "in": ${places.join(', ')}`);
+        if (!text(k?.name) || !text(k?.what) || !text(k?.until)) say(p.id, 'each thing in "keeps" needs name, what it is for, and until when it stays');
+        else if (k.in === 'cookie' && !text(k.rule)) say(p.id, `the cookie "${k.name}" needs "rule": for example "HttpOnly, Secure, SameSite=Lax"`);
+      }
+    }
     const seen = new Set();
     for (const l of list(p.layers)) {
       if (!text(l?.id) || !text(l?.title) || !text(l?.does) || !Object.hasOwn(LAYERS, l?.kind ?? '')) say(p.id, `each layer needs id, title, does, and kind (${Object.keys(LAYERS).join(', ')})`);
@@ -385,7 +403,8 @@ function checkInside(model, { items, typeIs, say, expect, on, tables, v }) {
   }
 }
 
-const linked = (parts, a, b) => list(parts.get(a)?.connects).some((c) => c.to === b);
+// A person who uses the app through a browser is connected to the app.
+const linked = (parts, a, b) => list(parts.get(a)?.connects).some((c) => c.to === b || (parts.get(c.to)?.kind === 'browser' && c.to !== a && list(parts.get(c.to).connects).some((d) => d.to === b)));
 // Sequence diagrams: who sends what to whom, in order, and what happens when it fails.
 function checkFlows(model, { items, typeIs, say, on }) {
   const parts = new Map(list(model.parts).map((p) => [p.id, p]));
@@ -471,6 +490,7 @@ export function diffModels(before, after) {
 // What often makes data slow or hard to remove. Not an error: there can be a good reason, and then the review says it.
 export function dataHints(model) {
   const out = [];
+  for (const p of list(model.parts)) for (const k of list(p.keeps)) if (['local', 'session', 'indexeddb'].includes(k?.in) && /token|password|sign-?in|secret|jwt/i.test(`${k.name} ${k.what}`)) out.push(`${p.id} keeps "${k.name}" in ${KEEPS[k.in].name}: every script on the page can read it. Use an HttpOnly cookie for a sign-in`);
   for (const t of list(model.tables)) {
     const store = t.store ?? 'sql';
     if (!['sql', 'document'].includes(store)) continue;

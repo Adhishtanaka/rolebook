@@ -26,7 +26,7 @@ function init(track, title) {
   const open = state.runs.length && currentStep(activeRun(state));
   if (open) fail(`"${activeRun(state).title}" is not finished (next step: ${open.id}). Finish it first.`);
   const id = `${String(state.runs.length + 1).padStart(3, '0')}-${track}`;
-  state.runs.push({ id, v: 3, track, title, started: new Date().toISOString(), steps: {} });
+  state.runs.push({ id, v: 4, track, title, started: new Date().toISOString(), steps: {} });
   save(dir, state);
   writeFileSync(join(dir, '.factory/.gitignore'), 'local.json\ngate.json\nui.json\ngithub.json\ncves.json\ncommands.jsonl\nagents.jsonl\nsessions.jsonl\n*.tmp\n');
   addEvent(dir, { kind: 'started', run: id, text: title });

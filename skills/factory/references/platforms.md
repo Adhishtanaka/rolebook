@@ -10,6 +10,7 @@ The user chooses this in the first step (`kinds` in `size.decide.json`). More th
 | Pictures for a review | browser | the app window | simulator | the terminal text as a picture, or `noShots` | `noShots` |
 | Release | deploy | signed installer, update channel | store review, staged release | package registry or signed binary | deploy |
 | Rollback | old version or flag | update to the old version: it needs time | a new build: a store cannot take an app back, so use flags | publish a fixed version, mark the bad one | old version |
+| Stored with the user | cookies, `localStorage`, `sessionStorage`, IndexedDB: a part of kind `browser` | keychain, settings, files | keychain, settings, database on the phone | keychain, settings file | nothing |
 | Logs | server log, browser console | log file, crash report | device log, crash report | stderr and `--verbose` | server log |
 | Policies | privacy, terms, cookies | privacy, licence | the same, and the store rules | licence | terms of the API, limits |
 

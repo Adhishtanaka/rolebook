@@ -290,7 +290,8 @@
    "tech choices",
    "options rejected",
    "risks",
-   "deploy and rollback plan"
+   "deploy and rollback plan",
+   "what is stored in the browser or on the device"
   ],
   "accepted": "Another developer can build from it",
   "example": "One web app, one API, one PostgreSQL database.",

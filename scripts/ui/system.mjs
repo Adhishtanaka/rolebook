@@ -1,6 +1,6 @@
 // What is inside a part, a call or a screen. Their own pages (#/item/...) show it.
 import { designs } from '/ui/design.mjs';
-import { LAYERS, RUNS, STORES, STYLES, callsOf, flatFields, heldBy, isList, wayOf } from '/ui/model.mjs';
+import { KEEPS, LAYERS, RUNS, STORES, STYLES, callsOf, flatFields, heldBy, isList, wayOf } from '/ui/model.mjs';
 import { SIZES, fileFor, frame, kindOf, source } from '/ui/screens.mjs';
 import { esc } from '/ui/text.mjs';
 import { S, block, fold, itemHref, list, ref, refs, say } from '/ui/store.mjs';
@@ -18,7 +18,7 @@ const callLink = (id) => { const e = S.items.get(id)?.raw; return e ? `<a class=
 const answers = (p) => model('endpoints').filter((e) => e.part === p.id);
 // Older projects do not say which program shows a screen: it is the one app that people use, if there is only one.
 function screensOf(p) {
-  const front = model('parts').filter((a) => a.kind === 'app' && model('parts').some((x) => x.kind === 'person' && list(x.connects).some((c) => c.to === a.id)));
+  const front = model('parts').filter((a) => a.kind === 'app' && model('parts').some((x) => ['person', 'browser'].includes(x.kind) && list(x.connects).some((c) => c.to === a.id)));
   return model('screens').filter((s) => s.part === p.id || (!s.part && front.length === 1 && front[0] === p));
 }
 
@@ -76,6 +76,9 @@ function holds(p) {
 ${facts([who('Read by', by.filter((e) => READS.includes(e.method))), who('Written by', by.filter((e) => WRITES.includes(e.method))), who('Used by', by.filter((e) => !READS.includes(e.method) && !WRITES.includes(e.method))), ['Read in one go', ul(t.reads)], ['Indexes', ul(t.indexes, (x) => `<code>${esc(x)}</code>`)]])}</article>`;
   }).join('');
 }
+// ---------- what stays in the browser or on the device ----------
+export const placesOf = (p) => [...new Set(list(p.keeps).map((k) => KEEPS[k.in]?.name ?? String(k.in)))];
+const keeps = (p) => (list(p.keeps).length ? `<div class="sy-cards">${placesOf(p).map((place) => `<article class="sy-card"><h3>${esc(place)}</h3><ul class="sy-keeps">${p.keeps.filter((k) => (KEEPS[k.in]?.name ?? String(k.in)) === place).map((k) => `<li><code>${esc(k.name)}</code><p>${say(String(k.what ?? ''))}</p><small>Until: ${say(String(k.until ?? ''))}</small>${k.rule ? `<small>Protected by: ${say(String(k.rule))}</small>` : ''}</li>`).join('')}</ul></article>`).join('')}</div>` : has(p.keeps) ? `<p>${told(p.keeps, 'Nothing')}</p>` : '');
 const RUN = { copies: 'Copies', memory: 'Memory', cpu: 'CPU', limits: 'Limits', health: 'How we see it works', update: 'New version' };
 function runs(p) {
   const rows = facts([['Where it runs', p.runs ? esc(RUNS[p.runs.on] ?? p.runs.on ?? '') : ''], ...Object.entries(RUN).map(([k, name]) => [name, has(p.runs?.[k]) ? told(p.runs[k]) : '']), ['Backup', p.backup ? told(p.backup, 'No backup') : '']]);
@@ -97,7 +100,9 @@ export function partBody(p) {
 ${block('The way of a request', way(layers, storesOf(p).map((x) => [x, ''])))}${p.fewerLayers ? `<p class="sy-why"><b>Why there are fewer layers</b> ${told(p.fewerLayers)}</p>` : ''}
 ${own.length ? block('Its calls', calls(own)) : ''}
 ${cards ? block('What it holds', `<div class="sy-cards">${cards}</div>`, '<a href="#/data">See the fields on the Data page</a>') : ''}`;
-  return `${runs(p)}${main}${talks(p, true)}`;
+  const browsers = p.kind === 'app' ? model('parts').filter((b) => b.kind === 'browser' && list(b.connects).some((c) => c.to === p.id)) : [];
+  const kept = keeps(p) + browsers.map((b) => `<p>It runs in ${ref(b.id)}</p>${keeps(b)}`).join('');
+  return `${runs(p)}${kept ? block(p.kind === 'browser' || browsers.length ? 'Stored in the browser' : 'Stored on the device', kept) : ''}${main}${talks(p, true)}`;
 }
 
 // ---------- one call ----------

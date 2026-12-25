@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { checkModel, linksOf } from '../scripts/model.mjs';
+import { checkModel, dataHints, linksOf } from '../scripts/model.mjs';
 const read = (name) => JSON.parse(readFileSync(fileURLToPath(new URL(`../examples/${name}.model.json`, import.meta.url)), 'utf8'));
 const wrong = (m) => checkModel(m).map((e) => `${e.id}: ${e.message}`);
 const every = (m, section, ok) => m[section].filter(ok);
@@ -53,4 +53,21 @@ test('each missing fact is found', () => {
 
 test('an empty step of an attack does not break the page', () => {
   assert.deepEqual(linksOf({ type: 'threats', raw: { id: 'T', touches: ['A'], steps: [null, { from: 'attacker', to: 'B' }] } }), ['A', 'B']);
+});
+
+test('a web app shows its browser, another app says what it keeps on the device', () => {
+  const has = (parts, text, v) => assert.match(checkModel({ parts }, [], v).map((e) => e.message).join('\n'), text);
+  const app = { id: 'P-APP', title: 'App', kind: 'app', tech: 'Swift', runs: { on: 'device' } };
+  const browser = (keeps) => ({ id: 'P-B', title: 'Browser', kind: 'browser', keeps, connects: [{ to: 'P-APP', how: 'opens' }] });
+  const cookie = { in: 'cookie', name: 'session', what: 'Who is signed in', until: '30 days', rule: 'HttpOnly' };
+  has([app], /needs a part of kind "browser".*"keeps"/);
+  assert.deepEqual(checkModel({ parts: [app] }, [], 3), []); // a run that started before this rule
+  assert.deepEqual(checkModel({ parts: [app, browser([cookie])] }, []), []);
+  assert.deepEqual(checkModel({ parts: [app, browser('n/a: a page without cookies')] }, []), []);
+  for (const place of ['keychain', 'settings', 'database', 'files']) assert.deepEqual(checkModel({ parts: [{ ...app, keeps: [{ in: place, name: 'x', what: 'y', until: 'z' }] }] }, []), [], place);
+  has([app, browser(undefined)], /what is stored in the browser/);
+  has([app, browser([{ ...cookie, rule: '' }])], /cookie "session" needs "rule"/);
+  has([app, browser([{ ...cookie, in: 'keychain' }])], /needs "in": cookie, local/);
+  has([{ ...app, keeps: [cookie] }], /needs "in": keychain/);
+  assert.match(dataHints({ parts: [browser([{ in: 'local', name: 'token', what: 'Sign-in', until: 'x' }])] }).join(), /HttpOnly cookie/);
 });

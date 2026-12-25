@@ -42,7 +42,8 @@ The file is one object. Each section is a list. `notes` is the only other key.
   "states": [{"id": "ST-BOOKING", "title": "Booking status", "table": "bookings", "field": "status", "start": "pending",
     "states": [{"name": "pending"}, {"name": "confirmed", "end": true}],
     "moves": [{"from": "pending", "to": "confirmed", "on": "Payment is good", "who": "Payment provider"}]}],
-  "parts": [{"id": "P-API", "title": "API server", "kind": "app", "tech": "TypeScript, Node 22", "note": "Two copies",
+  "parts": [{"id": "P-BROWSER", "title": "Browser", "kind": "browser", "keeps": [{"in": "cookie", "name": "session", "what": "Who is signed in", "until": "Sign out, or 30 days", "rule": "HttpOnly, Secure, SameSite=Lax"}], "connects": [{"to": "P-WEB", "how": "opens and runs"}]},
+    {"id": "P-API", "title": "API server", "kind": "app", "tech": "TypeScript, Node 22", "note": "Two copies",
     "layers": [{"id": "session", "kind": "middleware", "title": "Sign-in check", "does": "Reads the session cookie", "fails": "401"}, {"id": "controller", "kind": "controller", "title": "Controller", "does": "Picks the service and the status code"}, {"id": "service", "kind": "service", "title": "Service", "does": "Price, dates, who owns it", "fails": "404 or 409"}, {"id": "repository", "kind": "repository", "title": "Repository", "does": "The only place with SQL"}],
     "runs": {"on": "docker", "copies": 2, "memory": "512 MB", "health": "GET /healthz", "update": "One copy at a time"}, "connects": [{"to": "P-DB", "how": "SQL", "ifDown": "Answer 500 and alert"}]},
     {"id": "P-DB", "title": "Database", "kind": "store", "type": "sql", "tech": "PostgreSQL 17", "backup": "Every night, kept 30 days", "runs": {"on": "managed"}}],
@@ -111,7 +112,8 @@ Always:
 - Use cases: `actor` is an actor. At least 2 `steps`. `before` and `after`. Each failure has `id`, `if`, `then`, and its id starts with a main step number (`3a`). `whatIf` has all 9 keys, each a failure id or `n/a: reason`.
 - Tables: a primary key, no field twice, a `purpose`, each field with `name` and `type`. Money is never float. A `ref` points to a key (pk or unique) of the same type.
 - States: `table` is a table. `start` exists. Each move uses real states and has `on` and `who`. Each state can be reached. A state has a way out, or `end: true`, not both.
-- Parts: `kind` is `person`, `app`, `store`, `job` or `outside`. Each connection has `how`, and `ifDown` unless the part is a person.
+- Parts: `kind` is `person`, `browser`, `app`, `store`, `job` or `outside`. Each connection has `how`, and `ifDown` unless the part is a person or a browser.
+- A web app always has a part of kind `browser` between the person and the app, also when the server makes the pages. It has no `tech`. `keeps` lists what is stored in it: `in` is `cookie`, `local`, `session`, `indexeddb` or `cache`. A phone, desktop or command line app has no browser part: the app itself has `keeps`, and `in` is `keychain`, `settings`, `database` or `files`. Each one has `name`, `what` it is for, `until` when, and `rule` (a cookie must have it). Nothing is stored? `"keeps": "n/a: reason"`. Never a value.
 - Parts of kind `app`, `job` or `store` have `tech`: the language, framework or product that the user chose.
 - Bugs: `severity`, and `status` `open`, `fixing` or `closed`. A closed bug has a green test that covers it, or `noTest` with the reason.
 - Settings: `name` is what the code reads. `secret` is true or false. `purpose` and `usedBy`. A secret also has `owner`, `where`, `readers` and `rotate`. Never a value: something that looks like a real key is refused.
