@@ -90,11 +90,12 @@ test('an error of Git in one repo opens nothing', () => {
 
 test('the repo of a slice, and of a check', () => {
   const dir = temp();
-  const slices = (s) => checkModel({ slices: [{ id: 'S-1', title: 't', ...s }] }, [], 4, ['web']).map((e) => e.message).join();
+  const slices = (s) => checkModel({ slices: [{ id: 'S-1', title: 't', ...s }] }, [], 4, ['web'], true).map((e) => e.message).join();
   assert.equal(slices({ status: 'doing' }), '');
   assert.match(slices({ status: 'review' }), /needs "repo"/);
   assert.match(slices({ status: 'todo', repo: 'nope' }), /not a child repo/);
   assert.equal(slices({ status: 'done', repo: 'web' }), '');
+  assert.equal(checkModel({ slices: [{ id: 'S-1', title: 't', status: 'done' }] }, [], 4, ['web'], false).length, 0);
   assert.equal(checkModel({ slices: [{ id: 'S-1', title: 't', status: 'done' }] }, [], 4, []).length, 0);
   put(dir, '.factory/checks.json', { checks: [{ name: 'a', command: 'x', repo: 'web' }, { name: 'b', command: 'x' }] });
   assert.deepEqual(readChecks(dir).map((c) => c.repo), [['web'], undefined]);
@@ -204,4 +205,71 @@ test('GitHub items say which repo, and their ids stay apart', () => {
   const rows = queue({ github: { repos: { web: data, backend: data, gone: data } }, repos: ['backend', 'web'] }, []).filter((x) => x.id.startsWith('gh-'));
   assert.deepEqual(rows.map((x) => x.id).sort(), ['gh-checks-backend', 'gh-checks-web', 'gh-comments-backend', 'gh-comments-web', 'gh-issue-backend-1', 'gh-issue-web-1']);
   assert.ok(rows.every((x) => /\((web|backend)\)/.test(x.title)));
+});
+
+// A project whose folder is a repo, at the build step, with a slice branch of its own in a work tree.
+async function rootProject() {
+  const dir = temp();
+  await node(dir, 'factory.mjs', 'init', 'new', 'App');
+  const state = load(dir);
+  const run = activeRun(state);
+  for (const s of stepsOf(run)) { if (s.id === 'build') break; run.steps[s.id] = { status: 'approved', size: 'full' }; }
+  run.steps.build = { status: 'decided', size: 'full' };
+  save(dir, state);
+  put(dir, '.factory/model.json', JSON.parse(readFileSync(join(ROOT, 'examples/roombook.model.json'), 'utf8')));
+  put(dir, '.gitignore', '.factory/\nwt/\ndocs/\nbackend/\n');
+  put(dir, 'app.js', 'one\n');
+  git(dir, 'init', '-q', '-b', 'main');
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-qm', 'start');
+  const setChecks = (...checks) => { put(dir, '.factory/checks.json', { checks }); addRecord(dir, { action: 'approve', run: '001-new', step: 'ci' }, ['.factory/checks.json']); };
+  const step = stepsOf(run).find((s) => s.id === 'build');
+  const review = { summary: 'Ready', more: true, slice: '1 of 1: S-1', branch: 'slice/S-1', files: ['docs/S-1.diff'], notTested: [], findings: [],
+    checks: SLICE_CHECKS.map((item) => ({ item, ok: true, proof: 'seen' })), logic: [{ title: 'Goal', before: 'Nothing', after: 'Two', why: 'First' }],
+    roles: [step.lead, ...step.helps].map((role) => ({ role, ok: true, note: 'Read it' })) };
+  const slice = () => {
+    const tree = join(dir, 'wt');
+    git(dir, 'worktree', 'add', '-q', '-b', 'slice/S-1', tree);
+    put(tree, 'app.js', 'one\ntwo\n');
+    git(tree, 'commit', '-qam', 'slice');
+    put(dir, 'docs/S-1.diff', git(dir, 'diff', 'HEAD...slice/S-1'));
+    return tree;
+  };
+  return { dir, setChecks, slice, errors: () => checkReview(dir, run, step, review).join('\n') };
+}
+
+test('an old project with a submodule goes through check and review as before', async () => {
+  const lib = temp();
+  put(lib, 'lib.js', 'x');
+  git(lib, 'init', '-q', '-b', 'main'); git(lib, 'add', '-A'); git(lib, 'commit', '-qm', 'lib');
+  const { dir, setChecks, slice, errors } = await rootProject();
+  git(dir, '-c', 'protocol.file.allow=always', 'submodule', 'add', '-q', lib, 'vendor-lib');
+  git(dir, 'commit', '-qm', 'submodule');
+  assert.deepEqual(repos(dir), ['vendor-lib']);
+  setChecks({ name: 'all', command: 'true' });
+  const tree = slice();
+  const good = await node(dir, 'check.mjs', 'S-1', tree);
+  assert.equal(good.code, 0, good.out);
+  const proof = JSON.parse(readFileSync(join(dir, '.factory/001-new/proof/S-1.json'), 'utf8'));
+  assert.equal('repo' in proof, false);
+  assert.equal(errors(), '');
+});
+
+test('a slice without repo in a mixed project cannot use a child repo', async () => {
+  const { dir, setChecks, slice, errors } = await rootProject();
+  const backend = join(dir, 'backend');
+  put(backend, 'api.js', 'one\n');
+  git(backend, 'init', '-q', '-b', 'main'); git(backend, 'add', '-A'); git(backend, 'commit', '-qm', 'start');
+  const childTree = join(temp(), 'b');
+  git(backend, 'worktree', 'add', '-q', '-b', 'slice/S-1', childTree);
+  put(childTree, 'api.js', 'two\n'); git(childTree, 'commit', '-qam', 'slice');
+  put(dir, 'docs/S-1.diff', git(backend, 'diff', 'HEAD...slice/S-1'));
+  setChecks({ name: 'server', command: 'true', repo: 'backend' });
+  for (const tree of [childTree, backend]) assert.match((await node(dir, 'check.mjs', 'S-1', tree)).out, /slice S-1 is in the project folder/);
+  assert.match(errors(), /does not exist in the git repo of the project/); // the branch is only in the child
+  const tree = slice();
+  assert.match((await node(dir, 'check.mjs', 'S-1', tree)).out, /No check in .* is for the project folder/);
+  const commit = git(dir, 'rev-parse', 'slice/S-1').trim();
+  put(dir, '.factory/001-new/proof/S-1.json', { slice: 'S-1', repo: 'backend', commit, ok: true, checks: [] });
+  assert.match(errors(), /from another repo/);
 });

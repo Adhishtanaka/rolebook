@@ -47,6 +47,8 @@ function isRepo(dir, name) {
 export function repos(dir) {
   try { return readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith('.') && isRepo(dir, e.name)).map((e) => e.name).sort(); } catch { return []; }
 }
+// A slice without "repo" is one of the project folder. Only a project folder with no Git of its own needs "repo" on every slice.
+export const repoRules = (dir) => { const names = repos(dir); return [names, names.length > 0 && !existsSync(join(dir, '.git'))]; };
 // The folder of a child repo. No name = the project folder.
 export function repoDir(dir, name) {
   if (!name) return dir;
@@ -288,9 +290,9 @@ function checkProof(dir, run, input, model) {
   const fresh = input.files?.includes(CHECKS_FILE) && approved !== hashFile(dir, CHECKS_FILE);
   if (fresh) { try { readChecks(dir); } catch (err) { if (!(err instanceof UserError)) throw err; return [err.message]; } }
   else if (!approved) return [`the user has not approved ${CHECKS_FILE} yet. Put it in files, so the user approves it`];
-  const names = repos(dir);
+  const [names, required] = repoRules(dir);
   const repo = model?.slices?.find((s) => s?.id === id)?.repo || undefined;
-  if (names.length && !repo) return [`slice ${id} needs "repo" in model.json: ${names.join(', ')}`];
+  if (required && !repo) return [`slice ${id} needs "repo" in model.json: ${names.join(', ')}`];
   let at;
   try { at = repoDir(dir, repo); } catch (err) { if (!(err instanceof UserError)) throw err; return [err.message]; }
   const { branch } = input;
@@ -410,7 +412,7 @@ export function checkReview(dir, run, step, input) {
   const model = readModel(dir);
   if (step.model && !model) errors.push('.factory/model.json is missing. This step adds: ' + step.model.join(', '));
   if (model) { const known = itemsOf(model); for (const [i, l] of (input.logic ?? []).entries()) for (const r of l.refs ?? []) if (!known.has(r)) errors.push(`logic[${i}].refs: "${r}" is not in model.json`); }
-  if (model) for (const e of checkModel(model, readySections(run, input.more ? null : step.id), run.v ?? 1, repos(dir))) errors.push(`model.json, ${e.id}: ${e.message}`);
+  if (model) for (const e of checkModel(model, readySections(run, input.more ? null : step.id), run.v ?? 1, ...repoRules(dir))) errors.push(`model.json, ${e.id}: ${e.message}`);
   if (!Array.isArray(input.notTested)) errors.push('notTested is missing: say what you did not check. Use [] only if you checked all of it');
   if (input.more && isText(input.slice)) {
     const id = sliceIdOf(input, model);

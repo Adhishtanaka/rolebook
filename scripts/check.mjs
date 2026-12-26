@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { closeSync, openSync, readSync, realpathSync, statSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { hashFile } from './chain.mjs';
-import { CHECKS_FILE, SLICE_ID, UserError, activeRun, approvedChecks, fail, findProject, git, load, proofFile, readChecks, readJson, readModel, repoDir, repos, writeJson } from './core.mjs';
+import { CHECKS_FILE, SLICE_ID, UserError, activeRun, approvedChecks, fail, findProject, git, load, proofFile, readChecks, readJson, readModel, repoDir, repoRules, repos, writeJson } from './core.mjs';
 import { SECRET_VALUE } from './model.mjs';
 import { hide } from './rules.mjs';
 
@@ -27,18 +27,18 @@ function workTree(dir, given) {
   return fail(`${given ?? dir} is not a work tree of the git repo of this project. See: git worktree list`);
 }
 
-// With child repos, the work tree must be of the repo of the slice, and only the checks of that repo count.
+// With child repos, the work tree must be of the repo of the slice (no "repo" = the project folder), and only the checks of that repo count.
 function pickChecks(dir, id, repo, checks) {
-  const names = repos(dir);
+  const [names, required] = repoRules(dir);
   if (names.length) {
     const want = readModel(dir)?.slices?.find((s) => s?.id === id)?.repo;
-    if (!want) fail(`Slice ${id} has no "repo" in .factory/model.json. Write one of: ${names.join(', ')}`);
-    if (want !== repo) fail(`This is a work tree of ${repo ? `"${repo}"` : 'the project folder'}, but slice ${id} is in "${want}". See: git -C ${want} worktree list`);
+    if (!want && required) fail(`Slice ${id} has no "repo" in .factory/model.json. Write one of: ${names.join(', ')}`);
+    if (want !== repo) fail(`This is a work tree of ${repo ? `"${repo}"` : 'the project folder'}, but slice ${id} is in ${want ? `"${want}". See: git -C ${want} worktree list` : 'the project folder. See: git worktree list'}`);
   }
   const unknown = checks.flatMap((c) => c.repo ?? []).filter((r) => !names.includes(r));
   if (unknown.length) fail(`${CHECKS_FILE} names a repo that is not in this project: ${unknown.join(', ')}`);
   const mine = checks.filter((c) => !c.repo || c.repo.includes(repo));
-  if (!mine.length) fail(`No check in ${CHECKS_FILE} is for "${repo}". Add one, and let the user approve the file.`);
+  if (!mine.length) fail(`No check in ${CHECKS_FILE} is for ${repo ? `"${repo}"` : 'the project folder'}. Add one, and let the user approve the file.`);
   return mine;
 }
 

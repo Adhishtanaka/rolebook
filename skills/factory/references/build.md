@@ -24,10 +24,10 @@ These commands run on the user's computer, so only the exact version that the us
 
 One project can have several repos, for example a server, a website and two apps. The project folder holds `.factory`, `docs` and one folder for each repo (`backend/`, `web/`, `app-customer/`), each with its own `.git`. The project folder may be a git repo too, for the plan files, with the repo folders in its `.gitignore`. Every direct child folder with a `.git` counts, except names that start with a dot.
 
-- Each slice changes one repo: write `"repo": "backend"` on it in `model.json`. It is needed before the slice goes to `review`. A behaviour over two repos is two slices joined with `needs`, the server first.
+- Each slice changes one repo: write `"repo": "backend"` on it in `model.json`. A slice without `repo` is one of the project folder. When the project folder is not a git repo itself, `repo` is needed before the slice goes to `review`. A behaviour over two repos is two slices joined with `needs`, the server first.
 - `isolation: "worktree"` works only for the repo of the session. For a repo folder, the tech lead makes the work tree, from the project folder: `git -C backend worktree add ../.claude/worktrees/S-1 -b slice/S-1-name`, and tells the developer its full path. Call the developer without `isolation`.
 - Save the diff from the project folder, so its paths start with the folder of the repo: `git -C backend diff --no-renames --src-prefix=a/backend/ --dst-prefix=b/backend/ HEAD...slice/S-1-name > docs/slices/S-1.diff` (`HEAD` is the main branch of that repo).
-- A check in `checks.json` can have `"repo": "backend"` or a list: it runs only for slices of those repos, in the work tree of the slice. A check without `repo` runs for every slice. A slice with no check cannot be proven.
+- A check in `checks.json` can have `"repo": "backend"` or a list: it runs only for slices of those repos, in the work tree of the slice. A check without `repo` runs for every slice, a check with `repo` never for a slice of the project folder. A slice with no check cannot be proven.
 - Merge, `worktree remove` and `branch -d` happen in that repo (`git -C backend ...`). The plan files are committed only if the project folder is a repo.
 
 ## Decide gate

@@ -129,7 +129,8 @@ function repoRow() {
   return all.length ? `<div class="lens" role="group" aria-label="Repository">${all.map((name) => `<button type="button" data-tl="repo" data-repo="${esc(name)}" aria-pressed="${name === at}" ${busy ? 'disabled' : ''}>${esc(name || 'Project folder')}</button>`).join('')}</div>` : '';
 }
 function fromGithub() {
-  const data = choices().length ? S.view.github?.repos?.[at] : S.view.github?.repos ? null : S.view.github;
+  // An answer saved before the project had child repos is the one of the project folder.
+  const data = S.view.github?.repos ? S.view.github.repos[at ?? ''] : at ? null : S.view.github;
   const where = at ? ` in the repo ${at}` : '';
   if (!data) return '<p class="quiet">Nothing is here yet. Get the issues with the label <code>rolebook</code>, the checks and the review comments. It changes nothing on GitHub.</p>';
   return `<p class="quiet">${esc(data.repo)}, got ${time(data.at)}</p>`

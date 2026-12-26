@@ -9,7 +9,7 @@ import { extname, join } from 'node:path';
 import { addRecord, change, drift, hashFiles, isWhole, readChain } from './chain.mjs';
 import {
   ASKS, PLUGIN, TRACKS, UserError, activeRun, addEvent, answersFile, applyAsk, applyDecide, applyReview, currentStep, gateFile, getStep, inputFile, insideProject, load,
-  guarded, needsReason, openGate, readEvents, readJson, readModel, readProof, readySections, repos, save, savedDiff, shownFiles, snippet, stepsOf, writeJson,
+  guarded, needsReason, openGate, readEvents, readJson, readModel, readProof, readySections, repoRules, repos, save, savedDiff, shownFiles, snippet, stepsOf, writeJson,
 } from './core.mjs';
 import { checkCves, readCves } from './cve.mjs';
 import { getGithub, makePr, previewPr, readGithub, toolsReady } from './github.mjs';
@@ -32,12 +32,12 @@ export const version = () => createHash('sha256').update([join(PLUGIN, 'scripts'
 
 let lastModel = null; // Claude may be writing the file right now: then show the last good one
 function modelView(dir, run, current) {
-  const names = repos(dir);
+  const rules = repoRules(dir);
   let broken;
   try { lastModel = readModel(dir); } catch (err) { broken = err.message; }
   const model = lastModel ?? {};
   let problems = [];
-  try { if (lastModel) problems = checkModel(model, readySections(run, current), run.v ?? 1, names); } catch (err) { problems = [{ id: 'model', message: `cannot be checked: ${err.message}` }]; }
+  try { if (lastModel) problems = checkModel(model, readySections(run, current), run.v ?? 1, ...rules); } catch (err) { problems = [{ id: 'model', message: `cannot be checked: ${err.message}` }]; }
   return { model, problems: broken ? [{ id: 'model', message: broken }, ...problems] : problems };
 }
 

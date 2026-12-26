@@ -122,7 +122,7 @@ Always:
 - Threats: `severity` is `high`, `medium` or `low`. `attack`, `defence`, `touches`.
 - What is written in the fields of "What happens inside" fits together: a button calls a call that exists, a call goes through layers of its part, a list in a document has a limit, a copy points to a real field.
 - Tests: `status` is `planned`, `red` or `green`. `covers` something. A green test has a `file`.
-- Slices: `status` is `todo`, `doing`, `review` or `done`. In a project with one repo in each folder (see build.md), a slice has `"repo": "backend"`, the folder that it changes. It is needed for `review` and `done`.
+- Slices: `status` is `todo`, `doing`, `review` or `done`. In a project with one repo in each folder (see build.md), a slice has `"repo": "backend"`, the folder that it changes. A slice without it is one of the project folder; if that is not a git repo, `repo` is needed for `review` and `done`.
 
 When the section is due (its step is approved or in review):
 - These are not empty: requirements, actors, use cases, parts, endpoints, screens, threats, tests, slices.

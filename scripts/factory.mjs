@@ -7,7 +7,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
 import {
   PLUGIN, SLICE_CHECKS, TRACKS, UserError, activeRun, addEvent, answersFile, checkDecide, checkReview, currentStep, describeAnswer, describeRequests, fail, findProject,
-  CHECKS_FILE, insideProject, gateFile, getStep, guideText, inputFile, isDone, load, openComments, openGate, readEvents, readJson, readModel, readySections, repos, save, shownFiles, stepsOf, writeJson,
+  CHECKS_FILE, insideProject, gateFile, getStep, guideText, inputFile, isDone, load, openComments, openGate, readEvents, readJson, readModel, readySections, repoRules, save, shownFiles, stepsOf, writeJson,
 } from './core.mjs';
 import { drift, hashFiles, isWhole, readChain } from './chain.mjs';
 import { draw, notDrawn, weak } from './draw.mjs';
@@ -158,7 +158,7 @@ function model() {
   const dir = findProject();
   const run = activeRun(load(dir));
   const data = readModel(dir) ?? fail('There is no .factory/model.json yet.');
-  const errors = checkModel(data, readySections(run, currentStep(run)?.id), run.v ?? 1, repos(dir));
+  const errors = checkModel(data, readySections(run, currentStep(run)?.id), run.v ?? 1, ...repoRules(dir));
   if (errors.length) fail(`${errors.length} problems in model.json:\n- ${errors.map((e) => `${e.id}: ${e.message}`).join('\n- ')}`);
   const better = ['data', 'design', 'migrations', 'plan', 'expand'].includes(currentStep(run)?.id) ? dataHints(data) : [];
   console.log(`model.json is complete for this step. No broken links.${better.length ? `\nLook at the data again (skills/factory/references/data.md), or say in the review why it is right:\n- ${better.join('\n- ')}` : ''}`);
