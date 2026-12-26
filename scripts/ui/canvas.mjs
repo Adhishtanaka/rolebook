@@ -99,7 +99,7 @@
   function paint() {
     busy = true;
     for (const el of document.querySelectorAll('[data-rb]')) el.removeAttribute('data-rb');
-    sheet.textContent = '';
+    while (sheet.sheet.cssRules.length) sheet.sheet.deleteRule(0); // an empty text does not remove rules that were inserted
     const rule = (selector, list) => { try { const r = sheet.sheet.cssRules[sheet.sheet.insertRule(`${selector}{}`, sheet.sheet.cssRules.length)]; for (const [p, v] of list) r.style.setProperty(p, v, 'important'); } catch { /* the value is not valid CSS */ } };
     edits.forEach((e, i) => {
       if (!['style', 'remove'].includes(e.op)) return;

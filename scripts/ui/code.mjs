@@ -67,7 +67,7 @@ function start() {
   const changed = tree.files.filter((f) => f.state);
   const kinds = Object.entries(Object.groupBy(tree.files, (f) => /\.(\w+)$/.exec(f.path)?.[1].toLowerCase() ?? 'other')).map(([k, x]) => [k, x.length]).sort((a, b) => b[1] - a[1]);
   const most = kinds[0]?.[1];
-  const approved = [...files()];
+  const approved = [...files()].filter(([f, s]) => list(s.files_approved).includes(f));
   const drift = list(S.view.drift).map((d) => d.path ?? d).filter((p) => typeof p === 'string');
   return `<p class="quiet">Choose a file in the tree on the right. You can only read here. To change something, write it in the bar below.</p>
 ${drift.length ? block('Changed after you approved it', rows(drift), plural(drift.length, 'file')) : ''}

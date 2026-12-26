@@ -72,8 +72,8 @@ function view(dir) {
   const { model, problems } = modelView(dir, run, gate?.kind === 'review' && !gate.input.more ? currentStep(run)?.id : null);
   const steps = stepsOf(run).map((s) => {
     const review = read(inputFile(dir, run, s.id, 'review'));
-    const { phases, slices, reviewer, group, id, title, status, size, never, sizeReason, slices_done, files_approved, comment, lead, helps, plan, decides, think, inputs, work, checklist, accepted, deliverable, at, guide, more, model, mustAsk } = s;
-    return { phases, slices, reviewer, group, id, title, status, size, never, sizeReason, slices_done, files_approved, comment, lead, helps, plan, decides, think, inputs, work, checklist, accepted, deliverable, at, guide, more, model, mustAsk,
+    const { phases, slices, reviewer, group, id, title, status, size, never, sizeReason, slices_done, files_approved, files_shown, comment, lead, helps, plan, decides, think, inputs, work, checklist, accepted, deliverable, at, guide, more, model, mustAsk } = s;
+    return { phases, slices, reviewer, group, id, title, status, size, never, sizeReason, slices_done, files_approved, files_shown, comment, lead, helps, plan, decides, think, inputs, work, checklist, accepted, deliverable, at, guide, more, model, mustAsk,
       extra: read(answersFile(dir, run, id, 'ask')), asked: read(inputFile(dir, run, id, 'decide')), answer: read(answersFile(dir, run, id, 'decide')),
       review, proof: readProof(dir, run, review, model), approval: read(answersFile(dir, run, id, 'review')) };
   });
@@ -83,7 +83,7 @@ function view(dir) {
     runs: state.runs.map((r) => ({ id: r.id, title: r.title, track: TRACKS[r.track].title, done: !currentStep(r) })),
     current, steps, gate: gate && { id: gate.id, step: gate.step, kind: gate.kind, at: gate.at, input: gate.input, hashes: gate.hashes, needsReason: gate.kind === 'review' && needsReason(gate.input),
       ...(gate.kind === 'review' && { proof: readProof(dir, run, gate.input, model), ...diffView(dir, gate) }) },
-    designs: hashFiles(dir, [...new Set([...state.runs.flatMap((r) => stepsOf(r).flatMap((s) => s.files_approved ?? [])), ...(gate?.input.files ?? [])])].filter((f) => /\.html$/i.test(f))),
+    designs: hashFiles(dir, [...new Set([...state.runs.flatMap((r) => stepsOf(r).flatMap((s) => [...(s.files_approved ?? []), ...(s.files_shown ?? [])])), ...(gate?.input.files ?? [])])].filter((f) => /\.html$/i.test(f))),
     kinds: run.kinds ?? state.runs.findLast((r) => r.kinds)?.kinds ?? ['web'], tools: readRules(dir), team: readTeam(dir), agents: readAgents(dir).slice(-100), github: readGithub(dir), cves: readCves(dir),
     commands: readCommands(dir).slice(-300).map(({ tail, ...c }) => c),
     listening: waiting?.kind === 'listen', inEnv: envNames(dir), drift: drift(dir, chain), whole: isWhole(chain),
@@ -189,13 +189,13 @@ function serve(dir) {
     spawn(process.execPath, [import.meta.filename, dir], { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
   };
 
-  // Only files that a review of this project lists can be opened.
+  // Only files that a review of this project lists can be opened. They stay open while Claude works on the user's changes.
   const frameKey = (path) => createHmac('sha256', local.token).update(`frame ${path}`).digest('hex');
   const withFrames = (v) => ({ ...v, frames: Object.fromEntries(Object.keys(v.designs).map((f) => [f, frameKey(f)])) });
   const allowed = (path) => {
     if (ATTACHED.test(path ?? '')) return true;
     const state = load(dir);
-    if (state.runs.some((r) => stepsOf(r).some((s) => s.files_approved?.includes(path)))) return true;
+    if (state.runs.some((r) => stepsOf(r).some((s) => s.files_approved?.includes(path) || s.files_shown?.includes(path)))) return true;
     const gate = openGate(dir);
     return gate?.kind === 'review' ? shownFiles(gate.input).includes(path) : gate?.input?.files?.includes(path);
   };

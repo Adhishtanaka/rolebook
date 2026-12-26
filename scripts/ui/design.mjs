@@ -104,6 +104,8 @@ export function cleanEdit(m) {
   for (const k of EDIT_FIELDS) if (m[k] !== undefined) { if (typeof m[k] !== 'string' || m[k].length > 5000) return null; out[k] = m[k]; }
   return out;
 }
+// The box "Change all": it also counts for what was already changed on this part.
+export const spread = (edits, info, on) => { for (const e of edits) if (e.op === 'style' && e.key === info.key) { if (on) Object.assign(e, { similar: info.similar.selector, count: info.similar.count }); else { delete e.similar; delete e.count; } } };
 function add(edit) {
   const last = ed.edits.at(-1);
   if (edit.op === 'style') {
@@ -230,7 +232,7 @@ function click(e) {
 function changed(e) {
   const el = e.target;
   if (el.matches('[data-file-pick]')) { location.hash = `#/design/${encodeURIComponent(el.value)}`; return; }
-  if (el.matches('[data-all]')) ed.all = el.checked;
+  if (el.matches('[data-all]')) { ed.all = el.checked; spread(ed.edits, ed.info, ed.all); ed.undone = []; sync(); }
   if (el.matches('[data-text]')) { const { key, label, tag, screen, text } = ed.info; if (el.value !== text && el.value.trim()) add({ op: 'text', key, label, tag, screen, before: text, after: el.value }); }
   if (el.matches('[data-prop]:not([type=color])')) setStyle(el);
 }
@@ -273,7 +275,7 @@ addEventListener('message', (e) => {
     if (on) ed.start = on;
     if (kindNow() !== ed.kind) { sizeTools(kindNow()); fit(); }
     heading();
-    if (other) { ed.all = false; if (m.info) show('design'); dispatchEvent(new Event('edits')); }
+    if (other) { ed.all = Boolean(m.info?.similar) && ed.edits.some((e) => e.key === m.info.key && e.similar === m.info.similar.selector); if (m.info) show('design'); dispatchEvent(new Event('edits')); }
     // Keep the field that is used now, for example an open color picker.
     if (other || !$('.d-props').contains(active) || !active.matches('input[type=color], textarea')) {
       const id = $('.d-props').contains(active) ? active.id : ''; props(); if (id) document.getElementById(id)?.focus();

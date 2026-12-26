@@ -183,7 +183,8 @@ function fill(from) {
 }
 document.addEventListener('toggle', (e) => { if (e.target.open && e.target.matches?.('details')) { fill(e.target); for (const svg of $$('.sheet > svg', e.target)) if (!svg.dataset.fit) { svg.dataset.fit = 1; size(svg, fit(svg)); } } }, true);
 
-const fit = (svg) => Math.min(1, Math.max(0.8, (svg.closest('.sheet').clientWidth - 4) / svg.dataset.w));
+// The whole picture, as long as its words can be read. A small screen scrolls.
+const fit = (svg) => { const k = (svg.closest('.sheet').clientWidth - 4) / svg.dataset.w; return k < 0.6 ? 0.8 : Math.min(1, k); };
 function size(svg, k) { svg.setAttribute('width', svg.dataset.w * k); svg.setAttribute('height', svg.dataset.h * k); stick(svg.parentElement); }
 function useLens(r) {
   for (const b of $$('[data-lens]', main)) b.setAttribute('aria-pressed', String(b.dataset.lens === r));
@@ -248,7 +249,7 @@ function everything() {
 function openFind() {
   const box = $('#find');
   if (!S.view || box.open) return;
-  box.innerHTML = '<label class="sr" for="find-text">Find a page, step, item or file</label><input id="find-text" type="search" placeholder="A name or an ID, for example bookings" autocomplete="off"><ul></ul>';
+  box.innerHTML = '<label class="sr" for="find-text">Find a page, step, item or file</label><input id="find-text" type="search" placeholder="A name or an ID, for example REQ-1" autocomplete="off"><ul></ul>';
   const all = everything();
   const run = () => {
     const parts = $('#find-text').value.toLowerCase().split(/\s+/).filter(Boolean);

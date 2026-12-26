@@ -28,10 +28,10 @@ export const stepHref = (id, tab) => `#/step/${id}${tab ? `/${tab}` : ''}`;
 export const fileHref = (path) => `#/files/${encodeURIComponent(path)}`;
 export const stepOf = (id) => S.view.steps.find((s) => s.id === id);
 
-// Files that the server is allowed to show: approved, or in the review that is open now.
+// Files that the server is allowed to show: approved, in the review that is open now, or in the last review of a step.
 export function files() {
   const all = new Map();
-  for (const s of S.view.steps) for (const f of [...list(s.files_approved), ...(S.view.gate?.step === s.id ? list(S.view.gate.input.files) : [])]) if (!all.has(f)) all.set(f, s);
+  for (const s of S.view.steps) for (const f of [...list(s.files_approved), ...(S.view.gate?.step === s.id ? list(S.view.gate.input.files) : []), ...list(s.files_shown)]) if (!all.has(f)) all.set(f, s);
   return all;
 }
 // A prototype can read its own address, so it gets a key that opens only this one file.

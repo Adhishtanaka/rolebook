@@ -254,7 +254,8 @@ async function listen() {
 async function gate(id, kind) {
   if (!['decide', 'ask', 'review'].includes(kind)) fail('Use: gate <step> <decide|ask|review>');
   const dir = findProject();
-  const run = activeRun(load(dir));
+  const state = load(dir);
+  const run = activeRun(state);
   const step = getStep(run, id);
   const next = currentStep(run);
   if (isDone(step)) fail(`"${id}" is already ${step.status}. To change it: reopen ${id} "<reason>"`);
@@ -270,6 +271,8 @@ async function gate(id, kind) {
   if (openGate(dir)) fail('A decision is already open for this project. Answer it, or stop that gate first.');
 
   const mine = { id: randomBytes(8).toString('hex'), pid: process.pid, run: run.id, step: id, kind, status: step.status, input, at: new Date().toISOString(), ...(kind === 'review' && { hashes: hashFiles(dir, shownFiles(input)) }) };
+  // The user can still open these files when the review is closed and Claude works on the changes.
+  if (kind === 'review') { run.steps[id] = { ...run.steps[id], files_shown: shownFiles(input) }; save(dir, state); }
   const close = hold(dir, mine);
   try {
     const { link, ping } = await ensureServer(dir);

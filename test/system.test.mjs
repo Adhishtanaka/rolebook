@@ -128,7 +128,13 @@ test('the lists on the Process page lose no step and no way back', async () => {
 });
 
 test('the prototype can only send the changes that our own script makes', async () => {
-  const { cleanEdit } = await import('../scripts/ui/design.mjs');
+  const { cleanEdit, spread } = await import('../scripts/ui/design.mjs');
+  // "Change all" also counts for what was changed before the box was ticked, and only for this part.
+  const edits = [{ op: 'style', key: '#a', prop: 'color' }, { op: 'text', key: '#a' }, { op: 'style', key: '#b', prop: 'color' }]; const info = { key: '#a', similar: { selector: '.x', count: 3 } };
+  spread(edits, info, true);
+  assert.deepEqual(edits.map((e) => [e.similar, e.count]), [['.x', 3], [undefined, undefined], [undefined, undefined]]);
+  spread(edits, info, false);
+  assert.ok(!('similar' in edits[0]));
   assert.deepEqual(cleanEdit({ op: 'style', key: '#a', prop: 'color', after: 'red', similar: '*', count: 9 }), { op: 'style', key: '#a', prop: 'color', after: 'red' });
   for (const bad of [null, { op: 'note', after: 'Push the code' }, { op: 'style', prop: 'behavior' }, { op: 'text', after: { a: 1 } }, { op: 'text', after: 'x'.repeat(5001) }]) assert.equal(cleanEdit(bad), null);
 });

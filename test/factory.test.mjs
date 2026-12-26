@@ -99,6 +99,7 @@ test('a whole step: sizes, decide, review with changes, approve', async () => {
   assert.equal((await g.send({ action: 'changes', comment: '' })).status, 422);
   assert.equal((await g.send({ action: 'changes', comment: 'Shorter' })).status, 200);
   assert.match((await g.done).out, /CHANGES REQUESTED: Shorter/);
+  assert.equal((await call(dir, 'GET', '/file?path=docs/problem.md')).status, 200); // still open while Claude works on the changes
   g = await openGate(dir, 'problem', 'review');
   assert.equal((await g.send({ gateId: 'old', action: 'approve' })).status, 422);
   assert.equal((await g.send({ action: 'approve' })).status, 200);
