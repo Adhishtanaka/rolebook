@@ -73,7 +73,7 @@ A review is one screen: pictures of changed screens with a slider for before and
 
 ## Tools, permissions and the command log
 
-The page Tools has a table: tools (git, gh, gcloud, aws, az, docker, kubectl, terraform, packages) and roles. For each role choose Off, Read only, Read and ask, or Allow. At first, reading is allowed, a change asks you, and dangerous commands (force push, delete of cloud resources, print of secrets) are always blocked. Only a table that you saved on the page counts: if a file is changed in another way, the safe rules are used.
+The page Tools has a table: tools (git, gh, gcloud, aws, az, docker, kubectl, terraform, phones, packages) and roles. For each role choose Off, Read only, Read and ask, or Allow. At first, reading is allowed, a change asks you, and dangerous commands (force push, delete of cloud resources, print of secrets, erasing a phone simulator, `adb shell`) are always blocked. Only a table that you saved on the page counts: if a file is changed in another way, the safe rules are used.
 
 Every Bash command that Claude or an agent runs in the project is in the list Commands: who, what, allowed or blocked, result and last lines. Text that looks like a key is hidden. The list stays on your computer (`.factory/commands.jsonl`, not in Git).
 

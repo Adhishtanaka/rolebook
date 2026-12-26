@@ -6,7 +6,7 @@ import { appendFileSync, existsSync, readFileSync, renameSync, statSync, writeFi
 import { dirname, join, relative, resolve } from 'node:path';
 
 const WHO = { 'product-manager': 'PM', 'ux-designer': 'UX', 'tech-lead': 'TL', developer: 'DEV', 'qa-engineer': 'QA', 'devops-engineer': 'OPS', security: 'SEC' };
-const GUARDED = /(?<![\w.-])(git|gh|gcloud|gsutil|aws|az|docker|kubectl|helm|terraform|tofu|npm|pnpm|yarn)(?![\w-])/i;
+const GUARDED = /(?<![\w.-])(git|gh|gcloud|gsutil|aws|az|docker|kubectl|helm|terraform|tofu|npm|pnpm|yarn|adb|simctl|emulator)(?![\w-])/i;
 const MAX = 2e6;
 const KEEP = 1e6;
 

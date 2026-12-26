@@ -2,11 +2,13 @@
 // Runs the checks that the user approved, on a clean commit of a slice, and writes the proof for its review.
 // Not a command of factory.mjs on purpose: running project commands must ask the user for permission.
 import { spawn } from 'node:child_process';
-import { closeSync, openSync, readSync, realpathSync, statSync } from 'node:fs';
-import { join, resolve, sep } from 'node:path';
+import { closeSync, copyFileSync, mkdirSync, mkdtempSync, openSync, readSync, realpathSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve, sep } from 'node:path';
 import { hashFile } from './chain.mjs';
 import { CHECKS_FILE, SLICE_ID, UserError, activeRun, approvedChecks, fail, findProject, git, load, proofFile, readChecks, readJson, readModel, repoDir, repoRules, repos, writeJson } from './core.mjs';
 import { SECRET_VALUE } from './model.mjs';
+import { runPhone } from './phone.mjs';
 import { hide } from './rules.mjs';
 
 const HIDDEN = 'Output hidden: it looked like it holds a key.';
@@ -74,6 +76,15 @@ function run({ name, command, timeout }, cwd) {
   });
 }
 
+// The picture of a phone check goes into the project folder, never through a link to another place.
+function keepPicture(dir, from, to) {
+  rmSync(join(dir, to), { force: true }); // an old picture must not look like one of this run
+  if (!from) return;
+  mkdirSync(dirname(join(dir, to)), { recursive: true });
+  if (!realpathSync(dirname(join(dir, to))).startsWith(realpathSync(dir) + sep)) fail(`${dirname(to)} leads outside the project.`);
+  copyFileSync(from, join(dir, to));
+}
+
 // Log files that the app writes while the checks run. Errors in them are shown, they do not fail the run.
 function readLogs(dir) {
   const logs = readJson(join(dir, CHECKS_FILE)).logs ?? [];
@@ -112,16 +123,40 @@ async function main(id, given) {
   const { path, repo } = workTree(dir, given);
   const mine = pickChecks(dir, id, repo, checks);
   const file = proofFile(dir, activeRun(load(dir)), id);
-  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => { if (running) killGroup(); process.exit(1); });
+  // A phone run stops its devices first, so the process waits for it.
+  const stop = new AbortController();
+  let onPhone = false;
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => { stop.abort(); if (running) killGroup(); if (!onPhone) process.exit(1); });
   const logs = readLogs(dir).map((log) => ({ log, size: logSize(path, log.file)?.size ?? 0 }));
   const before = stateOf(path);
   const results = [];
+  const pictures = []; // [where it was taken, path in the project]
+  const temp = mine.some((c) => c.phone) && mkdtempSync(join(tmpdir(), 'rolebook-phone-'));
   for (const check of mine) {
     const result = await run(check, path);
+    if (check.phone) {
+      const n = pictures.filter(([, , phone]) => phone === check.phone).length;
+      const to = `docs/shots/${id}/${check.phone}${n ? `-${n + 1}` : ''}.png`;
+      const from = join(temp, `${pictures.length}.png`);
+      let ok = false;
+      if (result.exit === 0) { // the build worked: the time limit of the check is for the build and the run together
+        const start = Date.now();
+        onPhone = true;
+        const phone = await runPhone({ ...check, timeout: check.timeout - result.ms / 1000 }, path, from, { signal: stop.signal });
+        onPhone = false;
+        if (stop.signal.aborted) process.exit(1);
+        ok = phone.ok;
+        Object.assign(result, { exit: ok ? 0 : 1, ms: result.ms + Date.now() - start, tail: phone.tail, ...(phone.device && { device: phone.device }), ...(ok && { shot: to }) });
+      }
+      pictures.push([ok ? from : null, to, check.phone]);
+    }
     results.push(result);
     console.log(`${result.exit === 0 ? 'PASS' : 'FAIL'}  ${result.name}  (${result.timedOut ? `stopped after ${check.timeout} s` : `exit ${result.exit}`}, ${(result.ms / 1000).toFixed(1)} s)`);
   }
   const after = stateOf(path);
+  // Only now: a new file in the project folder must not make the work tree look dirty.
+  for (const [from, to] of pictures) keepPicture(dir, from, to);
+  if (temp) rmSync(temp, { recursive: true, force: true });
   const clean = !before.dirty && !after.dirty && before.commit === after.commit;
   const ok = clean && results.every((r) => r.exit === 0);
   writeJson(file, { slice: id, ...(repo && { repo }), branch: after.branch, commit: after.commit, clean, at: new Date().toISOString(), checks: results, ...(logs.length && { logs: logs.map(({ log, size }) => newLines(path, log, size)) }), ok });

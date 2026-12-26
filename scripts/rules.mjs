@@ -7,7 +7,7 @@ import { fail, writeJson } from './core.mjs';
 import { SECRET_VALUE } from './model.mjs';
 
 const FILE = '.factory/tools.json';
-const TOOLS = ['git', 'gh', 'gcloud', 'aws', 'az', 'docker', 'kubectl', 'terraform', 'packages', 'other'];
+const TOOLS = ['git', 'gh', 'gcloud', 'aws', 'az', 'docker', 'kubectl', 'terraform', 'phones', 'packages', 'other'];
 const WHO = ['Claude', 'PM', 'UX', 'TL', 'DEV', 'QA', 'OPS', 'SEC'];
 const LEVELS = ['off', 'read', 'ask', 'allow'];
 const CLOUD = ['gcloud', 'aws', 'az', 'kubectl', 'terraform'];
@@ -205,10 +205,10 @@ function split(src) {
 }
 
 // ---------- what a command does ----------
-const ALIAS = { gsutil: 'gcloud', bq: 'gcloud', 'docker-compose': 'docker', podman: 'docker', oc: 'kubectl', helm: 'kubectl', tofu: 'terraform', terragrunt: 'terraform' };
+const ALIAS = { gsutil: 'gcloud', bq: 'gcloud', 'docker-compose': 'docker', podman: 'docker', oc: 'kubectl', helm: 'kubectl', tofu: 'terraform', terragrunt: 'terraform', simctl: 'phones', adb: 'phones', emulator: 'phones' };
 for (const t of ['npm', 'pnpm', 'yarn', 'bun', 'pip', 'pip3', 'pipx', 'uv', 'poetry', 'cargo', 'go', 'gem', 'bundle', 'composer', 'brew', 'twine']) ALIAS[t] = 'packages';
-const toolOf = (name) => (TOOLS.includes(name) && name !== 'packages' && name !== 'other' ? name : Object.hasOwn(ALIAS, name) ? ALIAS[name] : undefined);
-const MENTION = /(?<![\w.-])(git|gh|gcloud|gsutil|aws|az|docker|docker-compose|podman|kubectl|helm|terraform|tofu|npm|pnpm|yarn|bun|pip|cargo|gem|composer|brew|twine)(?![\w-])/gi;
+const toolOf = (name) => (TOOLS.includes(name) && !['phones', 'packages', 'other'].includes(name) ? name : Object.hasOwn(ALIAS, name) ? ALIAS[name] : undefined);
+const MENTION = /(?<![\w.-])(git|gh|gcloud|gsutil|aws|az|docker|docker-compose|podman|kubectl|helm|terraform|tofu|npm|pnpm|yarn|bun|pip|cargo|gem|composer|brew|twine|adb|simctl|emulator)(?![\w-])/gi;
 const mentioned = (text) => [...new Set([...text.matchAll(MENTION)].map((m) => m[1].toLowerCase()))];
 const nameOf = (word) => word.split('/').at(-1).toLowerCase().replace(/\.exe$/, '');
 
@@ -364,7 +364,33 @@ function packages(args, name) {
   return { cls: RISKY_SCRIPT.test(run) && !/^(add|install|i|remove|uninstall|why|info|view|ls|list|test)$/.test(sub) ? 'change' : 'local' };
 }
 
-const CLASSIFY = { git, gh, gcloud, aws, az, docker, kubectl, terraform, packages };
+// iOS simulators and Android devices. Looking and pictures are reads. Wiping, removing and a shell on the device are never allowed.
+function phones(args, name) {
+  if (name === 'simctl') {
+    const list = words(args, ['--set']);
+    const [verb, a, b] = list;
+    if (!verb || /^(list|listapps|appinfo|get_app_container|getenv|help)$/.test(verb) || (verb === 'io' && b === 'screenshot')) return { cls: 'read' };
+    if (/^(erase|delete|uninstall)$/.test(verb) || (verb === 'shutdown' && a === 'all')) return { cls: 'danger' };
+    return { cls: /^(boot|bootstatus|install|launch|terminate|shutdown|create|clone|spawn|openurl|push|privacy|io|addmedia|location|ui|status_bar)$/.test(verb) ? 'change' : 'unknown' };
+  }
+  if (name === 'emulator') {
+    if (args.includes('-wipe-data')) return { cls: 'danger' };
+    return { cls: args.every((a) => /^-(list-avds|help|version)$/.test(a)) && args.length ? 'read' : 'change' };
+  }
+  let i = 0;
+  for (; args[i]?.startsWith('-'); i++) if (/^-[stHPL]$/.test(args[i])) i++;
+  const [verb, ...rest] = args.slice(i);
+  const odd = args.slice(0, i).some((a) => /^-[HL]$/.test(a)); // another machine
+  const found = (cls) => ({ cls, odd });
+  if (!verb || /^(devices|version|help|get-state|get-serialno)$/.test(verb)) return found('read');
+  // The words after exec-out go to the shell of the device: only the plain picture is a read.
+  if (verb === 'exec-out' && rest[0] === 'screencap' && rest.slice(1).every((a) => a === '-p')) return found('read');
+  if (/^(shell|exec-out|exec-in|uninstall)$/.test(verb)) return found('danger');
+  if (verb === 'logcat') return found(rest.some((a) => /^(-c|--clear|-f|--file)/.test(a)) ? 'change' : 'read');
+  return found(/^(install|install-multiple|start-server|kill-server|push|pull|reboot|root|unroot|connect|disconnect|forward|reverse|emu|wait-for-device|sideload|bugreport|tcpip)$/.test(verb) ? 'change' : 'unknown');
+}
+
+const CLASSIFY = { git, gh, gcloud, aws, az, docker, kubectl, terraform, phones, packages };
 const look = (name, args) => { const tool = toolOf(name); return { tool, ...CLASSIFY[tool](args, name) }; };
 
 // Writes to the files that hold the rules, the history, the log and the checks.
@@ -447,6 +473,8 @@ function analyze(cmd, ctx, depth = 0) {
     if (name === 'git' && args[0] === 'bisect' && args[1] === 'run') found.push(...inner(args.slice(2).join(' ')));
     const dash = args.indexOf('--');
     if (dash >= 0 && ['docker', 'kubectl'].includes(toolOf(name))) found.push(...inner(args.slice(dash + 1).join(' ')));
+    // A program started in a simulator runs on this computer.
+    if (name === 'simctl' && args[0] === 'spawn') found.push(...inner(args.slice(2).map((a) => `'${a.replaceAll("'", "'\\''")}'`).join(' ')));
     if (toolOf(name) === 'packages' && ['exec', 'dlx', 'x'].includes(words(args)[0])) found.push(...inner(args.slice(args.indexOf(words(args)[0]) + 1).filter((a) => a !== '--').join(' ')));
   } else if (SHELLS.has(name)) {
     const c = args.findIndex((a) => /^-[a-z]*c$/.test(a));

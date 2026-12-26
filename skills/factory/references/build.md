@@ -18,6 +18,15 @@ A slice is one small behaviour that works and can be checked. The tech lead plan
 {"checks": [], "logs": [{"name": "Browser console", "file": "logs/console.log", "kind": "browser"}, {"name": "Server", "file": "logs/server.log", "kind": "server"}]}
 ```
 
+A phone app can have a phone check. `command` builds it, then the engine installs the app, starts it, looks that it still runs after 5 seconds and takes a picture to `docs/shots/<S-id>/`. `app` is the built `.app` folder or `.apk` inside the work tree, `id` is the bundle or package id. The time limit covers the build and the run.
+
+```json
+{"checks": [{"name": "App on iPhone", "repo": "app-ios", "command": "<build command>", "phone": "ios", "app": "build/App.app", "id": "com.example.app", "timeout": 900},
+  {"name": "App on Android", "repo": "app-android", "command": "./gradlew assembleDebug", "phone": "android", "app": "app/build/outputs/apk/debug/app-debug.apk", "id": "com.example.app", "timeout": 900}]}
+```
+
+It uses its own simulator, `Role Book iPhone`, and starts the first Android device read-only on its own port, so the user's devices are not changed. See platforms.md for what it does not prove.
+
 These commands run on the user's computer, so only the exact version that the user approved is used. If it must change, put it in the files of the next review and say why. No check may deploy, push, delete or use real data.
 
 ## Several repos

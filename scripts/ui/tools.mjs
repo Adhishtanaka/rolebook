@@ -5,7 +5,7 @@ import { esc } from '/ui/text.mjs';
 import { usageTab } from '/ui/usage.mjs';
 import { ROLES, S, block, call, empty, list, page, plural, tabs, time, token } from '/ui/store.mjs';
 
-const TOOLS = ['git', 'gh', 'gcloud', 'aws', 'az', 'docker', 'kubectl', 'terraform', 'packages', 'other'];
+const TOOLS = ['git', 'gh', 'gcloud', 'aws', 'az', 'docker', 'kubectl', 'terraform', 'phones', 'packages', 'other'];
 const WHO = ['Claude', 'PM', 'UX', 'TL', 'DEV', 'QA', 'OPS', 'SEC'];
 const NO_SHELL = ['PM', 'UX'];
 const LEVELS = { off: 'Off', read: 'Read only', ask: 'Read and ask', allow: 'Allow' };
@@ -15,10 +15,10 @@ const HINTS = {
   ask: 'It can look. Before a change, you are asked.',
   allow: 'The plugin does not stop changes. Claude Code can still ask you.',
 };
-const NAMES = { packages: 'packages (npm, pip...)', other: 'other commands' };
+const NAMES = { phones: 'phones (simctl, adb, emulator)', packages: 'packages (npm, pip...)', other: 'other commands' };
 const BLOCKED = [
   'Force push, or delete a branch on the server', 'Delete a repository, or merge a pull request', 'Delete or terminate cloud resources, or delete files in storage',
-  'kubectl delete, terraform destroy, terraform apply -auto-approve', 'docker system prune, docker volume rm', 'Show a secret, a token, .env or all environment variables',
+  'kubectl delete, terraform destroy, terraform apply -auto-approve', 'docker system prune, docker volume rm', 'Erase or delete a phone simulator, shut all down, uninstall an app, or adb shell', 'Show a secret, a token, .env or all environment variables',
   'Write into the rules or the record of this workspace (.factory)',
 ];
 const SAID = { allow: 'allowed', ask: 'asked', deny: 'blocked', none: 'normal' };

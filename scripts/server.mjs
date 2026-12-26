@@ -9,7 +9,7 @@ import { extname, join } from 'node:path';
 import { addRecord, change, drift, hashFiles, isWhole, readChain } from './chain.mjs';
 import {
   ASKS, PLUGIN, TRACKS, UserError, activeRun, addEvent, answersFile, applyAsk, applyDecide, applyReview, currentStep, gateFile, getStep, inputFile, insideProject, load,
-  guarded, needsReason, openGate, readEvents, readJson, readModel, readProof, readySections, repoRules, repos, save, savedDiff, shownFiles, snippet, stepsOf, writeJson,
+  guarded, needsReason, openGate, proofFile, readEvents, readJson, readModel, readProof, readySections, repoRules, repos, save, savedDiff, shownFiles, snippet, stepsOf, writeJson,
 } from './core.mjs';
 import { checkCves, readCves } from './cve.mjs';
 import { getGithub, makePr, previewPr, readGithub, toolsReady } from './github.mjs';
@@ -197,6 +197,9 @@ function serve(dir) {
     if (ATTACHED.test(path ?? '')) return true;
     const state = load(dir);
     if (state.runs.some((r) => stepsOf(r).some((s) => s.files_approved?.includes(path) || s.files_shown?.includes(path)))) return true;
+    // The picture of a phone check: only the one that the proof of its slice names.
+    const slice = /^docs\/shots\/([A-Za-z0-9-]{1,40})\/(?:ios|android)(?:-\d+)?\.png$/.exec(path ?? '')?.[1];
+    if (slice && state.runs.some((r) => { try { return readJson(proofFile(dir, r, slice)).checks.some((c) => c.shot === path); } catch { return false; } })) return true;
     const gate = openGate(dir);
     return gate?.kind === 'review' ? shownFiles(gate.input).includes(path) : gate?.input?.files?.includes(path);
   };

@@ -168,9 +168,11 @@ export function readChecks(dir) {
   const rows = readJson(join(dir, CHECKS_FILE))?.checks;
   const folder = (v) => isText(v) && !/^\.|[/\\]/.test(v);
   const good = (c) => isText(c?.name) && isText(c?.command) && (c.timeout === undefined || (typeof c.timeout === 'number' && c.timeout >= 1 && c.timeout <= 1800))
-    && (c.repo === undefined || ([c.repo].flat().length > 0 && [c.repo].flat().every(folder)));
-  if (!Array.isArray(rows) || !rows.length || rows.length > 20 || !rows.every(good)) fail(`${CHECKS_FILE} is badly formed. Use {"checks": [{"name": "All tests", "command": "npm test", "timeout": 600}]}, 1 to 20 checks, timeout 1 to 1800 seconds. "repo" is a folder name or a list of them.`);
-  return rows.map(({ name, command, timeout = 600, repo }) => ({ name, command, timeout, ...(repo !== undefined && { repo: [repo].flat() }) }));
+    && (c.repo === undefined || ([c.repo].flat().length > 0 && [c.repo].flat().every(folder)))
+    && (c.phone === undefined ? c.app === undefined && c.id === undefined
+      : ['ios', 'android'].includes(c.phone) && isText(c.app) && !/^[/\\]|(^|[/\\])\.\.([/\\]|$)/.test(c.app) && typeof c.id === 'string' && /^[A-Za-z][\w.-]*$/.test(c.id));
+  if (!Array.isArray(rows) || !rows.length || rows.length > 20 || !rows.every(good)) fail(`${CHECKS_FILE} is badly formed. Use {"checks": [{"name": "All tests", "command": "npm test", "timeout": 600}]}, 1 to 20 checks, timeout 1 to 1800 seconds. "repo" is a folder name or a list of them. A phone check also has "phone": "ios" or "android", "app": the built app (a path inside the work tree) and "id": its bundle or package id.`);
+  return rows.map(({ name, command, timeout = 600, repo, phone, app, id }) => ({ name, command, timeout, ...(repo !== undefined && { repo: [repo].flat() }), ...(phone && { phone, app, id }) }));
 }
 export function approvedChecks(dir) {
   const chain = readChain(dir);

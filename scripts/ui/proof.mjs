@@ -131,7 +131,7 @@ export function proofBlock(proof, { guarded = [] } = {}) {
   const row = (c) => {
     const ok = c.exit === 0 && !c.timedOut;
     const tail = [].concat(c.tail ?? []).join('\n').trimEnd();
-    return `<li>${mark(ok ? 'done' : 'again', ok ? 'Passed' : 'Failed')}<div><p><b>${esc(c.name)}</b> <span class="${ok ? 'quiet' : 'pf-bad'}">${ok ? 'Passed' : 'Failed'}${c.timedOut ? ', stopped at the time limit' : ''}</span> <span class="quiet">${long(c.ms)}</span></p><code>${esc(c.command)}</code>${tail ? `<details ${ok ? '' : 'open'}><summary>Last lines of output of ${esc(c.name)}</summary><pre tabindex="0">${esc(tail)}</pre></details>` : ''}</div></li>`;
+    return `<li>${mark(ok ? 'done' : 'again', ok ? 'Passed' : 'Failed')}<div><p><b>${esc(c.name)}</b> <span class="${ok ? 'quiet' : 'pf-bad'}">${ok ? 'Passed' : 'Failed'}${c.timedOut ? ', stopped at the time limit' : ''}</span> <span class="quiet">${long(c.ms)}</span></p><code>${esc(c.command)}</code>${c.device ? `<p class="quiet">Ran on ${esc(c.device)}</p>` : ''}${ok && c.shot ? `<img class="pf-phone" src="${esc(url(c.shot))}" alt="${esc(`${c.name}: the app on ${c.device ?? 'the device'}, pictured by the check`)}" loading="lazy">` : ''}${tail ? `<details ${ok ? '' : 'open'}><summary>Last lines of output of ${esc(c.name)}</summary><pre tabindex="0">${esc(tail)}</pre></details>` : ''}</div></li>`;
   };
   return `<section class="pf-proof">${head('Check results', checks.length)}${warn}
 <p class="quiet">${[proof.commit && `Commit <code>${esc(String(proof.commit).slice(0, 8))}</code>`, proof.branch && `branch <code>${esc(proof.branch)}</code>`, proof.at && time(proof.at)].filter(Boolean).join(', ')}</p>

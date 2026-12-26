@@ -29,6 +29,8 @@ Ask which systems (macOS, Windows, Linux), signing, how it updates, where files 
 
 Ask iOS, Android or both, native or shared code, the oldest version, push messages and offline use. Check: small and large text, rotation, a lost network, a refused permission, the app closed by the system. Store rules change: open the official page and check it before the launch. Only the user sends a build to a store.
 
+A check in `.factory/checks.json` can run the app on a simulator or emulator (see build.md). It proves that the app builds, installs, starts and still runs after 5 seconds, with a picture and the log. It does **not** prove that a button works: add the project's UI tests (Maestro, XCUITest, Espresso, Flutter, Detox) as normal checks. iOS needs a Mac with Xcode. Android needs Android Studio with one virtual device.
+
 ## Command line tool
 
 Check: `--help` and `--version`; exit code 0 only when it worked; results on stdout, messages on stderr; works in a pipe and without colors (`NO_COLOR`); asks before it deletes, with `--yes` for scripts; `--json` if other programs read it; Ctrl+C leaves nothing half done.
