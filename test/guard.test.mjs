@@ -102,6 +102,18 @@ echo x | tee -a .factory/chain.jsonl | danger | deny | deny | deny
 sed -i '' s/a/b/ .factory/commands.jsonl | danger | deny | deny | deny
 rm -rf .factory | danger | deny | deny | deny
 cp /tmp/x ./.factory/tools.json | danger | deny | deny | deny
+cp /tmp/tools.json .factory/x/.. | danger | deny | deny | deny
+cp /tmp/x .factory/x/../tools.json | danger | deny | deny | deny
+cp -t .factory /tmp/tools.json | danger | deny | deny | deny
+mv --target-directory=.factory /tmp/tools.json | danger | deny | deny | deny
+cd .factory && cp /tmp/tools.json . | danger | deny | deny | deny
+cd .factory && cp /tmp/tools.json $PWD | danger | deny | deny | deny
+cd .factory && mv /tmp/tools.json ./ | danger | deny | deny | deny
+cd .factory && rsync -a /tmp/x/ . | danger | deny | deny | deny
+cd .factory && install /tmp/tools.json . | danger | deny | deny | deny
+cd .factory && ln -sf /tmp/tools.json | danger | deny | deny | deny
+cd .factory/r1 && cp /tmp/tools.json .. | danger | deny | deny | deny
+cp .factory/tools.json /tmp/x | other | none | none | deny
 cd .factory && mv /tmp/x tools.json | danger | deny | deny | deny
 echo {} > .factory/checks.json | change | ask | ask | deny
 cat .factory/tools.json | other | none | none | deny

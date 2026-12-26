@@ -1,7 +1,7 @@
 // The user's rules for command tools: what a shell command does, and what each role may do with it.
 // It reads the text of the command only. It is a guard against mistakes, not a sandbox.
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { addRecord, hashFile, isWhole, readChain } from './chain.mjs';
 import { fail, writeJson } from './core.mjs';
 import { SECRET_VALUE } from './model.mjs';
@@ -419,16 +419,19 @@ function factoryWrites(cmd, name, args, inFactory) {
   const out = cmd.redirects.filter((r) => r.op.includes('>')).map((r) => r.target);
   if (['tee', 'rm', 'mv', 'truncate', 'shred', 'ln', 'unlink'].includes(name) || (['sed', 'perl'].includes(name) && args.some((a) => /^(-[a-z]*i|--in-place)/.test(a)))) out.push(...words(args));
   if (['cp', 'install', 'rsync'].includes(name)) out.push(words(args).at(-1) ?? '');
+  if (['cp', 'install', 'mv', 'ln'].includes(name)) args.forEach((a, i) => { const m = /^(?:-[a-zA-Z]*t|--target-directory=?)(.*)$/.exec(a); if (m) out.push(m[1] || args[i + 1] || ''); });
+  if (inFactory && name === 'ln') out.push(...words(args).map((a) => a.split('/').at(-1))); // with one path, the link gets its name and lands here
   if (toolOf(name) === 'phones') out.push(...args.map((a) => a.replace(/^--[\w-]+=/, ''))); // pictures, videos, logs and pulled files
   if (name === 'dd') out.push(...args.filter((a) => a.startsWith('of=')).map((a) => a.slice(3)));
   // Without a good look at the target, a pulled file could land here under any name.
   if (inFactory && name === 'adb' && args.includes('pull')) out.push('.factory');
   return out.flatMap((path) => {
-    const p = path.replace(/\/\.?(?=\/)/g, '').replace(/\/\.$/, '').toLowerCase();
+    const p = posix.normalize(path).replace(/(?<=.)\/$/, '').toLowerCase();
     const file = /(^|\/)\.factory\/(tools\.json|team\.json|chain\.jsonl|commands\.jsonl|agents\.jsonl|checks\.json)$/.exec(p)?.[2]
-      ?? (inFactory ? /^(\.\/)?(tools\.json|team\.json|chain\.jsonl|commands\.jsonl|agents\.jsonl|checks\.json)$/.exec(p)?.[2] : undefined);
+      ?? (inFactory ? /^(?:\.\.\/)*(tools\.json|team\.json|chain\.jsonl|commands\.jsonl|agents\.jsonl|checks\.json)$/.exec(p)?.[1] : undefined);
     if (file === 'checks.json') return [{ tool: 'other', cls: 'change', ask: true, reason: 'This writes .factory/checks.json. The user must see the change.' }];
-    if (file || /(^|\/)\.factory(\/\*?)?$/.test(p)) return [{ tool: 'other', cls: 'danger', reason: `This writes to .factory/${file ?? ''}. Only the workspace page and the hooks write there.` }];
+    // Inside the folder, "." is the folder itself: anything could land there under any name.
+    if (file || /(^|\/)\.factory(\/\*)?$/.test(p) || (inFactory && /^(\.|(\.\.\/)*\.\.|\*|\$pwd|\$\{pwd\})$/.test(p))) return [{ tool: 'other', cls: 'danger', reason: `This writes to .factory/${file ?? ''}. Only the workspace page and the hooks write there.` }];
     return [];
   });
 }
