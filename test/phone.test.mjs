@@ -196,12 +196,22 @@ if (a[0] === 'io') fs.writeFileSync(a.at(-1), Buffer.from('${PNG.toString('hex')
 test('commands for phones: looking is free, wiping and a shell on the device are never allowed', () => {
   const rules = readRules(temp());
   for (const [command, kind, said] of [
-    ['xcrun simctl list devices', 'read', 'none'], ['adb devices -l', 'read', 'allow'], ['emulator -list-avds', 'read', 'allow'], ['adb -s emulator-5554 exec-out screencap -p', 'read', 'allow'], ['xcrun simctl io booted screenshot a.png', 'read', 'none'],
+    ['xcrun simctl list devices', 'read', 'none'], ['adb devices -l', 'read', 'allow'], ['emulator -list-avds', 'read', 'allow'], ['adb -s emulator-5554 exec-out screencap -p', 'read', 'allow'], ['xcrun simctl io booted screenshot -', 'read', 'none'],
     ['xcrun simctl boot X', 'change', 'ask'], ['xcrun simctl install booted A.app', 'change', 'ask'], ['xcrun simctl launch booted a.b', 'change', 'ask'], ['adb install a.apk', 'change', 'ask'], ['emulator -avd Pixel', 'change', 'ask'],
     ['xcrun simctl erase all', 'danger', 'deny'], ['xcrun simctl delete X', 'danger', 'deny'], ['xcrun simctl shutdown all', 'danger', 'deny'], ['xcrun simctl uninstall booted a.b', 'danger', 'deny'], ['adb uninstall a.b', 'danger', 'deny'], ['adb shell rm -rf /sdcard', 'danger', 'deny'], ['adb -s x shell', 'danger', 'deny'], ["adb exec-out 'screencap -p; rm -rf /'", 'danger', 'deny'], ['emulator -avd P -wipe-data', 'danger', 'deny'],
     ['xcrun simctl spawn booted git push --force', 'danger', 'deny'],
+    // Options before the program, two commands in one, and pictures that write over a file.
+    ['xcrun simctl --set X spawn booted git push --force', 'danger', 'deny'], ['xcrun simctl --profiles=P spawn booted git push --force', 'danger', 'deny'],
+    ['xcrun simctl spawn -s booted git push --force', 'danger', 'deny'], ['xcrun simctl spawn -w --arch arm64 booted git push --force', 'danger', 'deny'], ['xcrun simctl --profiles P erase all', 'danger', 'deny'],
+    ['xcrun simctl spawn --new booted git push --force', 'change', 'ask'], ['xcrun simctl --new X erase all', 'change', 'ask'],
+    ['adb wait-for-device shell rm -rf /sdcard', 'danger', 'deny'], ['adb -s e wait-for-usb-device uninstall a.b', 'danger', 'deny'], ['adb wait-for-device', 'read', 'allow'], ['adb wait-for-device install a.apk', 'change', 'ask'],
+    ['xcrun simctl io booted screenshot src/app.png', 'change', 'ask'], ['xcrun simctl io booted screenshot .factory/tools.json', 'danger', 'deny'], ['xcrun simctl io booted recordVideo --force .factory/chain.jsonl', 'danger', 'deny'],
+    ['xcrun simctl launch --stdout=.factory/tools.json booted a.b', 'danger', 'deny'], ['adb pull /sdcard/x .factory/tools.json', 'danger', 'deny'],
   ]) {
     const d = decide(command, 'DEV', rules);
     assert.deepEqual([d.kind, d.said], [kind, said], command);
   }
+  // An option that nobody knows is asked, also when phones are allowed.
+  const open = { ...rules, rules: { ...rules.rules, phones: { ...rules.rules.phones, DEV: 'allow' } } };
+  assert.equal(decide('xcrun simctl spawn --new booted git push --force', 'DEV', open).said, 'ask');
 });

@@ -364,12 +364,31 @@ function packages(args, name) {
   return { cls: RISKY_SCRIPT.test(run) && !/^(add|install|i|remove|uninstall|why|info|view|ls|list|test)$/.test(sub) ? 'change' : 'local' };
 }
 
-// iOS simulators and Android devices. Looking and pictures are reads. Wiping, removing and a shell on the device are never allowed.
+// iOS simulators and Android devices. Looking is a read. Wiping, removing and a shell on the device are never allowed.
+// The options before the word of simctl take a value, so they are skipped first.
+function simctlWords(args) {
+  let i = 0;
+  while (/^--(set|profiles)(=|$)/.test(args[i] ?? '')) i += args[i].includes('=') ? 1 : 2;
+  return args.slice(i);
+}
+// What "simctl spawn" starts. null: an option that we do not know, so the program cannot be found for certain.
+function spawned(args) {
+  let i = 1;
+  for (; args[i]?.startsWith('-'); i++) {
+    if (/^(-a|--arch)$/.test(args[i])) i++;
+    else if (!/^(-w|--wait-for-debugger|-s|--standalone|--arch=.*|--checked-allocations)$/.test(args[i])) return null;
+  }
+  return args.slice(i + 1);
+}
 function phones(args, name) {
   if (name === 'simctl') {
-    const list = words(args, ['--set']);
-    const [verb, a, b] = list;
-    if (!verb || /^(list|listapps|appinfo|get_app_container|getenv|help)$/.test(verb) || (verb === 'io' && b === 'screenshot')) return { cls: 'read' };
+    const own = simctlWords(args);
+    const odd = { cls: 'unknown', ask: true, reason: 'This simctl command has an option that Role Book does not know, so it cannot be checked.' };
+    if (own[0]?.startsWith('-')) return odd;
+    const [verb, a, b] = words(own);
+    // A picture is a read only when it goes to the output: with a path it can write over a file.
+    if (!verb || /^(list|listapps|appinfo|get_app_container|getenv|help)$/.test(verb) || (verb === 'io' && b === 'screenshot' && own.at(-1) === '-')) return { cls: 'read' };
+    if (verb === 'spawn' && !spawned(own)) return odd;
     if (/^(erase|delete|uninstall)$/.test(verb) || (verb === 'shutdown' && a === 'all')) return { cls: 'danger' };
     return { cls: /^(boot|bootstatus|install|launch|terminate|shutdown|create|clone|spawn|openurl|push|privacy|io|addmedia|location|ui|status_bar)$/.test(verb) ? 'change' : 'unknown' };
   }
@@ -378,16 +397,18 @@ function phones(args, name) {
     return { cls: args.every((a) => /^-(list-avds|help|version)$/.test(a)) && args.length ? 'read' : 'change' };
   }
   let i = 0;
-  for (; args[i]?.startsWith('-'); i++) if (/^-[stHPL]$/.test(args[i])) i++;
+  for (; args[i]?.startsWith('-'); i++) if (/^(-[stHPL]|--one-device)$/.test(args[i])) i++;
   const [verb, ...rest] = args.slice(i);
   const odd = args.slice(0, i).some((a) => /^-[HL]$/.test(a)); // another machine
   const found = (cls) => ({ cls, odd });
+  // "wait-for-device shell ..." is two commands in one.
+  if (/^wait-for-/.test(verb ?? '')) return { ...phones(rest, name), odd };
   if (!verb || /^(devices|version|help|get-state|get-serialno)$/.test(verb)) return found('read');
   // The words after exec-out go to the shell of the device: only the plain picture is a read.
   if (verb === 'exec-out' && rest[0] === 'screencap' && rest.slice(1).every((a) => a === '-p')) return found('read');
   if (/^(shell|exec-out|exec-in|uninstall)$/.test(verb)) return found('danger');
   if (verb === 'logcat') return found(rest.some((a) => /^(-c|--clear|-f|--file)/.test(a)) ? 'change' : 'read');
-  return found(/^(install|install-multiple|start-server|kill-server|push|pull|reboot|root|unroot|connect|disconnect|forward|reverse|emu|wait-for-device|sideload|bugreport|tcpip)$/.test(verb) ? 'change' : 'unknown');
+  return found(/^(install|install-multiple|start-server|kill-server|push|pull|reboot|root|unroot|connect|disconnect|forward|reverse|emu|sideload|bugreport|tcpip)$/.test(verb) ? 'change' : 'unknown');
 }
 
 const CLASSIFY = { git, gh, gcloud, aws, az, docker, kubectl, terraform, phones, packages };
@@ -398,6 +419,7 @@ function factoryWrites(cmd, name, args, inFactory) {
   const out = cmd.redirects.filter((r) => r.op.includes('>')).map((r) => r.target);
   if (['tee', 'rm', 'mv', 'truncate', 'shred', 'ln', 'unlink'].includes(name) || (['sed', 'perl'].includes(name) && args.some((a) => /^(-[a-z]*i|--in-place)/.test(a)))) out.push(...words(args));
   if (['cp', 'install', 'rsync'].includes(name)) out.push(words(args).at(-1) ?? '');
+  if (toolOf(name) === 'phones') out.push(...args.map((a) => a.replace(/^--[\w-]+=/, ''))); // pictures, videos, logs and pulled files
   if (name === 'dd') out.push(...args.filter((a) => a.startsWith('of=')).map((a) => a.slice(3)));
   return out.flatMap((path) => {
     const p = path.replace(/\/\.?(?=\/)/g, '').toLowerCase();
@@ -474,7 +496,7 @@ function analyze(cmd, ctx, depth = 0) {
     const dash = args.indexOf('--');
     if (dash >= 0 && ['docker', 'kubectl'].includes(toolOf(name))) found.push(...inner(args.slice(dash + 1).join(' ')));
     // A program started in a simulator runs on this computer.
-    if (name === 'simctl' && args[0] === 'spawn') found.push(...inner(args.slice(2).map((a) => `'${a.replaceAll("'", "'\\''")}'`).join(' ')));
+    if (name === 'simctl' && simctlWords(args)[0] === 'spawn') found.push(...inner((spawned(simctlWords(args)) ?? []).map((a) => `'${a.replaceAll("'", "'\\''")}'`).join(' ')));
     if (toolOf(name) === 'packages' && ['exec', 'dlx', 'x'].includes(words(args)[0])) found.push(...inner(args.slice(args.indexOf(words(args)[0]) + 1).filter((a) => a !== '--').join(' ')));
   } else if (SHELLS.has(name)) {
     const c = args.findIndex((a) => /^-[a-z]*c$/.test(a));
