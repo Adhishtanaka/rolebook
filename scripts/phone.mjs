@@ -114,6 +114,9 @@ async function android(t, check, app, shot) {
   }
   // A cold emulator can say "System UI isn't responding" over the app. It is read-only, so this is not saved.
   await adb(['shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1'], { any: true });
+  // It says "booted" before its network is up, and then the picture shows an app with no server. No failure: an app can work offline.
+  const online = async () => /Active default network: \d/.test((await adb(['shell', 'dumpsys', 'connectivity'], { any: true })).out);
+  for (let i = 0; i < 15 && !(await online()); i++) await t.pause(2000);
   await adb(['uninstall', check.id], { any: true });
   await adb(['install', '-t', app]);
   await adb(['logcat', '-c'], { any: true });
