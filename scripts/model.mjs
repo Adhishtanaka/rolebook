@@ -109,7 +109,8 @@ export const SECRET_VALUE = /sk_(live|test)_\w{8}|AKIA[0-9A-Z]{12}|gh[pousr]_\w{
 const isMust = (r) => r.priority === 'must';
 
 // ready: the sections that must be complete now. Broken links are wrong at any time. v: the format of the run, older runs need less.
-export function checkModel(model, ready = Object.keys(TYPES), v = 4) {
+// repos: the child repos of the project. Not given (the page, tests): the repo of a slice is not checked.
+export function checkModel(model, ready = Object.keys(TYPES), v = 4, repos) {
   const errors = [];
   const on = (section) => ready.includes(section);
   const say = (id, message) => errors.push({ id, message });
@@ -258,6 +259,10 @@ export function checkModel(model, ready = Object.keys(TYPES), v = 4) {
     if (t.status === 'green' && !text(t.file)) say(t.id, 'a green test needs its file');
   }
   for (const s of list(model.slices)) if (!['todo', 'doing', 'review', 'done'].includes(s.status)) say(s.id, 'status must be todo, doing, review or done');
+  if (repos) for (const s of list(model.slices)) {
+    if (s.repo !== undefined && !repos.includes(s.repo)) say(s.id, `repo "${s.repo}" is not a child repo of the project. ${repos.length ? `Repos: ${repos.join(', ')}` : 'Remove "repo"'}`);
+    else if (s.repo === undefined && repos.length && ['review', 'done'].includes(s.status)) say(s.id, `needs "repo": one of ${repos.join(', ')}`);
+  }
   const needs = new Map(list(model.slices).map((s) => [s.id, list(s.needs)]));
   for (const s of list(model.slices)) {
     if (s.needs !== undefined && !Array.isArray(s.needs)) say(s.id, 'needs must be a list of slice ids');

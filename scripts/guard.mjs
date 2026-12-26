@@ -19,7 +19,11 @@ function projectOf(from) {
     if (linked) {
       try {
         const main = dirname(resolve(dir, execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 3000 }).trim()));
-        if (existsSync(join(main, '.factory/state.json'))) return main;
+        // The main folder can be a child repo of the project, and the work tree can be anywhere.
+        for (let up = main; ; up = dirname(up)) {
+          if (existsSync(join(up, '.factory/state.json'))) return up;
+          if (up === dirname(up)) break;
+        }
       } catch { /* not a working git folder */ }
     }
     if (existsSync(join(dir, '.factory/state.json'))) return dir;

@@ -92,3 +92,20 @@ test('tools: only yes or no, never a name', async () => {
   assert.deepEqual(all.find((t) => t.tool === 'gh'), { tool: 'gh', installed: true, signedIn: false });
   assert.ok(!JSON.stringify(all).includes('secret-account'));
 });
+
+test('child repos: each has its own answer and the same secret scan', async () => {
+  const project = join(root, 'multi');
+  const web = join(project, 'web');
+  mkdirSync(join(project, '.factory'), { recursive: true });
+  execFileSync('git', ['clone', '-q', bare, web]);
+  const at = (...args) => execFileSync('git', args, { cwd: web, encoding: 'utf8' }).trim();
+  at('config', 'user.name', 't'); at('config', 'user.email', 't@example.com');
+  at('remote', 'set-url', 'origin', 'git@github.com:me/demo.git');
+  at('switch', '-qc', 'leak'); writeFileSync(join(web, 'k'), 'AKIA1234567890ABCDEF'); at('add', 'k'); at('commit', '-qm', 'k'); at('switch', '-q', 'main');
+  await assert.rejects(previewPr(project, { branch: 'leak', folder: 'web' }), /key or password/);
+  await assert.rejects(makePr(project, { branch: 'leak', folder: 'web', title: 't', body: '', commit: at('rev-parse', 'leak') }), /key or password/);
+  for (const folder of ['nope', '../work', 'web/../..', 5]) await assert.rejects(getGithub(project, { folder }), /no repo/, String(folder));
+  await getGithub(project, { folder: 'web' });
+  assert.deepEqual(Object.keys(readGithub(project).repos), ['web']);
+  assert.equal(readGithub(project).repos.web.repo, 'me/demo');
+});

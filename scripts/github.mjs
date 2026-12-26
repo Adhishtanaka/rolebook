@@ -3,7 +3,7 @@
 import { execFile } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { UserError, fail, writeJson } from './core.mjs';
+import { UserError, fail, repoDir, repos, writeJson } from './core.mjs';
 import { SECRET_VALUE } from './model.mjs';
 
 const savedAt = (dir) => join(dir, '.factory/github.json');
@@ -56,25 +56,32 @@ export function readGithub(dir) {
   try { return existsSync(savedAt(dir)) ? JSON.parse(readFileSync(savedAt(dir), 'utf8')) : null; } catch { return null; }
 }
 
-export async function getGithub(dir) {
-  const repo = await repoOf(dir);
+// One repo: the file holds its answer. With child repos: one answer for each folder, "" is the project folder.
+function save(dir, child, data) {
+  writeJson(savedAt(dir), repos(dir).length ? { repos: { ...readGithub(dir)?.repos, [child]: data } } : data);
+}
+
+// `folder` is a child repo of the project. Not "repo": that is the name on GitHub.
+export async function getGithub(dir, { folder: child = '' } = {}) {
+  const folder = repoDir(dir, child);
+  const repo = await repoOf(folder);
   const at = ['--repo', `github.com/${repo}`];
   const [issues, pulls, local] = await Promise.all([
-    json(['issue', 'list', ...at, '--label', 'rolebook', '--state', 'open', '--limit', '30', '--json', 'number,title,url,body'], dir),
-    json(['pr', 'list', ...at, '--state', 'open', '--limit', '10', '--json', 'number,title,url,headRefName,statusCheckRollup,reviews'], dir),
-    need('git', ['for-each-ref', '--no-merged=HEAD', '--sort=-committerdate', '--count=10', '--format=%(refname:lstrip=2)', 'refs/heads/slice/'], dir),
+    json(['issue', 'list', ...at, '--label', 'rolebook', '--state', 'open', '--limit', '30', '--json', 'number,title,url,body'], folder),
+    json(['pr', 'list', ...at, '--state', 'open', '--limit', '10', '--json', 'number,title,url,headRefName,statusCheckRollup,reviews'], folder),
+    need('git', ['for-each-ref', '--no-merged=HEAD', '--sort=-committerdate', '--count=10', '--format=%(refname:lstrip=2)', 'refs/heads/slice/'], folder),
   ]);
   const check = (branch, c) => ({ branch: cut(branch, 200), name: cut(c.name ?? c.workflowName ?? c.context, 100), state: cut(c.conclusion || c.status || c.state, 30).toLowerCase(), url: link(c.detailsUrl ?? c.targetUrl ?? c.url) });
   const checks = some(pulls).flatMap((p) => some(p.statusCheckRollup).map((c) => check(p.headRefName, c)));
   // A slice branch with no pull request can still have runs.
   const alone = local.split('\n').filter((b) => b && !some(pulls).some((p) => p.headRefName === b));
-  for (const runs of await Promise.all(alone.map(async (b) => [b, await json(['run', 'list', ...at, '--branch', b, '--limit', '10', '--json', 'workflowName,status,conclusion,url'], dir)]))) {
+  for (const runs of await Promise.all(alone.map(async (b) => [b, await json(['run', 'list', ...at, '--branch', b, '--limit', '10', '--json', 'workflowName,status,conclusion,url'], folder)]))) {
     const seen = new Set(); // newest first: keep one row for each workflow
     for (const r of some(runs[1])) if (!seen.has(r.workflowName)) { seen.add(r.workflowName); checks.push(check(runs[0], r)); }
   }
   const comments = (await Promise.all(some(pulls).map(async (p) => {
     const pr = Number(p.number);
-    const lines = await json(['api', '--hostname', 'github.com', `repos/${repo}/pulls/${pr}/comments?per_page=50`], dir);
+    const lines = await json(['api', '--hostname', 'github.com', `repos/${repo}/pulls/${pr}/comments?per_page=50`], folder);
     return [
       ...some(p.reviews).filter((r) => r.body).map((r) => ({ pr, path: '', line: null, body: cut(r.body, 2000), url: link(p.url) })),
       ...some(lines).map((c) => ({ pr, path: cut(c.path, 300), line: Number(c.line ?? c.original_line) || null, body: cut(c.body, 2000), url: link(c.html_url) })),
@@ -85,7 +92,7 @@ export async function getGithub(dir) {
     issues: some(issues).map((i) => ({ number: Number(i.number), title: cut(i.title, 200), url: link(i.url), body: cut(i.body, 2000) })),
     checks: checks.slice(0, 100), comments: comments.slice(0, 100),
   };
-  writeJson(savedAt(dir), data);
+  save(dir, child, data);
   return data;
 }
 
@@ -126,7 +133,8 @@ async function outgoing(dir, base, commit) {
 }
 
 // With no branch: the branches to choose from.
-export async function previewPr(dir, { branch } = {}) {
+export async function previewPr(project, { branch, folder } = {}) {
+  const dir = repoDir(project, folder);
   const info = await repoInfo(dir);
   if (!branch) {
     const names = (await need('git', ['for-each-ref', '--sort=-committerdate', '--format=%(refname:lstrip=2)', 'refs/heads/'], dir)).split('\n').filter((b) => b && b !== info.base);
@@ -137,7 +145,8 @@ export async function previewPr(dir, { branch } = {}) {
   return { ...info, branch, commit, commits, files, title: commits[0].subject, body: commits.map((c) => `- ${c.subject}`).reverse().join('\n') };
 }
 
-export async function makePr(dir, { branch, title, body, commit } = {}) {
+export async function makePr(project, { branch, title, body, commit, folder } = {}) {
+  const dir = repoDir(project, folder);
   const { repo, base } = await repoInfo(dir);
   if (await commitOf(dir, branch, base) !== commit) fail('The branch changed after the preview. Look at the preview again.');
   if (typeof title !== 'string' || !title.trim() || title.length > 200) fail('Write a title of 1 to 200 characters.');

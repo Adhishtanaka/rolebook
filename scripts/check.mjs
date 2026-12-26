@@ -5,21 +5,41 @@ import { spawn } from 'node:child_process';
 import { closeSync, openSync, readSync, realpathSync, statSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { hashFile } from './chain.mjs';
-import { CHECKS_FILE, SLICE_ID, UserError, activeRun, approvedChecks, fail, findProject, git, load, proofFile, readChecks, readJson, writeJson } from './core.mjs';
+import { CHECKS_FILE, SLICE_ID, UserError, activeRun, approvedChecks, fail, findProject, git, load, proofFile, readChecks, readJson, readModel, repoDir, repos, writeJson } from './core.mjs';
 import { SECRET_VALUE } from './model.mjs';
 import { hide } from './rules.mjs';
 
 const HIDDEN = 'Output hidden: it looked like it holds a key.';
 
+// The work tree can belong to any repo of the project. `repo` is its child folder, or undefined for the project folder.
 function workTree(dir, given) {
-  let trees, path;
-  try {
-    trees = git(dir, ['worktree', 'list', '--porcelain', '-z']).split('\0').filter((l) => l.startsWith('worktree ')).map((l) => l.slice(9));
-    path = realpathSync(resolve(given ?? dir));
-  } catch { trees = []; }
   const real = (p) => { try { return realpathSync(p); } catch { return null; } };
-  if (!path || !trees.some((t) => real(t) === path)) fail(`${given ?? dir} is not a work tree of the git repo of this project. See: git worktree list`);
-  return path;
+  const path = real(resolve(given ?? dir));
+  for (const repo of path ? [undefined, ...repos(dir)] : []) {
+    let trees;
+    try {
+      const at = repoDir(dir, repo);
+      trees = git(at, ['worktree', 'list', '--porcelain', '-z']).split('\0').filter((l) => l.startsWith('worktree ')).map((l) => l.slice(9));
+      if (repo) trees.push(at); // a submodule does not list its own folder
+    } catch { continue; }
+    if (trees.some((t) => real(t) === path)) return { path, repo };
+  }
+  return fail(`${given ?? dir} is not a work tree of the git repo of this project. See: git worktree list`);
+}
+
+// With child repos, the work tree must be of the repo of the slice, and only the checks of that repo count.
+function pickChecks(dir, id, repo, checks) {
+  const names = repos(dir);
+  if (names.length) {
+    const want = readModel(dir)?.slices?.find((s) => s?.id === id)?.repo;
+    if (!want) fail(`Slice ${id} has no "repo" in .factory/model.json. Write one of: ${names.join(', ')}`);
+    if (want !== repo) fail(`This is a work tree of ${repo ? `"${repo}"` : 'the project folder'}, but slice ${id} is in "${want}". See: git -C ${want} worktree list`);
+  }
+  const unknown = checks.flatMap((c) => c.repo ?? []).filter((r) => !names.includes(r));
+  if (unknown.length) fail(`${CHECKS_FILE} names a repo that is not in this project: ${unknown.join(', ')}`);
+  const mine = checks.filter((c) => !c.repo || c.repo.includes(repo));
+  if (!mine.length) fail(`No check in ${CHECKS_FILE} is for "${repo}". Add one, and let the user approve the file.`);
+  return mine;
 }
 
 function stateOf(path) {
@@ -89,13 +109,14 @@ async function main(id, given) {
   const approved = approvedChecks(dir);
   if (!approved.whole) fail('.factory/chain.jsonl was edited, so no approval can be trusted. Tell the user.');
   if (approved.hash !== hashFile(dir, CHECKS_FILE)) fail(`The user has not approved this version of ${CHECKS_FILE}. Put it in the files of a review first.`);
-  const path = workTree(dir, given);
+  const { path, repo } = workTree(dir, given);
+  const mine = pickChecks(dir, id, repo, checks);
   const file = proofFile(dir, activeRun(load(dir)), id);
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => { if (running) killGroup(); process.exit(1); });
   const logs = readLogs(dir).map((log) => ({ log, size: logSize(path, log.file)?.size ?? 0 }));
   const before = stateOf(path);
   const results = [];
-  for (const check of checks) {
+  for (const check of mine) {
     const result = await run(check, path);
     results.push(result);
     console.log(`${result.exit === 0 ? 'PASS' : 'FAIL'}  ${result.name}  (${result.timedOut ? `stopped after ${check.timeout} s` : `exit ${result.exit}`}, ${(result.ms / 1000).toFixed(1)} s)`);
@@ -103,7 +124,7 @@ async function main(id, given) {
   const after = stateOf(path);
   const clean = !before.dirty && !after.dirty && before.commit === after.commit;
   const ok = clean && results.every((r) => r.exit === 0);
-  writeJson(file, { slice: id, branch: after.branch, commit: after.commit, clean, at: new Date().toISOString(), checks: results, ...(logs.length && { logs: logs.map(({ log, size }) => newLines(path, log, size)) }), ok });
+  writeJson(file, { slice: id, ...(repo && { repo }), branch: after.branch, commit: after.commit, clean, at: new Date().toISOString(), checks: results, ...(logs.length && { logs: logs.map(({ log, size }) => newLines(path, log, size)) }), ok });
   if (!clean) console.log('NOT CLEAN: there are changes that are not committed (before or after the checks), or the commit moved. Commit, or ignore the files that the checks make. A log file must be ignored by Git too.');
   console.log(`${ok ? 'OK' : 'NOT OK'}  ${id} at ${after.commit.slice(0, 8)}. Proof: ${file}`);
   if (!ok) process.exitCode = 1;

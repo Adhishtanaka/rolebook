@@ -1,7 +1,7 @@
 // The Code page: which files the project has, and the text of one of them. It only reads. Keys are never sent to the page.
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
-import { UserError, git, insideProject } from './core.mjs';
+import { UserError, git, insideProject, repoDir, repos } from './core.mjs';
 import { SECRET_VALUE } from './model.mjs';
 
 const MAX_FILES = 5000; // shortcut: a longer list is cut, load folder by folder when a project needs more
@@ -12,30 +12,43 @@ const LOCKED = /^(\.env(\..+)?|\.npmrc|\.netrc|\.pgpass|\.pypirc|\.git-credentia
 const OPEN = /^\.env\.(example|sample|template)$/i;
 const locked = (path) => LOCKED.test(basename(path)) && !OPEN.test(basename(path));
 
-function walk(dir, at = '', out = []) {
+function walk(dir, skip, at = '', out = []) {
   for (const x of readdirSync(join(dir, at), { withFileTypes: true })) {
     if (out.length > MAX_FILES) break;
+    if (!at && skip.includes(x.name)) continue;
     const path = at ? `${at}/${x.name}` : x.name;
-    if (x.isDirectory()) { if (!SKIP.has(x.name)) walk(dir, path, out); } else if (x.isFile()) out.push(path);
+    if (x.isDirectory()) { if (!SKIP.has(x.name)) walk(dir, skip, path, out); } else if (x.isFile()) out.push(path);
   }
   return out;
 }
 const inGit = (dir) => existsSync(join(dir, '.git')) || (dirname(dir) !== dir && inGit(dirname(dir)));
 const split = (text) => text.split('\0').filter(Boolean);
 
-// With Git: what Git knows, and new files that it does not ignore. Without Git: the folder, without the usual heavy ones.
+// What Git knows, and new files that it does not ignore.
+function gitFiles(dir, what) {
+  let paths;
+  // An error of Git must not open what Git ignores, so there is no way back to the plain folder here.
+  try { paths = split(git(dir, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])); } catch { throw new UserError(`Git cannot list the files of ${what}. Run "git status" in the folder to see why.`); }
+  const state = new Map();
+  try {
+    const prefix = git(dir, ['rev-parse', '--show-prefix']).trim();
+    const rows = split(git(dir, ['status', '--porcelain', '-z', '--untracked-files=all', '--no-renames', '--', '.']));
+    for (const r of rows) state.set(r.slice(3 + prefix.length), /[?A]/.test(r.slice(0, 2)) ? 'new' : r.slice(0, 2).includes('D') ? 'gone' : 'changed');
+  } catch { /* the files are known, only their marks are missing */ }
+  return { paths, state };
+}
+
+// The project folder, with Git or without (then without the usual heavy folders), and each child repo under its folder name.
 export function readTree(dir) {
-  let paths; let state = null;
-  if (!inGit(resolve(dir))) paths = walk(dir);
-  else {
-    // An error of Git must not open what Git ignores, so there is no way back to the plain folder here.
-    try { paths = split(git(dir, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])); } catch { throw new UserError('Git cannot list the files of this project. Run "git status" in the folder to see why.'); }
-    state = new Map();
-    try {
-      const prefix = git(dir, ['rev-parse', '--show-prefix']).trim();
-      const rows = split(git(dir, ['status', '--porcelain', '-z', '--untracked-files=all', '--no-renames', '--', '.']));
-      for (const r of rows) state.set(r.slice(3 + prefix.length), /[?A]/.test(r.slice(0, 2)) ? 'new' : r.slice(0, 2).includes('D') ? 'gone' : 'changed');
-    } catch { /* the files are known, only their marks are missing */ }
+  const children = repos(dir);
+  const top = inGit(resolve(dir)) ? gitFiles(dir, 'this project') : { paths: walk(dir, children), state: null };
+  const paths = top.paths.filter((p) => !children.includes(p.split('/')[0]));
+  let { state } = top;
+  for (const name of children) {
+    const child = gitFiles(repoDir(dir, name), `the repo "${name}"`);
+    for (const p of child.paths) paths.push(`${name}/${p}`);
+    state ??= new Map();
+    for (const [p, mark] of child.state) state.set(`${name}/${p}`, mark);
   }
   const all = [...new Set(paths)].filter((p) => !own(p) && !p.endsWith('/')).sort();
   const files = all.slice(0, MAX_FILES).map((path) => ({ path, ...(state?.has(path) && { state: state.get(path) }), ...(locked(path) && { locked: true }) }));
@@ -65,7 +78,9 @@ export function openFile(dir, path, { diff = false } = {}) {
   if (!file) throw new UserError('This file is not in the project, or Git ignores it.');
   if (file.locked) throw new UserError('This file can hold keys, so the page does not open it.');
   if (diff) {
-    const changed = (...more) => (file.state === 'new' ? '' : git(dir, ['diff', '--no-ext-diff', '--no-textconv', '--no-color', '--relative', ...more, 'HEAD', '--', `:(literal)${path}`]));
+    const top = path.split('/')[0];
+    const repo = repos(dir).includes(top) ? top : undefined; // the repo that owns the file
+    const changed = (...more) => (file.state === 'new' ? '' : git(repoDir(dir, repo), ['diff', '--no-ext-diff', '--no-textconv', '--no-color', '--relative', ...more, 'HEAD', '--', `:(literal)${repo ? path.slice(repo.length + 1) : path}`]));
     // A short diff can start in the middle of a private key, so the whole old and new file are checked.
     if (/-----(BEGIN|END)/.test(changed('-U9999999'))) return { text: '[hidden: this file holds or held a key, so its change is not shown]' };
     const text = changed();

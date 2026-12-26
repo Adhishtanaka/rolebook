@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { closeSync, openSync, readFileSync, readSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
-import { PLUGIN } from './core.mjs';
+import { PLUGIN, repos } from './core.mjs';
 import { AGENTS } from './team.mjs';
 
 const PRICES = JSON.parse(readFileSync(join(PLUGIN, 'data/prices.json'), 'utf8'));
@@ -21,7 +21,9 @@ function worktrees(dir) {
   let known = trees.get(dir);
   if (!known || Date.now() - known.at > 60_000) {
     let all = [];
-    try { all = execFileSync('git', ['worktree', 'list', '--porcelain'], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 3000 }).split('\n').filter((l) => l.startsWith('worktree ')).map((l) => l.slice(9)); } catch { /* no git */ }
+    for (const at of [dir, ...repos(dir).map((name) => join(dir, name))]) {
+      try { all.push(...execFileSync('git', ['worktree', 'list', '--porcelain'], { cwd: at, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 3000 }).split('\n').filter((l) => l.startsWith('worktree ')).map((l) => l.slice(9))); } catch { /* no git */ }
+    }
     trees.set(dir, known = { at: Date.now(), all });
   }
   return known.all;

@@ -1,6 +1,6 @@
 // State, rules and checks. No network and no output here.
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, closeSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { hashFile, isWhole, readChain } from './chain.mjs';
 import { draw } from './draw.mjs';
@@ -32,6 +32,31 @@ export function writeJson(file, value) {
 export const load = (dir) => readJson(join(dir, '.factory/state.json'));
 export const save = (dir, state) => writeJson(join(dir, '.factory/state.json'), state);
 export const activeRun = (state) => state.runs.at(-1);
+
+// ---------- repos ----------
+// A project can have one repo in each child folder. A linked work tree of a repo of this project is not one.
+function isRepo(dir, name) {
+  try {
+    const at = join(dir, name, '.git');
+    const info = lstatSync(at);
+    if (!info.isFile()) return info.isDirectory();
+    const to = realpathSync(resolve(dir, name, readFileSync(at, 'utf8').replace(/^gitdir:/, '').trim()));
+    return !(to.startsWith(realpathSync(dir) + sep) && /[\\/]worktrees[\\/][^\\/]+$/.test(to));
+  } catch { return false; }
+}
+export function repos(dir) {
+  try { return readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith('.') && isRepo(dir, e.name)).map((e) => e.name).sort(); } catch { return []; }
+}
+// The folder of a child repo. No name = the project folder.
+export function repoDir(dir, name) {
+  if (!name) return dir;
+  const all = repos(dir);
+  if (!all.includes(name)) fail(`There is no repo "${name}" in this project. ${all.length ? `Repos: ${all.join(', ')}` : 'It has no child repos.'}`);
+  const folder = join(dir, name);
+  // With a broken .git, git would answer from the repo above.
+  if (tryGit(folder, ['rev-parse', '--show-prefix'])?.trim() !== '') fail(`Git cannot list the files of the repo "${name}". Run "git status" in that folder to see why.`);
+  return folder;
+}
 
 // A step of a track, joined with the phases of the guide that it covers.
 export function stepsOf(run) {
@@ -139,9 +164,11 @@ export const shownFiles = (input) => [...new Set([...(input?.files ?? []), ...(A
 export function readChecks(dir) {
   if (!existsSync(join(dir, CHECKS_FILE))) fail(`${CHECKS_FILE} is missing. Write it, put it in the files of a review, and let the user approve it.`);
   const rows = readJson(join(dir, CHECKS_FILE))?.checks;
-  const good = (c) => isText(c?.name) && isText(c?.command) && (c.timeout === undefined || (typeof c.timeout === 'number' && c.timeout >= 1 && c.timeout <= 1800));
-  if (!Array.isArray(rows) || !rows.length || rows.length > 20 || !rows.every(good)) fail(`${CHECKS_FILE} is badly formed. Use {"checks": [{"name": "All tests", "command": "npm test", "timeout": 600}]}, 1 to 20 checks, timeout 1 to 1800 seconds.`);
-  return rows.map(({ name, command, timeout = 600 }) => ({ name, command, timeout }));
+  const folder = (v) => isText(v) && !/^\.|[/\\]/.test(v);
+  const good = (c) => isText(c?.name) && isText(c?.command) && (c.timeout === undefined || (typeof c.timeout === 'number' && c.timeout >= 1 && c.timeout <= 1800))
+    && (c.repo === undefined || ([c.repo].flat().length > 0 && [c.repo].flat().every(folder)));
+  if (!Array.isArray(rows) || !rows.length || rows.length > 20 || !rows.every(good)) fail(`${CHECKS_FILE} is badly formed. Use {"checks": [{"name": "All tests", "command": "npm test", "timeout": 600}]}, 1 to 20 checks, timeout 1 to 1800 seconds. "repo" is a folder name or a list of them.`);
+  return rows.map(({ name, command, timeout = 600, repo }) => ({ name, command, timeout, ...(repo !== undefined && { repo: [repo].flat() }) }));
 }
 export function approvedChecks(dir) {
   const chain = readChain(dir);
@@ -261,23 +288,33 @@ function checkProof(dir, run, input, model) {
   const fresh = input.files?.includes(CHECKS_FILE) && approved !== hashFile(dir, CHECKS_FILE);
   if (fresh) { try { readChecks(dir); } catch (err) { if (!(err instanceof UserError)) throw err; return [err.message]; } }
   else if (!approved) return [`the user has not approved ${CHECKS_FILE} yet. Put it in files, so the user approves it`];
+  const names = repos(dir);
+  const repo = model?.slices?.find((s) => s?.id === id)?.repo || undefined;
+  if (names.length && !repo) return [`slice ${id} needs "repo" in model.json: ${names.join(', ')}`];
+  let at;
+  try { at = repoDir(dir, repo); } catch (err) { if (!(err instanceof UserError)) throw err; return [err.message]; }
   const { branch } = input;
   if (!isText(branch)) return ['branch is missing: write the branch of the slice, for example "slice/S-1-search"'];
-  if (branch.startsWith('-') || branch.includes('@{') || tryGit(dir, ['check-ref-format', '--branch', branch]) === null) return [`branch is not a valid branch name: ${branch}`];
+  if (branch.startsWith('-') || branch.includes('@{') || tryGit(at, ['check-ref-format', '--branch', branch]) === null) return [`branch is not a valid branch name: ${branch}`];
   const ref = `refs/heads/${branch}`;
-  const commit = tryGit(dir, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`])?.trim();
-  if (!commit) return [`branch "${branch}" does not exist in the git repo of the project`];
+  const commit = tryGit(at, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`])?.trim();
+  if (!commit) return [`branch "${branch}" does not exist in ${repo ? `the repo "${repo}"` : 'the git repo of the project'}`];
   const errors = [];
   if (!fresh) {
     const proof = readProof(dir, run, input, model);
     if (!proof) errors.push(`there is no proof for ${id}. Run: ${run_}`);
     else if (proof.ok !== true) errors.push(`the checks of ${id} did not pass (or the work tree was not clean). Fix it, commit, then run: ${run_}`);
+    else if (proof.repo !== repo) errors.push(`the proof of ${id} is from another repo. Run again: ${run_}`);
     else if (proof.commit !== commit) errors.push(`the proof of ${id} is for an older commit than branch "${branch}". Run again: ${run_}`);
   }
+  // The paths in the diff of a child repo start with its folder, so they are paths of the project.
+  const flags = repo ? ['--no-renames', `--src-prefix=a/${repo}/`, `--dst-prefix=b/${repo}/`] : [];
   // Both quotepath settings: the diff was saved with the settings of this computer.
-  const now = ['true', 'false'].map((q) => tryGit(dir, ['-c', `core.quotepath=${q}`, '-c', 'color.ui=false', 'diff', '--no-ext-diff', '--no-color', `HEAD...${ref}`, '--'])?.trim());
+  const now = ['true', 'false'].map((q) => tryGit(at, ['-c', `core.quotepath=${q}`, '-c', 'color.ui=false', 'diff', '--no-ext-diff', '--no-color', ...flags, `HEAD...${ref}`, '--'])?.trim());
   const same = input.files?.some((f) => { const real = isText(f) && f.endsWith('.diff') && insideProject(dir, f); return real && now.includes(readFileSync(real, 'utf8').trim()); });
-  if (!same) errors.push(`no saved .diff in files is the same as branch "${branch}". Run: git diff HEAD...${branch} > docs/slices/${id}.diff`);
+  const word = (w) => (/^[\w./=-]+$/.test(w) ? w : `'${w.replaceAll("'", "'\\''")}'`);
+  const command = repo ? `git -C ${[repo, 'diff', ...flags].map(word).join(' ')}` : 'git diff';
+  if (!same) errors.push(`no saved .diff in files is the same as branch "${branch}". Run: ${command} HEAD...${branch} > docs/slices/${id}.diff`);
   return errors;
 }
 
@@ -291,7 +328,8 @@ export function insideProject(dir, path) {
   const real = realpathSync(full); // follows links, so a link cannot lead outside
   const rel = relative(root, real);
   if (rel === '' || rel === '..' || rel.startsWith(`..${sep}`) || !statSync(real).isFile()) return null;
-  if (/^\.env($|\.(?!example$))/.test(basename(real)) || rel.split(sep)[0] === '.git') return null;
+  // Any case, and at any depth: child repos have their own .git and .env.
+  if (/^\.env($|\.(?!example$))/i.test(basename(real)) || rel.split(sep).some((x) => x.toLowerCase() === '.git')) return null;
   return real;
 }
 
@@ -372,7 +410,7 @@ export function checkReview(dir, run, step, input) {
   const model = readModel(dir);
   if (step.model && !model) errors.push('.factory/model.json is missing. This step adds: ' + step.model.join(', '));
   if (model) { const known = itemsOf(model); for (const [i, l] of (input.logic ?? []).entries()) for (const r of l.refs ?? []) if (!known.has(r)) errors.push(`logic[${i}].refs: "${r}" is not in model.json`); }
-  if (model) for (const e of checkModel(model, readySections(run, input.more ? null : step.id), run.v ?? 1)) errors.push(`model.json, ${e.id}: ${e.message}`);
+  if (model) for (const e of checkModel(model, readySections(run, input.more ? null : step.id), run.v ?? 1, repos(dir))) errors.push(`model.json, ${e.id}: ${e.message}`);
   if (!Array.isArray(input.notTested)) errors.push('notTested is missing: say what you did not check. Use [] only if you checked all of it');
   if (input.more && isText(input.slice)) {
     const id = sliceIdOf(input, model);

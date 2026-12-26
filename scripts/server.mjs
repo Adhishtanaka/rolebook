@@ -9,7 +9,7 @@ import { extname, join } from 'node:path';
 import { addRecord, change, drift, hashFiles, isWhole, readChain } from './chain.mjs';
 import {
   ASKS, PLUGIN, TRACKS, UserError, activeRun, addEvent, answersFile, applyAsk, applyDecide, applyReview, currentStep, gateFile, getStep, inputFile, insideProject, load,
-  guarded, needsReason, openGate, readEvents, readJson, readModel, readProof, readySections, save, savedDiff, shownFiles, snippet, stepsOf, writeJson,
+  guarded, needsReason, openGate, readEvents, readJson, readModel, readProof, readySections, repos, save, savedDiff, shownFiles, snippet, stepsOf, writeJson,
 } from './core.mjs';
 import { checkCves, readCves } from './cve.mjs';
 import { getGithub, makePr, previewPr, readGithub, toolsReady } from './github.mjs';
@@ -32,11 +32,12 @@ export const version = () => createHash('sha256').update([join(PLUGIN, 'scripts'
 
 let lastModel = null; // Claude may be writing the file right now: then show the last good one
 function modelView(dir, run, current) {
+  const names = repos(dir);
   let broken;
   try { lastModel = readModel(dir); } catch (err) { broken = err.message; }
   const model = lastModel ?? {};
   let problems = [];
-  try { if (lastModel) problems = checkModel(model, readySections(run, current), run.v ?? 1); } catch (err) { problems = [{ id: 'model', message: `cannot be checked: ${err.message}` }]; }
+  try { if (lastModel) problems = checkModel(model, readySections(run, current), run.v ?? 1, names); } catch (err) { problems = [{ id: 'model', message: `cannot be checked: ${err.message}` }]; }
   return { model, problems: broken ? [{ id: 'model', message: broken }, ...problems] : problems };
 }
 
@@ -84,7 +85,7 @@ function view(dir) {
     current, steps, gate: gate && { id: gate.id, step: gate.step, kind: gate.kind, at: gate.at, input: gate.input, hashes: gate.hashes, needsReason: gate.kind === 'review' && needsReason(gate.input),
       ...(gate.kind === 'review' && { proof: readProof(dir, run, gate.input, model), ...diffView(dir, gate) }) },
     designs: hashFiles(dir, [...new Set([...state.runs.flatMap((r) => stepsOf(r).flatMap((s) => [...(s.files_approved ?? []), ...(s.files_shown ?? [])])), ...(gate?.input.files ?? [])])].filter((f) => /\.html$/i.test(f))),
-    kinds: run.kinds ?? state.runs.findLast((r) => r.kinds)?.kinds ?? ['web'], tools: readRules(dir), team: readTeam(dir), agents: readAgents(dir).slice(-100), github: readGithub(dir), cves: readCves(dir),
+    kinds: run.kinds ?? state.runs.findLast((r) => r.kinds)?.kinds ?? ['web'], tools: readRules(dir), team: readTeam(dir), agents: readAgents(dir).slice(-100), github: readGithub(dir), repos: repos(dir), rootGit: existsSync(join(dir, '.git')), cves: readCves(dir),
     commands: readCommands(dir).slice(-300).map(({ tail, ...c }) => c),
     listening: waiting?.kind === 'listen', inEnv: envNames(dir), drift: drift(dir, chain), whole: isWhole(chain),
     chain: chain.map(({ hash, parent, at, action, run: r, step, slice, summary, files }) => ({ hash, parent, at, action, run: r, step, slice, summary, files: Object.keys(files) })),

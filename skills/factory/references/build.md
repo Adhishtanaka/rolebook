@@ -4,7 +4,7 @@ A slice is one small behaviour that works and can be checked. The tech lead plan
 
 ## Before the first slice
 
-- The `setup` step must have made the git repo and the first commit. Without them there are no worktrees. If the repo or the commit is missing, do that first and tell the user.
+- The `setup` step must have made the git repo and the first commit (with several repos: in each repo folder). Without them there are no worktrees. If the repo or the commit is missing, do that first and tell the user.
 - `.claude/worktrees/` is in `.gitignore`.
 - `.factory/checks.json` exists and the user approved it. Usually it is a file of the `ci` review (or of the first review of a feature or bug run). The commands run only after that approval. So a slice review that itself brings a new or changed `checks.json` has no check result that one time, and the page says so: say it in the summary too. `check.mjs` needs git 2.36 or newer. It holds the commands that prove a slice, and the time limit in seconds:
 
@@ -19,6 +19,16 @@ A slice is one small behaviour that works and can be checked. The tech lead plan
 ```
 
 These commands run on the user's computer, so only the exact version that the user approved is used. If it must change, put it in the files of the next review and say why. No check may deploy, push, delete or use real data.
+
+## Several repos
+
+One project can have several repos, for example a server, a website and two apps. The project folder holds `.factory`, `docs` and one folder for each repo (`backend/`, `web/`, `app-customer/`), each with its own `.git`. The project folder may be a git repo too, for the plan files, with the repo folders in its `.gitignore`. Every direct child folder with a `.git` counts, except names that start with a dot.
+
+- Each slice changes one repo: write `"repo": "backend"` on it in `model.json`. It is needed before the slice goes to `review`. A behaviour over two repos is two slices joined with `needs`, the server first.
+- `isolation: "worktree"` works only for the repo of the session. For a repo folder, the tech lead makes the work tree, from the project folder: `git -C backend worktree add ../.claude/worktrees/S-1 -b slice/S-1-name`, and tells the developer its full path. Call the developer without `isolation`.
+- Save the diff from the project folder, so its paths start with the folder of the repo: `git -C backend diff --no-renames --src-prefix=a/backend/ --dst-prefix=b/backend/ HEAD...slice/S-1-name > docs/slices/S-1.diff` (`HEAD` is the main branch of that repo).
+- A check in `checks.json` can have `"repo": "backend"` or a list: it runs only for slices of those repos, in the work tree of the slice. A check without `repo` runs for every slice. A slice with no check cannot be proven.
+- Merge, `worktree remove` and `branch -d` happen in that repo (`git -C backend ...`). The plan files are committed only if the project folder is a repo.
 
 ## Decide gate
 

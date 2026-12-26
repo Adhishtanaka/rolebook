@@ -43,13 +43,18 @@ export function queue(view, requests, now = Date.now()) {
     if (b.status === 'fixing') add('claude', 1, { id: `bug-${b.id}`, kind: 'fix', role: 'DEV', title: `Claude fixes: ${b.title}`, line: firstLine(b.cause ?? b.affected), why: 'This bug is being fixed. You do not need to do anything.', about: b.id });
     else if (b.status !== 'closed' && ['SEV1', 'SEV2'].includes(b.severity)) add('wait', b.severity === 'SEV1' ? 0 : 2, { id: `bug-${b.id}`, kind: 'bug', role: 'QA', title: `Fix a ${b.severity} bug: ${b.title}`, line: firstLine(b.affected), why: 'A serious bug is open.', about: b.id });
   }
-  const red = list(view.github?.checks).filter((c) => /fail|error|timed_out/.test(c.state));
-  if (red.length) add('wait', 2, { id: 'gh-checks', kind: 'ghcheck', role: 'OPS', title: `Look at ${red.length} failed ${red.length === 1 ? 'check' : 'checks'} on GitHub`, line: red.map((c) => `${c.name} on ${c.branch}`).join(', '), why: 'A check on GitHub did not pass.', at: view.github.at });
-  for (const i of list(view.github?.issues)) add('wait', 4, { id: `gh-issue-${i.number}`, kind: 'ghissue', role: 'PM', title: `GitHub issue #${i.number}: ${i.title}`, line: firstLine(i.body), why: 'This open issue has the label rolebook.', at: view.github.at });
+  // With child repos there is one answer for each repo, and each row says which one.
+  const hubs = view.github?.repos ? Object.entries(view.github.repos).filter(([name]) => !name || list(view.repos).includes(name)) : [['', view.github]];
+  for (const [repo, github] of hubs) {
+    const [tag, of] = repo ? [`-${repo}`, ` (${repo})`] : ['', ''];
+    const red = list(github?.checks).filter((c) => /fail|error|timed_out/.test(c.state));
+    if (red.length) add('wait', 2, { id: `gh-checks${tag}`, kind: 'ghcheck', role: 'OPS', title: `Look at ${red.length} failed ${red.length === 1 ? 'check' : 'checks'} on GitHub${of}`, line: red.map((c) => `${c.name} on ${c.branch}`).join(', '), why: 'A check on GitHub did not pass.', at: github.at });
+    for (const i of list(github?.issues)) add('wait', 4, { id: `gh-issue${tag}-${i.number}`, kind: 'ghissue', role: 'PM', title: `GitHub issue #${i.number}${of}: ${i.title}`, line: firstLine(i.body), why: 'This open issue has the label rolebook.', at: github.at });
+    const said = list(github?.comments).length;
+    if (said) add('wait', 3, { id: `gh-comments${tag}`, kind: 'ghissue', role: 'DEV', title: `Read ${said} review ${said === 1 ? 'comment' : 'comments'} on GitHub${of}`, line: firstLine(github.comments[0].body), why: 'Somebody wrote on an open pull request.', at: github.at });
+  }
   const risky = [...list(view.cves?.bad), ...list(view.cves?.tools)].filter((x) => list(x.holes).some((h) => ['critical', 'high'].includes(h.level)));
   if (risky.length) add('wait', 1, { id: 'cves', kind: 'cve', role: 'SEC', title: `Update ${risky.length === 1 ? risky[0].name : `${risky.length} things`} with a serious known hole`, line: risky.map((x) => `${x.name} ${x.version}`).join(', '), why: 'Everybody can read about these holes, also attackers.', at: view.cves.at });
-  const said = list(view.github?.comments).length;
-  if (said) add('wait', 3, { id: 'gh-comments', kind: 'ghissue', role: 'DEV', title: `Read ${said} review ${said === 1 ? 'comment' : 'comments'} on GitHub`, line: firstLine(view.github.comments[0].body), why: 'Somebody wrote on an open pull request.', at: view.github.at });
   for (const t of list(model.threats)) if (t.severity === 'high' && !green.has(t.id)) add('wait', 1, { id: `threat-${t.id}`, kind: 'threat', role: 'SEC', title: `Stop an attack: ${t.title}`, line: firstLine(t.attack), why: 'This high threat has no passing test.', about: t.id });
   for (const s of steps.filter((x) => x.status === 'approved')) {
     list(s.review?.findings).forEach((f, i) => {

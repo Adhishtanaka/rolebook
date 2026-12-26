@@ -46,6 +46,8 @@ Nothing moves on until you approve. Small app? Set a step to light or skip it. A
 
 Seven roles share the work: product manager, designer, tech lead, security, developer, QA and DevOps. Each one is a Claude agent, and you can pick its model. Developers work in separate git worktrees, and the agent that reviews code is never the one that wrote it.
 
+An app can have several repos, for example a server, a website and two phone apps: put one folder for each in the project folder, and every slice says which one it changes.
+
 The page runs on your own computer, and your answers are plain files in your project, in `.factory/`. Role Book needs no other packages.
 
 It has limits. It is made for one user, and a real cloud deploy has not been tested yet. The [manual](docs/manual.md) has the full list and everything else.
