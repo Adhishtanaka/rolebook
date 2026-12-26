@@ -107,7 +107,7 @@ test('Android: its own read-only emulator, and only that one is stopped', async 
   const at = temp();
   put(at, 'app.apk', 'x');
   const fake = ({ avds = 'Pixel\n', crash = false } = {}) => {
-    const calls = []; const kills = []; let pids = 0;
+    const calls = []; const kills = []; let pids = 0, looks = 0;
     const exec = (cmd, args, how = {}) => {
       calls.push(args.join(' '));
       if (how.background) { let end; const done = new Promise((r) => { end = r; }); return { done, output: () => '', kill: (s) => { kills.push(s); end({ code: 0 }); } }; }
@@ -116,6 +116,8 @@ test('Android: its own read-only emulator, and only that one is stopped', async 
       if (args[0] === 'devices') out = 'List of devices attached\nemulator-5680\tdevice\n';
       if (args.includes('sys.boot_completed')) out = '1\n';
       if (args.includes('pidof')) out = crash && pids++ ? '' : '4321\n';
+      // The window of the app is in front only at the third look, as on a cold emulator.
+      if (args.includes('dumpsys')) out = `  mCurrentFocus=Window{1 u0 ${looks++ < 2 ? 'NotificationShade' : 'com.example.a/com.example.a.Main'}}\n`;
       if (args.includes('pull')) writeFileSync(args.at(-1), PNG);
       return Promise.resolve({ code: 0, out, err: '' });
     };
@@ -131,6 +133,10 @@ test('Android: its own read-only emulator, and only that one is stopped', async 
   assert.notEqual(serial, 'emulator-5680');
   assert.ok(good.calls.filter((c) => !/^(-list-avds|devices|-avd)/.test(c)).every((c) => c.startsWith(`-s ${serial} `)), good.calls.join('\n'));
   assert.deepEqual(good.kills, ['SIGTERM']);
+  const at_ = (word) => good.calls.findIndex((c) => c.includes(word));
+  assert.ok(at_('hide_error_dialogs') > 0 && at_('hide_error_dialogs') < at_(' monkey '), 'no system dialog over the app');
+  assert.equal(good.calls.filter((c) => c.includes('dumpsys window')).length, 3, 'waits for the window of the app');
+  assert.ok(at_('screencap') > good.calls.findLastIndex((c) => c.includes('dumpsys window')));
   const crashed = fake({ crash: true });
   assert.match((await go(crashed)).tail, /stopped after it started/);
   assert.deepEqual(crashed.kills, ['SIGTERM']);

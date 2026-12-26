@@ -111,6 +111,8 @@ async function android(t, check, app, shot) {
     if ((await adb(['shell', 'getprop', 'sys.boot_completed'], { any: true })).out.trim() === '1') break;
     await t.pause(2000);
   }
+  // A cold emulator can say "System UI isn't responding" over the app. It is read-only, so this is not saved.
+  await adb(['shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1'], { any: true });
   await adb(['uninstall', check.id], { any: true });
   await adb(['install', '-t', app]);
   await adb(['logcat', '-c'], { any: true });
@@ -120,6 +122,9 @@ async function android(t, check, app, shot) {
   const launch = await adb(['shell', 'monkey', '-p', check.id, '-c', 'android.intent.category.LAUNCHER', '1']);
   if (/No activities found|monkey aborted/i.test(launch.out + launch.err)) fail(`The app ${check.id} has no screen that can be started.`);
   pid = (await pidof()).split(/\s+/)[0];
+  // The picture must show the app: on a cold emulator its window can take long. A system question (a permission) may stay in front, so no failure.
+  const inFront = async () => (await adb(['shell', 'dumpsys', 'window'], { any: true })).out.split('\n').some((l) => l.includes('mCurrentFocus') && l.includes(`${check.id}/`));
+  for (let i = 0; i < 15 && !(await inFront()); i++) await t.pause(2000);
   await t.pause(SETTLE);
   up();
   const now = (await pidof()).split(/\s+/);
