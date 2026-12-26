@@ -114,9 +114,18 @@ async function android(t, check, app, shot) {
   }
   // A cold emulator can say "System UI isn't responding" over the app. It is read-only, so this is not saved.
   await adb(['shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1'], { any: true });
-  // It says "booted" before its network is up, and then the picture shows an app with no server. No failure: an app can work offline.
-  const online = async () => /Active default network: \d/.test((await adb(['shell', 'dumpsys', 'connectivity'], { any: true })).out);
-  for (let i = 0; i < 15 && !(await online()); i++) await t.pause(2000);
+  // It says "booted" up to a minute before its network is up, then can lose that network once and connect again. An app that
+  // starts too early shows no data. So: the same network for 7 looks (12 seconds or more). At most about half of the time of the check.
+  const network = async () => /Active default network: (\d+)/.exec((await adb(['shell', 'dumpsys', 'connectivity'], { any: true })).out)?.[1];
+  let net = await network();
+  for (let i = 0, same = 0; same < 6 && i < Math.min(45, check.timeout / 8); i++) {
+    await t.pause(2000);
+    const now = await network();
+    same = now && now === net ? same + 1 : 0;
+    net = now;
+  }
+  // No failure: an app can work offline.
+  if (!net) t.device += ', without a network';
   await adb(['uninstall', check.id], { any: true });
   await adb(['install', '-t', app]);
   await adb(['logcat', '-c'], { any: true });

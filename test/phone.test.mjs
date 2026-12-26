@@ -106,7 +106,7 @@ test('Android: its own read-only emulator, and only that one is stopped', async 
   put(sdk, 'platform-tools/adb', ''); put(sdk, 'emulator/emulator', '');
   const at = temp();
   put(at, 'app.apk', 'x');
-  const fake = ({ avds = 'Pixel\n', crash = false } = {}) => {
+  const fake = ({ avds = 'Pixel\n', crash = false, offline = false } = {}) => {
     const calls = []; const kills = []; let pids = 0, looks = 0, nets = 0;
     const exec = (cmd, args, how = {}) => {
       calls.push(args.join(' '));
@@ -117,7 +117,7 @@ test('Android: its own read-only emulator, and only that one is stopped', async 
       if (args.includes('sys.boot_completed')) out = '1\n';
       if (args.includes('pidof')) out = crash && pids++ ? '' : '4321\n';
       // The window of the app is in front only at the third look, as on a cold emulator.
-      if (args.includes('connectivity')) out = `Active default network: ${nets++ < 2 ? 'none' : '101'}\n`;
+      if (args.includes('connectivity')) out = `Active default network: ${offline ? 'none' : ['none', '100', 'none'][nets++] ?? '101'}\n`;
       else if (args.includes('dumpsys')) out = `  mCurrentFocus=Window{1 u0 ${looks++ < 2 ? 'NotificationShade' : 'com.example.a/com.example.a.Main'}}\n`;
       // Much of the log of a real phone only names the app: it must not push the crash out of the proof.
       if (args.includes('logcat') && args.includes('-d')) out = `E/AndroidRuntime( 4321): java.lang.IllegalStateException: boom\n${'D/Launcher( 9): onPackageAdded com.example.a\n'.repeat(60)}`;
@@ -126,7 +126,7 @@ test('Android: its own read-only emulator, and only that one is stopped', async 
     };
     return { exec, calls, kills };
   };
-  const go = (f) => runPhone({ phone: 'android', app: 'app.apk', id: 'com.example.a', timeout: 60 }, at, join(temp(), 's.png'), { exec: f.exec, wait: async () => {}, env: { ANDROID_HOME: sdk } });
+  const go = (f) => runPhone({ phone: 'android', app: 'app.apk', id: 'com.example.a', timeout: 300 }, at, join(temp(), 's.png'), { exec: f.exec, wait: async () => {}, env: { ANDROID_HOME: sdk } });
   const good = fake();
   const result = await go(good);
   assert.equal(result.ok, true, result.tail);
@@ -138,10 +138,14 @@ test('Android: its own read-only emulator, and only that one is stopped', async 
   assert.deepEqual(good.kills, ['SIGTERM']);
   const at_ = (word) => good.calls.findIndex((c) => c.includes(word));
   assert.ok(at_('hide_error_dialogs') > 0 && at_('hide_error_dialogs') < at_(' monkey '), 'no system dialog over the app');
-  assert.equal(good.calls.filter((c) => c.includes('dumpsys connectivity')).length, 3, 'waits for the network');
+  assert.equal(good.calls.filter((c) => c.includes('dumpsys connectivity')).length, 10, 'the first network is lost: waits until the second one stays');
   assert.ok(good.calls.findLastIndex((c) => c.includes('dumpsys connectivity')) < at_(' install '));
   assert.equal(good.calls.filter((c) => c.includes('dumpsys window')).length, 3, 'waits for the window of the app');
   assert.ok(at_('screencap') > good.calls.findLastIndex((c) => c.includes('dumpsys window')));
+  assert.doesNotMatch(result.tail, /network/);
+  const offline = await go(fake({ offline: true }));
+  assert.equal(offline.ok, true, 'an app can work offline');
+  assert.match(offline.tail, /^Installed and started on Pixel \(emulator-\d+\), without a network\./);
   const crashed = fake({ crash: true });
   assert.match((await go(crashed)).tail, /may have crashed\.\nE\/AndroidRuntime\( 4321\): java\.lang\.IllegalStateException: boom$/);
   assert.deepEqual(crashed.kills, ['SIGTERM']);
