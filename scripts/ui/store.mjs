@@ -34,6 +34,8 @@ export function files() {
   for (const s of S.view.steps) for (const f of [...list(s.files_approved), ...(S.view.gate?.step === s.id ? list(S.view.gate.input.files) : []), ...list(s.files_shown)]) if (!all.has(f)) all.set(f, s);
   return all;
 }
+// The step that the user approved this file with. A file that is only shown is not approved.
+export const approvedIn = (path) => S.view.steps.find((s) => list(s.files_approved).includes(path));
 // A prototype can read its own address, so it gets a key that opens only this one file.
 export const frameHref = (path, more = '') => `/file?path=${encodeURIComponent(path)}&frame${more}&t=${S.view.frames?.[path] ?? ''}`;
 const link = (word) => (S.items.has(word) ? itemHref(word) : files().has(word) ? fileHref(word) : undefined);

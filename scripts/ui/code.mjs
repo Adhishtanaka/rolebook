@@ -1,7 +1,7 @@
 // The files of the project: a tree on the right of every page, and one page that shows a file, like a code editor. Only for reading.
 // Both keep their own nodes, so a refresh does not move anything.
 import { esc, markdown } from '/ui/text.mjs';
-import { S, block, empty, fileHref, files, frameHref, list, plural, refs, stepHref, token } from '/ui/store.mjs';
+import { S, approvedIn, block, empty, fileHref, files, frameHref, list, plural, refs, stepHref, token } from '/ui/store.mjs';
 
 const $ = (sel) => document.querySelector(sel);
 let tree = null; let at = ''; let view = ''; let word = ''; let sig = '';
@@ -45,7 +45,7 @@ export function folders(all) {
   return top;
 }
 const STATE = { new: 'New', changed: 'Changed', gone: 'Deleted' };
-const fileRow = (f, depth, shown = f.name) => `<li><a href="${fileHref(f.path)}" style="--d:${depth}" title="${esc(f.path)}" ${f.path === at ? 'aria-current="page"' : ''} class="${f.locked ? 'cd-locked' : ''}"><span>${esc(shown)}</span>${f.locked ? '<small>Closed</small>' : f.state ? `<small class="cd-${f.state}">${STATE[f.state]}</small>` : files().has(f.path) ? '<small class="cd-ok" title="You approved this file">&#10003;<span class="sr"> approved</span></small>' : ''}</a></li>`;
+const fileRow = (f, depth, shown = f.name) => `<li><a href="${fileHref(f.path)}" style="--d:${depth}" title="${esc(f.path)}" ${f.path === at ? 'aria-current="page"' : ''} class="${f.locked ? 'cd-locked' : ''}"><span>${esc(shown)}</span>${f.locked ? '<small>Closed</small>' : f.state ? `<small class="cd-${f.state}">${STATE[f.state]}</small>` : approvedIn(f.path) ? '<small class="cd-ok" title="You approved this file">&#10003;<span class="sr"> approved</span></small>' : ''}</a></li>`;
 const inside = (d) => d.files.length + [...d.dirs.values()].reduce((n, x) => n + inside(x), 0);
 const branch = (d, path = '', depth = 0) => `<ul>${[...d.dirs].map(([name, x]) => { const p = path ? `${path}/${name}` : name; return `<li><details data-dir="${esc(p)}" ${open.has(p) ? 'open' : ''}><summary style="--d:${depth}"><span>${esc(name)}</span><small>${inside(x)}</small></summary>${branch(x, p, depth + 1)}</details></li>`; }).join('')}${d.files.map((f) => fileRow(f, depth)).join('')}</ul>`;
 function drawTree() {
@@ -67,7 +67,7 @@ function start() {
   const changed = tree.files.filter((f) => f.state);
   const kinds = Object.entries(Object.groupBy(tree.files, (f) => /\.(\w+)$/.exec(f.path)?.[1].toLowerCase() ?? 'other')).map(([k, x]) => [k, x.length]).sort((a, b) => b[1] - a[1]);
   const most = kinds[0]?.[1];
-  const approved = [...files()].filter(([f, s]) => list(s.files_approved).includes(f));
+  const approved = [...files().keys()].map((f) => [f, approvedIn(f)]).filter(([, s]) => s);
   const drift = list(S.view.drift).map((d) => d.path ?? d).filter((p) => typeof p === 'string');
   return `<p class="quiet">Choose a file in the tree on the right. You can only read here. To change something, write it in the bar below.</p>
 ${drift.length ? block('Changed after you approved it', rows(drift), plural(drift.length, 'file')) : ''}
@@ -83,7 +83,7 @@ async function drawFile() {
   const path = at; const box = $('#code');
   if (!box) return;
   if (!path) { sig = ''; if (tree) box.innerHTML = `${tabs.length ? bar() : ''}<div class="cd-start">${start()}</div>`; return; }
-  const f = tree?.files.find((x) => x.path === path); const step = files().get(path);
+  const f = tree?.files.find((x) => x.path === path); const step = approvedIn(path);
   const picture = IMAGE.test(path) && !f?.locked;
   const drawn = /\.md$/i.test(path) || Boolean(S.view.frames?.[path]);
   const now = view === 'diff' && f?.state === 'changed' ? 'diff' : drawn && view !== 'code' ? 'page' : 'code';

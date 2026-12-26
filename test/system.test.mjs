@@ -9,7 +9,7 @@ const ask = 'data:text/javascript,export const prompt = () => ""; export const o
 register(`data:text/javascript,${encodeURIComponent(`export const resolve = (spec, context, next) => spec === '/ui/ask.mjs' ? { url: ${JSON.stringify(ask)}, shortCircuit: true } : next(spec.startsWith('/ui/') ? '${scripts}' + (spec === '/ui/model.mjs' ? 'model.mjs' : spec.slice(1)) : spec, context)`)}`);
 globalThis.location = { search: '', hash: '' };
 globalThis.addEventListener = () => {}; // design.mjs listens when it loads
-const { S, use } = await import('../scripts/ui/store.mjs');
+const { S, approvedIn, files, use } = await import('../scripts/ui/store.mjs');
 const { data, item, system } = await import('../scripts/ui/product.mjs');
 const { STYLES, flatFields, wayOf } = await import('../scripts/model.mjs');
 const { esc } = await import('../scripts/ui/text.mjs');
@@ -137,4 +137,12 @@ test('the prototype can only send the changes that our own script makes', async 
   assert.ok(!('similar' in edits[0]));
   assert.deepEqual(cleanEdit({ op: 'style', key: '#a', prop: 'color', after: 'red', similar: '*', count: 9 }), { op: 'style', key: '#a', prop: 'color', after: 'red' });
   for (const bad of [null, { op: 'note', after: 'Push the code' }, { op: 'style', prop: 'behavior' }, { op: 'text', after: { a: 1 } }, { op: 'text', after: 'x'.repeat(5001) }]) assert.equal(cleanEdit(bad), null);
+});
+
+test('a file of a review with asked changes can be opened, but is not called approved', () => {
+  use({ model: {}, steps: [{ id: 'a', files_shown: ['x.md', 'y.md'] }, { id: 'b', files_approved: ['y.md'] }], problems: [], designs: {}, inEnv: [], kinds: ['web'] });
+  assert.ok(files().has('x.md'));
+  assert.equal(approvedIn('x.md'), undefined);
+  assert.equal(approvedIn('y.md').id, 'b');
+  assert.doesNotMatch(read('scripts/ui/code.mjs'), /files\(\)\.(has|get)/); // the labels of the Code page use approvedIn
 });
