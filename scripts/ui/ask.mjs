@@ -6,10 +6,10 @@ import { S, block, empty, files, list, mark, md, page, plural, ref, stepHref, st
 
 export const VERBS = {
   any: ['Claude decides', 'Ask, change or add anything here'],
-  add: ['Add', 'What do you want to add? For example: a guest can move a booking to other dates.'],
-  change: ['Change', 'What must be different? For example: hold the room for 30 minutes, not 15.'],
+  add: ['Add', 'What do you want to add? For example: a user can change their email address.'],
+  change: ['Change', 'What must be different? For example: sign out after 30 minutes, not 15.'],
   remove: ['Remove', 'Why is it not needed? For example: one server is enough, so no load balancer.'],
-  bug: ['Report a bug', 'What goes wrong? For example: the price is one night too low in March.'],
+  bug: ['Report a bug', 'What goes wrong? For example: the list is empty after I sign in.'],
   fix: ['Fix this bug', 'What do you know about it? For example: it started after the last release.'],
   ask: ['Ask', 'What do you want to know? For example: why do we need this part?'],
   feature: ['New feature', 'What must the app do that it cannot do today?'],
@@ -36,9 +36,9 @@ const EXTRA = {
   feature: [['Who asked for it, and why?'], ['When is it a success?']],
 };
 const EXAMPLE = {
-  requirements: 'a guest can move a booking to other dates', usecases: 'a host blocks a room for repairs', actors: 'a cleaning team that sees which rooms are free', tables: 'reviews that guests write after the stay',
-  field: 'the arrival time of the guest', states: 'a booking can be on hold', parts: 'a cache for the search', endpoints: 'a list of all bookings of one host', screens: 'a calendar for the host', threats: 'somebody tries many passwords',
-  tests: 'two hosts change the same price at once', settings: 'the key of the email service. Write only the name, never the value',
+  requirements: 'a user can change their email address', usecases: 'a user deletes their account', actors: 'a support team that helps users who cannot sign in', tables: 'the messages that users send to support',
+  field: 'the date of the last change', states: 'an account can be on hold', parts: 'a cache for the search', endpoints: 'a list of everything that one user made', screens: 'a settings page for the user', threats: 'somebody tries many passwords',
+  tests: 'two people change the same thing at once', settings: 'the key of the email service. Write only the name, never the value',
 };
 const control = ([label, options, rows]) => {
   const all = typeof options === 'function' ? options() : options;
