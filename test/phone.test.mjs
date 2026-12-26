@@ -36,8 +36,10 @@ function fakeIos({ crash = false, booted = false, missing = false, device = true
     if (missing) return { code: 127, out: '', err: 'spawn xcrun ENOENT' };
     if (args[1] === 'list') return out(JSON.stringify({
       devices: { x: [{ name: 'My iPhone', udid: 'USER', state: 'Booted' }, ...(device ? [{ name: 'Role Book iPhone', udid: 'RB', state: booted ? 'Booted' : 'Shutdown' }] : [])] },
-      runtimes: [{ identifier: 'com.apple.CoreSimulator.SimRuntime.iOS-18-0', version: '18.0', isAvailable: true, supportedDeviceTypes: [{ identifier: 'OLD', productFamily: 'iPhone' }] },
-        { identifier: 'com.apple.CoreSimulator.SimRuntime.iOS-26-1', version: '26.1', isAvailable: true, supportedDeviceTypes: [{ identifier: 'NEW', productFamily: 'iPhone' }, { identifier: 'PAD', productFamily: 'iPad' }] }] }));
+      // As Xcode gives them: the newest iPhone first, and a runtime of one special model with the same version.
+      runtimes: [{ identifier: 'com.apple.CoreSimulator.SimRuntime.iOS-26-1-iPhone19-4', version: '26.1', isAvailable: true, supportedDeviceTypes: [{ identifier: 'DUO', productFamily: 'iPhone' }] },
+        { identifier: 'com.apple.CoreSimulator.SimRuntime.iOS-18-0', version: '18.0', isAvailable: true, supportedDeviceTypes: [{ identifier: 'OLD', productFamily: 'iPhone' }] },
+        { identifier: 'com.apple.CoreSimulator.SimRuntime.iOS-26-1', version: '26.1', isAvailable: true, supportedDeviceTypes: [{ identifier: 'PAD', productFamily: 'iPad' }, { identifier: 'NEW', productFamily: 'iPhone' }, { identifier: 'ELEVEN', productFamily: 'iPhone' }] }] }));
     if (args[1] === 'create') return out('RB\n');
     if (args[1] === 'launch') return out('com.example.a: 77\n');
     if (args.includes('launchctl')) return out(crash ? '-\t0\tUIKitApplication:com.example.a[1][rb]\n' : '77\t0\tUIKitApplication:com.example.a[1][rb]\n');

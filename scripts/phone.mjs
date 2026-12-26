@@ -54,9 +54,10 @@ async function ios(t, check, app, shot) {
   try { all = JSON.parse((await simctl(['list', '-j'])).out); } catch { t.alive(); fail('Xcode is not installed, or its simulator tool does not work.'); }
   let device = Object.values(all.devices ?? {}).flat().find((d) => d.name === DEVICE && d.isAvailable !== false);
   if (!device) {
-    const runtime = (all.runtimes ?? []).filter((r) => r.isAvailable && /SimRuntime\.iOS-/.test(r.identifier)).sort((a, b) => version(b.version).localeCompare(version(a.version)))[0];
+    // Not a runtime of one special model (its name has the model at the end).
+    const runtime = (all.runtimes ?? []).filter((r) => r.isAvailable && /SimRuntime\.iOS-\d+(-\d+)*$/.test(r.identifier)).sort((a, b) => version(b.version).localeCompare(version(a.version)))[0];
     if (!runtime) fail('No iOS simulator is installed: add one in Xcode, Settings, Components.');
-    const type = (runtime.supportedDeviceTypes ?? all.devicetypes ?? []).filter((d) => d.productFamily === 'iPhone').at(-1);
+    const type = (runtime.supportedDeviceTypes ?? all.devicetypes ?? []).filter((d) => d.productFamily === 'iPhone')[0]; // Xcode lists the newest first
     if (!type) fail('Xcode has no iPhone type for its newest iOS.');
     device = { udid: (await simctl(['create', DEVICE, type.identifier, runtime.identifier])).out.trim(), state: 'Shutdown' };
   }
