@@ -50,7 +50,7 @@ An app can have several repos, for example a server, a website and two phone app
 
 The page runs on your own computer, and your answers are plain files in your project, in `.factory/`. Role Book needs no other packages.
 
-It has limits. It is made for one user, and a real cloud deploy has not been tested yet. The [manual](docs/manual.md) has the full list and everything else.
+It has limits. It is made for one user, and a real cloud deploy has not been tested yet. The phone check is new and has not run from start to end on a real simulator or emulator yet. The [manual](docs/manual.md) has the full list and everything else.
 
 ## Contribute
 
