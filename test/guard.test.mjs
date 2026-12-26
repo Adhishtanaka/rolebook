@@ -121,7 +121,11 @@ cd .factory && echo x > "$PWD"/chain.jsonl | danger | deny | deny | deny
 cd .factory && cp /tmp/tools.json "$(pwd)" | danger | deny | deny | deny
 cd .factory && cp /tmp/tools.json \`pwd\` | danger | deny | deny | deny
 cd .factory && cp /tmp/tools.json ~+ | danger | deny | deny | deny
+cd .factory && cp /tmp/tools.json /$PWD | danger | deny | deny | deny
+cd .factory && cp /tmp/tools.json "/$(pwd)" | danger | deny | deny | deny
+cd .factory && echo x > /$PWD/chain.jsonl | danger | deny | deny | deny
 cd .factory && cp /tmp/x notes.md | other | none | none | deny
+cd .factory && cp x "/tmp/my notes.md" | other | none | none | deny
 cd .factory && mv /tmp/x tools.json | danger | deny | deny | deny
 echo {} > .factory/checks.json | change | ask | ask | deny
 cat .factory/tools.json | other | none | none | deny

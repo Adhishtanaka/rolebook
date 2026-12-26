@@ -431,7 +431,7 @@ function factoryWrites(cmd, name, args, inFactory) {
       ?? (inFactory ? /^(?:\.\.\/)*(tools\.json|team\.json|chain\.jsonl|commands\.jsonl|agents\.jsonl|checks\.json)$/.exec(p)?.[1] : undefined);
     if (file === 'checks.json') return [{ tool: 'other', cls: 'change', ask: true, reason: 'This writes .factory/checks.json. The user must see the change.' }];
     // Inside the folder, only a plain name or a full path is clear: ".", a variable, "~+" or "*" can be the folder itself.
-    if (file || /(^|\/)\.factory(\/\*)?$/.test(p) || (inFactory && (/^[./]*$/.test(p) || !/^(\/|[\w./-]+$)/.test(p)))) return [{ tool: 'other', cls: 'danger', reason: `This writes to .factory/${file ?? ''}. Only the workspace page and the hooks write there.` }];
+    if (file || /(^|\/)\.factory(\/\*)?$/.test(p) || (inFactory && (/^[./]*$/.test(p) || !/^(\/[^$`*?[\]{}]*|[\w./-]+)$/.test(p)))) return [{ tool: 'other', cls: 'danger', reason: `This writes to .factory/${file ?? ''}. Only the workspace page and the hooks write there.` }];
     return [];
   });
 }
