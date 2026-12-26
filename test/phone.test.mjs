@@ -118,6 +118,8 @@ test('Android: its own read-only emulator, and only that one is stopped', async 
       if (args.includes('pidof')) out = crash && pids++ ? '' : '4321\n';
       // The window of the app is in front only at the third look, as on a cold emulator.
       if (args.includes('dumpsys')) out = `  mCurrentFocus=Window{1 u0 ${looks++ < 2 ? 'NotificationShade' : 'com.example.a/com.example.a.Main'}}\n`;
+      // Much of the log of a real phone only names the app: it must not push the crash out of the proof.
+      if (args.includes('logcat') && args.includes('-d')) out = `E/AndroidRuntime( 4321): java.lang.IllegalStateException: boom\n${'D/Launcher( 9): onPackageAdded com.example.a\n'.repeat(60)}`;
       if (args.includes('pull')) writeFileSync(args.at(-1), PNG);
       return Promise.resolve({ code: 0, out, err: '' });
     };
@@ -138,7 +140,7 @@ test('Android: its own read-only emulator, and only that one is stopped', async 
   assert.equal(good.calls.filter((c) => c.includes('dumpsys window')).length, 3, 'waits for the window of the app');
   assert.ok(at_('screencap') > good.calls.findLastIndex((c) => c.includes('dumpsys window')));
   const crashed = fake({ crash: true });
-  assert.match((await go(crashed)).tail, /stopped after it started/);
+  assert.match((await go(crashed)).tail, /may have crashed\.\nE\/AndroidRuntime\( 4321\): java\.lang\.IllegalStateException: boom$/);
   assert.deepEqual(crashed.kills, ['SIGTERM']);
   assert.match((await go(fake({ avds: '' }))).tail, /^No Android device: make one in Android Studio/);
 });

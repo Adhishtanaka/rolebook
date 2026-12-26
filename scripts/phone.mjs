@@ -17,7 +17,8 @@ function exec(cmd, args, { timeout, signal, background } = {}) {
   const child = spawn(cmd, args, { detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
   let out = '';
   let err = '';
-  child.stdout.setEncoding('utf8').on('data', (c) => { out = (out + c).slice(-2e6); });
+  // The whole log of an emulator (three buffers of 2 MiB) must fit: a crash is near its start.
+  child.stdout.setEncoding('utf8').on('data', (c) => { out = (out + c).slice(-8e6); });
   child.stderr.setEncoding('utf8').on('data', (c) => { err = (err + c).slice(-20_000); });
   const kill = (how = 'SIGKILL') => { try { process.kill(-child.pid, how); } catch { child.kill(how); } };
   let grace;
@@ -118,7 +119,7 @@ async function android(t, check, app, shot) {
   await adb(['logcat', '-c'], { any: true });
   const pidof = async () => (await adb(['shell', 'pidof', check.id], { any: true })).out.trim();
   let pid = '';
-  t.log = [adbPath, ['-s', serial, 'logcat', '-d', '-v', 'brief'], (l) => l.includes('AndroidRuntime') || l.includes(check.id) || (pid && new RegExp(`\\(\\s*${pid}\\)`).test(l))];
+  t.log = [adbPath, ['-s', serial, 'logcat', '-d', '-v', 'brief'], (l) => /^[EF]\/(AndroidRuntime|libc|DEBUG)\b/.test(l) || (pid && new RegExp(`\\(\\s*${pid}\\)`).test(l)) || (l.includes(check.id) && /died|crash|ANR in|Force finishing/i.test(l))];
   const launch = await adb(['shell', 'monkey', '-p', check.id, '-c', 'android.intent.category.LAUNCHER', '1']);
   if (/No activities found|monkey aborted/i.test(launch.out + launch.err)) fail(`The app ${check.id} has no screen that can be started.`);
   pid = (await pidof()).split(/\s+/)[0];
