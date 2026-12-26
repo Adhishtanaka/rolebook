@@ -5,11 +5,25 @@ const GAP_Y = 20;
 
 // nodes: [{id, w, h}], edges: [{from, to, label?, fromY?, toY?}]. Returns boxes, routes and the size.
 // down: from top to bottom. It is made from left to right and then turned.
-export function layout(nodes, edges, { gapX = 46, gapY = GAP_Y, down } = {}) {
+export function layout(nodes, edges, { gapX = 46, gapY = GAP_Y, down, turned } = {}) {
   if (down) {
     const flip = (b) => ({ ...b, x: b.y, y: b.x, w: b.h, h: b.w });
-    const g = layout(nodes.map((n) => ({ ...n, w: n.h, h: n.w })), edges.map((e) => ({ ...e, label: e.label && { ...e.label, w: e.label.h, h: e.label.w } })), { gapX, gapY });
+    const g = layout(nodes.map((n) => ({ ...n, w: n.h, h: n.w })), edges.map((e) => ({ ...e, label: e.label && { ...e.label, w: e.label.h, h: e.label.w } })), { gapX, gapY, turned: true });
     return { width: g.height, height: g.width, boxes: g.boxes.map(flip), links: g.links.map((e) => ({ ...e, d: e.d.replace(/(-?[\d.]+) (-?[\d.]+)/g, '$2 $1'), labelBox: e.labelBox && flip(e.labelBox) })) };
+  }
+  // Boxes without a line stand in rows below the picture, so the connected ones are seen first.
+  const all = new Set(nodes.map((n) => n.id));
+  const linked = new Set(edges.filter((e) => e.from !== e.to && all.has(e.from) && all.has(e.to)).flatMap((e) => [e.from, e.to]));
+  const alone = turned || !linked.size ? [] : nodes.filter((n) => !linked.has(n.id) && n.rank === undefined);
+  if (alone.length) {
+    const g = layout(nodes.filter((n) => !alone.includes(n)), edges, { gapX, gapY });
+    let x = 14; let y = g.height + 14; let low = y; let { width } = g;
+    for (const n of alone) {
+      if (x > 14 && x + n.w > g.width) { x = 14; y = low + gapY; }
+      g.boxes.push({ ...n, x, y });
+      x += n.w + gapY; low = Math.max(low, y + n.h); width = Math.max(width, x);
+    }
+    return { ...g, width, height: low + 16 };
   }
   const byId = new Map(nodes.map((n) => [n.id, { ...n, out: [], in: [] }]));
   const links = edges.filter((e) => byId.has(e.from) && byId.has(e.to) && e.from !== e.to).map((e) => ({ ...e }));

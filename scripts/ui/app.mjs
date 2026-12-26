@@ -184,7 +184,7 @@ function fill(from) {
 document.addEventListener('toggle', (e) => { if (e.target.open && e.target.matches?.('details')) { fill(e.target); for (const svg of $$('.sheet > svg', e.target)) if (!svg.dataset.fit) { svg.dataset.fit = 1; size(svg, fit(svg)); } } }, true);
 
 // The whole picture, as long as its words can be read. A small screen scrolls.
-const fit = (svg) => { const k = (svg.closest('.sheet').clientWidth - 4) / svg.dataset.w; return k < 0.6 ? 0.8 : Math.min(1, k); };
+const fit = (svg) => { const k = (svg.closest('.sheet').clientWidth - 4) / svg.dataset.w; return k < 0.55 ? 0.8 : Math.min(1, k); };
 function size(svg, k) { svg.setAttribute('width', svg.dataset.w * k); svg.setAttribute('height', svg.dataset.h * k); stick(svg.parentElement); }
 function useLens(r) {
   for (const b of $$('[data-lens]', main)) b.setAttribute('aria-pressed', String(b.dataset.lens === r));

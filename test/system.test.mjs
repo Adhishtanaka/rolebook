@@ -146,3 +146,17 @@ test('a file of a review with asked changes can be opened, but is not called app
   assert.equal(approvedIn('y.md').id, 'b');
   assert.doesNotMatch(read('scripts/ui/code.mjs'), /files\(\)\.(has|get)/); // the labels of the Code page use approvedIn
 });
+
+test('boxes without a line stand below the connected ones, without overlap', async () => {
+  const { layout } = await import('../scripts/ui/diagram.mjs');
+  const box = (id) => ({ id, w: 100, h: 50 });
+  const g = layout([box('x'), box('a'), box('y'), box('b'), box('z')], [{ from: 'a', to: 'b' }, { from: 'x', to: 'gone' }]);
+  const at = Object.fromEntries(g.boxes.map((b) => [b.id, b]));
+  assert.equal(g.boxes.length, 5);
+  for (const id of ['x', 'y', 'z']) assert.ok(at[id].y >= Math.max(at.a.y, at.b.y) + 50, id);
+  for (const p of g.boxes) {
+    assert.ok(p.x + p.w <= g.width && p.y + p.h <= g.height);
+    for (const q of g.boxes) assert.ok(p === q || p.x + p.w <= q.x || q.x + q.w <= p.x || p.y + p.h <= q.y || q.y + q.h <= p.y, `${p.id} ${q.id}`);
+  }
+  assert.equal(layout([box('a'), box('b')], []).boxes.length, 2);
+});
