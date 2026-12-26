@@ -205,12 +205,15 @@ test('commands for phones: looking is free, wiping and a shell on the device are
     ['xcrun simctl spawn -s booted git push --force', 'danger', 'deny'], ['xcrun simctl spawn -w --arch arm64 booted git push --force', 'danger', 'deny'], ['xcrun simctl --profiles P erase all', 'danger', 'deny'],
     ['xcrun simctl spawn --new booted git push --force', 'change', 'ask'], ['xcrun simctl --new X erase all', 'change', 'ask'],
     ['adb wait-for-device shell rm -rf /sdcard', 'danger', 'deny'], ['adb -s e wait-for-usb-device uninstall a.b', 'danger', 'deny'], ['adb wait-for-device', 'read', 'allow'], ['adb wait-for-device install a.apk', 'change', 'ask'],
-    ['xcrun simctl io booted screenshot src/app.png', 'change', 'ask'], ['xcrun simctl io booted screenshot .factory/tools.json', 'danger', 'deny'], ['xcrun simctl io booted recordVideo --force .factory/chain.jsonl', 'danger', 'deny'],
+    ['xcrun simctl io booted screenshot src/app.png', 'change', 'ask'], ['xcrun simctl io booted screenshot src/app.png -', 'change', 'ask'], ['xcrun simctl io booted screenshot --type=png -', 'read', 'none'], ['adb pull /sdcard/x .factory/.', 'danger', 'deny'], ['xcrun simctl io booted screenshot .factory/tools.json', 'danger', 'deny'], ['xcrun simctl io booted recordVideo --force .factory/chain.jsonl', 'danger', 'deny'],
     ['xcrun simctl launch --stdout=.factory/tools.json booted a.b', 'danger', 'deny'], ['adb pull /sdcard/x .factory/tools.json', 'danger', 'deny'],
   ]) {
     const d = decide(command, 'DEV', rules);
     assert.deepEqual([d.kind, d.said], [kind, said], command);
   }
+  assert.equal(decide('cd .factory && adb pull /sdcard/tools.json', 'DEV', rules).said, 'deny');
+  const shut = { ...rules, rules: { ...rules.rules, phones: { ...rules.rules.phones, DEV: 'read' } } };
+  for (const c of ['xcrun simctl --new X boot Y', 'xcrun simctl spawn --new booted ls']) assert.equal(decide(c, 'DEV', shut).said, 'deny', c);
   // An option that nobody knows is asked, also when phones are allowed.
   const open = { ...rules, rules: { ...rules.rules, phones: { ...rules.rules.phones, DEV: 'allow' } } };
   assert.equal(decide('xcrun simctl spawn --new booted git push --force', 'DEV', open).said, 'ask');

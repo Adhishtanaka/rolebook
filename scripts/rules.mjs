@@ -387,7 +387,7 @@ function phones(args, name) {
     if (own[0]?.startsWith('-')) return odd;
     const [verb, a, b] = words(own);
     // A picture is a read only when it goes to the output: with a path it can write over a file.
-    if (!verb || /^(list|listapps|appinfo|get_app_container|getenv|help)$/.test(verb) || (verb === 'io' && b === 'screenshot' && own.at(-1) === '-')) return { cls: 'read' };
+    if (!verb || /^(list|listapps|appinfo|get_app_container|getenv|help)$/.test(verb) || (verb === 'io' && b === 'screenshot' && own.slice(own.indexOf('screenshot') + 1).every((x, i, all) => (i === all.length - 1 ? x === '-' : /^--(type|display|mask)=[\w-]+$/.test(x))) && own.at(-1) === '-')) return { cls: 'read' };
     if (verb === 'spawn' && !spawned(own)) return odd;
     if (/^(erase|delete|uninstall)$/.test(verb) || (verb === 'shutdown' && a === 'all')) return { cls: 'danger' };
     return { cls: /^(boot|bootstatus|install|launch|terminate|shutdown|create|clone|spawn|openurl|push|privacy|io|addmedia|location|ui|status_bar)$/.test(verb) ? 'change' : 'unknown' };
@@ -421,8 +421,10 @@ function factoryWrites(cmd, name, args, inFactory) {
   if (['cp', 'install', 'rsync'].includes(name)) out.push(words(args).at(-1) ?? '');
   if (toolOf(name) === 'phones') out.push(...args.map((a) => a.replace(/^--[\w-]+=/, ''))); // pictures, videos, logs and pulled files
   if (name === 'dd') out.push(...args.filter((a) => a.startsWith('of=')).map((a) => a.slice(3)));
+  // Without a good look at the target, a pulled file could land here under any name.
+  if (inFactory && name === 'adb' && args.includes('pull')) out.push('.factory');
   return out.flatMap((path) => {
-    const p = path.replace(/\/\.?(?=\/)/g, '').toLowerCase();
+    const p = path.replace(/\/\.?(?=\/)/g, '').replace(/\/\.$/, '').toLowerCase();
     const file = /(^|\/)\.factory\/(tools\.json|team\.json|chain\.jsonl|commands\.jsonl|agents\.jsonl|checks\.json)$/.exec(p)?.[2]
       ?? (inFactory ? /^(\.\/)?(tools\.json|team\.json|chain\.jsonl|commands\.jsonl|agents\.jsonl|checks\.json)$/.exec(p)?.[2] : undefined);
     if (file === 'checks.json') return [{ tool: 'other', cls: 'change', ask: true, reason: 'This writes .factory/checks.json. The user must see the change.' }];
@@ -539,7 +541,7 @@ export function decide(command, who, { rules, blocked = [] }, cwd) {
     if (p.cls === 'danger') return say('deny', p.reason ?? `Role Book never allows this ${p.tool} command: it can destroy data, skip a review or print a key. The user can run it.`);
     const level = rules[p.tool]?.[who] ?? 'ask';
     if (level === 'off') return say('deny', `Role Book: ${who} may not use ${p.tool === 'other' ? 'the shell' : p.tool}. The user sets this on the Tools page.`);
-    if (p.ask) return say('ask', p.reason);
+    if (p.ask && !(level === 'read' && p.tool !== 'other')) return say('ask', p.reason); // "read only" stays stricter than a question
     if (p.filter) return say('allow');
     if (p.tool === 'other' || p.cls === 'local') return say('none');
     if (p.cls === 'read') return say(p.clean ? 'allow' : 'none', `Role Book: this only reads with ${p.tool}.`);
