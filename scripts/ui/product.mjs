@@ -104,7 +104,7 @@ export function screenFlow() {
   return edges.length ? drawing('Screen flow', nodes, edges, (b) => `<a class="part k-screen" href="${itemHref(b.id)}"><b>${esc(S.items.get(b.id).title)}</b><small>${esc(b.id)}</small></a>`) : '';
 }
 const shown = (v) => (na(v) ? `<span class="quiet">Cannot happen: ${esc(v.slice(5))}</span>` : v ? say(v) : '<span class="missing">Missing</span>');
-export const screenStates = () => table(['Screen', 'While loading', 'When empty', 'On an error', 'Use cases'], model('screens').map((s) => [ref(s.id), shown(s.shows?.loading), shown(s.shows?.empty), shown(s.shows?.error), refs(s.usecases, { title: false })]));
+export const screenStates = (screens = model('screens')) => table(['Screen', 'While loading', 'When empty', 'On an error', 'Use cases'], screens.map((s) => [ref(s.id), shown(s.shows?.loading), shown(s.shows?.empty), shown(s.shows?.error), refs(s.usecases, { title: false })]));
 
 // ---------- threats and tests ----------
 const RISK = { high: 'High', medium: 'Medium', low: 'Low' };

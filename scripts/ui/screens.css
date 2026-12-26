@@ -5,11 +5,13 @@
 .sn-canvas > svg { position: absolute; inset: 0; fill: none; stroke: var(--soft); stroke-width: 1.5; pointer-events: none; }
 .sn-wire { vector-effect: non-scaling-stroke; }
 .sn-tag { position: absolute; display: grid; place-content: center; text-align: center; font-size: 12px; line-height: 16px; color: var(--soft); background: var(--panel); border-radius: 8px; }
-.sn-card { position: absolute; left: var(--x); top: var(--y); width: 250px; height: 232px; display: flex; flex-direction: column; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--raise); text-align: center; }
+.sn-card { position: absolute; left: var(--x); top: var(--y); width: 250px; height: var(--h, 232px); display: flex; flex-direction: column; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--raise); text-align: center; }
 .sn-card:hover { border-color: var(--soft); }
 .sn-card h2 { font-size: 14px; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-top: 6px; }
 .sn-card > p.quiet { font-size: 12px; }
 .sn-card .sn-shot { height: 154px; display: grid; place-items: center; pointer-events: none; }
+.sn-away { margin: 4px 0 0; font-size: 12px; line-height: 16px; color: var(--soft); }
+.sn-away ~ .sn-away { margin: 0; }
 .sn-goes { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .sn-open { position: absolute; inset: 0; border: 0; border-radius: 12px; background: none; cursor: zoom-in; }
 .sn-none, .sn-draw { display: none; }

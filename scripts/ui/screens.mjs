@@ -41,14 +41,36 @@ export async function fileFor(id) {
 export const source = (file, id) => frameHref(file, `&screen=${encodeURIComponent(id)}`);
 const editHref = (file, id) => `#/design/${encodeURIComponent(file)}/${encodeURIComponent(id)}`;
 
+// ---------- one app at a time ----------
+// The parts that have screens, in the order of the model, then "-" for screens without one. Empty below 2 parts: no buttons.
+export function appsOf(screens, parts) {
+  const used = new Set(screens.map((s) => s.part));
+  const own = list(parts).map((p) => p.id).filter((id) => used.has(id));
+  return own.length < 2 ? [] : [...own, ...(screens.some((s) => !own.includes(s.part)) ? ['-'] : [])];
+}
+let chosen = ''; let linked = ''; // '' = all apps
+const apps = () => appsOf(model(), S.view.model.parts);
+const groupOf = (s) => (apps().includes(s?.part) ? s.part : '-');
+const appName = (app) => (app === '-' ? 'Other' : S.items.get(app).title);
+const shownScreens = () => (chosen ? model().filter((s) => groupOf(s) === chosen) : model());
+function appRow() {
+  const all = apps();
+  const button = (app, name, n) => `<button type="button" data-sn-app="${esc(app)}" aria-pressed="${app === chosen}">${esc(name)} (${n})</button>`;
+  return all.length ? `<div class="lens" role="group" aria-label="App">${button('', 'All', model().length)}${all.map((app) => button(app, appName(app), model().filter((s) => groupOf(s) === app).length)).join('')}</div>` : '';
+}
+// With one app chosen: where a screen leads to a screen of another app.
+const awayOf = (s) => (chosen ? list(s.goesTo).filter((g) => S.items.has(g.to) && groupOf(S.items.get(g.to).raw) !== chosen) : []);
+const awayText = (g) => `Goes to ${S.items.get(g.to).title} (${appName(groupOf(S.items.get(g.to).raw))})`;
+
 // ---------- the map ----------
 const CARD = { w: 250, h: 232 };
+const tall = (s) => { const lines = awayOf(s).reduce((n, g) => n + Math.ceil(awayText(g).length / 34), 0); return CARD.h + (lines && lines * 16 + 4); };
 function placeMap(screens) {
   const edges = screens.flatMap((s) => list(s.goesTo).map((g) => ({ from: s.id, to: g.to, label: g.on ? makeLabel(g.on, 20) : undefined })));
-  const g = layout(screens.map((s) => ({ id: s.id, ...CARD })), edges, { gapX: 56, down: true });
+  const g = layout(screens.map((s) => ({ id: s.id, ...CARD, h: tall(s) })), edges, { gapX: 56, down: true });
   return {
     width: g.width, height: g.height,
-    boxes: g.boxes.map((b) => ({ id: b.id, x: b.x, y: b.y })).sort((a, b) => a.y - b.y || a.x - b.x),
+    boxes: g.boxes.map((b) => ({ id: b.id, x: b.x, y: b.y, h: b.h })).sort((a, b) => a.y - b.y || a.x - b.x),
     wires: g.links.map((e) => e.d),
     tags: g.links.filter((e) => e.labelBox).map(({ labelBox: b }) => ({ x: b.x, y: b.y, w: b.w, h: b.h, lines: b.label.lines })),
   };
@@ -58,11 +80,13 @@ function card(s, box) {
   const kind = kindOf(s, S.view.kinds);
   const [, , w, h] = SIZES[kind][0];
   const k = Math.min(226 / w, 130 / h);
-  const goes = list(s.goesTo).filter((g) => S.items.has(g.to));
-  return `<article class="sn-card" data-sn-card="${esc(s.id)}" style="--x:${box.x}px;--y:${box.y}px">
+  const away = awayOf(s);
+  const goes = list(s.goesTo).filter((g) => S.items.has(g.to) && !away.includes(g));
+  return `<article class="sn-card" data-sn-card="${esc(s.id)}" style="--x:${box.x}px;--y:${box.y}px;--h:${box.h}px">
 <div class="sn-shot ${designs().length ? '' : 'sn-missing'}" inert>${designs().length ? frame(kind, { w, h, k, attrs: `data-sn="${esc(s.id)}" tabindex="-1" title="Picture of ${esc(s.title)}"` }) : ''}</div>
 <p class="sn-none">Not drawn yet</p>${askDraw(s.id)}
 <h2>${esc(s.title)}</h2><p class="quiet">${esc(s.id)}, ${KIND_NAME[kind]}</p>
+${away.map((g) => `<p class="sn-away">${esc(awayText(g))}</p>`).join('')}
 ${goes.length ? `<ul class="sn-goes">${goes.map((g) => `<li>Goes to <b>${esc(S.items.get(g.to).title)}</b>${g.on ? `: ${say(g.on)}` : ''}</li>`).join('')}</ul>` : ''}
 <button type="button" class="sn-open" data-sn-open="${esc(s.id)}" aria-label="Open preview: ${esc(s.title)}"></button></article>`;
 }
@@ -76,14 +100,21 @@ ${m.boxes.map((b) => card(screens.find((s) => s.id === b.id), b)).join('')}</div
 
 // ---------- the page ----------
 const model = () => list(S.view.model.screens);
-const mapSig = () => JSON.stringify([model().map((s) => [s.id, s.title, s.kind, s.goesTo]), S.view.kinds, designs().map((f) => [f, S.view.designs?.[f]])]);
+const mapSig = () => JSON.stringify([model().map((s) => [s.id, s.title, s.kind, s.goesTo, s.part]), chosen, apps().map((app) => [app, appName(app)]), S.view.kinds, designs().map((f) => [f, S.view.designs?.[f]])]);
 let drawn = '';
-const rest = () => block('What the user sees', screenStates());
+const rest = () => block('What the user sees', screenStates(shownScreens()));
 export function screensPage(id) {
   const screens = model();
+  if (chosen && !apps().includes(chosen)) chosen = '';
+  // A link to a screen of another app switches to that app, once.
+  if (id && linked !== location.hash) {
+    linked = location.hash;
+    const to = screens.find((s) => s.id === id);
+    if (to && chosen) chosen = groupOf(to);
+  }
   drawn = mapSig();
   if (apiOnly(screens, S.view.kinds)) return page('Screens', '', '<p class="empty">This app is only an API or a service. It has no screens. See <a href="#/system">System and API</a>.</p>');
-  return page('Screens', 'Each screen as it looks now, and how the user moves between them. Click a screen to see it larger.', `<p class="page-acts">${prompt('add', 'Add a screen')}</p>${screens.length ? `${map(screens, screens.some((s) => s.id === id) ? id : '')}<div class="sn-rest">${rest()}</div>` : notYet('screens')}`);
+  return page('Screens', 'Each screen as it looks now, and how the user moves between them. Click a screen to see it larger.', `<p class="page-acts">${prompt('add', 'Add a screen')}</p>${screens.length ? `${appRow()}${map(shownScreens(), screens.some((s) => s.id === id) ? id : '')}<div class="sn-rest">${rest()}</div>` : notYet('screens')}`);
 }
 // Called when the project changed. Keeps the pictures alive (a new iframe would load again and flicker). False: draw the page again.
 export function refreshScreens() {
@@ -105,6 +136,7 @@ function fitMap(el) {
 let seen; let sizes; let opened; // #/screens/<id> opens the preview once, not again after each new drawing
 function watch(el) {
   el.dataset.ready = '1';
+  seen?.disconnect(); sizes?.disconnect(); // there is one map: forget the pictures of the one before
   seen ??= new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) if (isIntersecting) { seen.unobserve(target); fileFor(target.dataset.sn).then((file) => { target.src = source(file, target.dataset.sn); }); }
   }, { rootMargin: '200px' });
@@ -180,12 +212,19 @@ export function startScreens(root) {
     if (document.activeElement === document.body) document.querySelector(`.sn-open[data-sn-open="${CSS.escape(openId)}"]`)?.focus();
     openId = ''; dialog.innerHTML = '';
   });
-  addEventListener('hashchange', () => { opened = ''; if (dialog.open) dialog.close(); });
+  addEventListener('hashchange', () => { opened = ''; linked = ''; if (dialog.open) dialog.close(); });
   root.addEventListener('click', (e) => {
     if (e.target === dialog) return dialog.close();
     const b = e.target.closest('button');
     if (!b) return undefined;
     const d = b.dataset;
+    if ('snApp' in d) { // the row stays, so the focus stays
+      chosen = d.snApp;
+      for (const x of b.parentElement.children) x.setAttribute('aria-pressed', String(x === b));
+      drawn = mapSig();
+      document.querySelector('.sn-map').outerHTML = map(shownScreens(), '');
+      document.querySelector('.sn-rest').innerHTML = rest();
+    }
     if (d.snOpen) openPreview(d.snOpen);
     if ('snClose' in d) dialog.close();
     if (d.snAsk) ask(d.snAsk, d.id);

@@ -82,3 +82,11 @@ test('pointing at a drawing only fades its lines: the drawing keeps its size and
   assert.ok(used.length);
   for (const rest of used) assert.match(rest, /^(\[data-a\]|\.wire)/);
 });
+
+test('a button for each app only when screens belong to 2 or more parts', () => {
+  const parts = [{ id: 'P-DB' }, { id: 'app-ios' }, { id: 'app-android' }];
+  const s = (part) => ({ part });
+  assert.deepEqual(ui.appsOf([s('app-ios'), s('app-ios'), s()], parts), []);
+  assert.deepEqual(ui.appsOf([s('app-android'), s('app-ios')], parts), ['app-ios', 'app-android']);
+  assert.deepEqual(ui.appsOf([s('app-android'), s('app-ios'), s(), s('gone')], parts), ['app-ios', 'app-android', '-']);
+});
